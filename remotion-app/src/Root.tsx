@@ -19,6 +19,7 @@ import { RotaPlusAd } from "./RotaPlusAd";
 import adData from "./ad_metadata.json";
 import { RotaPlusUltimate } from "./RotaPlusUltimate";
 import ultimateData from "./ultimate_metadata.json";
+import { RotaPlusSosReel } from "./RotaPlusSosReel";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -127,6 +128,14 @@ export const RemotionRoot: React.FC = () => {
         id="RotaPlusUltimate"
         component={RotaPlusUltimate}
         durationInFrames={ultimateData.totalFrames}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="RotaPlusSosReel"
+        component={RotaPlusSosReel}
+        durationInFrames={360}
         fps={30}
         width={1080}
         height={1920}

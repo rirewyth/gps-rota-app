@@ -65,5 +65,13 @@
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-07.jpg",
     "caption": "Uzun parkurda kesintisiz güç.\n\nRüzgar filtreli VOX sese duyarlı telsiz ve ultra güç tasarrufu moduyla pilini koru, arka planda rota kaydını sürdür ve ekiple iletişimde kal.\n\nROTA+ — Her koşulda yanında.\nhttps://acildurumapp.com\n\n#RotaPlus #Telsiz #DoğaYürüyüşü #Trekking #Dağcılık",
     "scheduledAt": "2026-12-09T20:00:00+03:00"
+  },
+  {
+    "id": "rota-sos-reel-01",
+    "status": "pending",
+    "mediaType": "REELS",
+    "videoUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-sos-reel-01.mp4",
+    "caption": "Tek dokunuş. Anında koordinat.\n\nSinyal zayıfken bile GPS koordinatlarını ve rakım bilgini acil durum kişilerine ilet. Sesli komut ve çevrimdışı protokollerle ROTA+ her adımda yanında.\n\nGoogle Play ve App Store'dan indir:\nhttps://acildurumapp.com\n\n#RotaPlus #AcilDurum #SOS #Dağcılık #Trekking",
+    "scheduledAt": "2026-12-10T20:00:00+03:00"
   }
 ]
