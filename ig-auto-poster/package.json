@@ -1,0 +1,12 @@
+{
+  "name": "rota-ig-auto-poster",
+  "version": "1.0.0",
+  "description": "ROTA+ resmi Meta Instagram Graph API otomatik gönderi yayınlayıcı",
+  "type": "module",
+  "scripts": {
+    "post-next": "node poster.mjs",
+    "dry-run": "node poster.mjs --dry-run",
+    "check-token": "node poster.mjs --check",
+    "status": "node poster.mjs --status"
+  }
+}
