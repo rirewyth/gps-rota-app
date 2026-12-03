@@ -20,6 +20,7 @@ import adData from "./ad_metadata.json";
 import { RotaPlusUltimate } from "./RotaPlusUltimate";
 import ultimateData from "./ultimate_metadata.json";
 import { RotaPlusSosReel } from "./RotaPlusSosReel";
+import { RotaPlusReelStory } from "./RotaPlusReelStory";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -139,6 +140,15 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="RotaPlusReelStory"
+        component={RotaPlusReelStory}
+        durationInFrames={450}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ episode: 2 }}
       />
     </>
   );
