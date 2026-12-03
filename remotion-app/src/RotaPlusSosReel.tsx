@@ -7,74 +7,58 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const BG = "#0C0D0F";
-const ORANGE = "#E8641C";
-const CYAN = "#00E5FF";
-const GREEN = "#22FF7A";
-const MUTED = "#8E9299";
+const BG = "#06080B";
+const ORANGE = "#FF5500";
+const RED = "#FF2E2E";
+const CYAN = "#00FFCC";
+const MUTED = "#94A3B8";
 
 export const RotaPlusSosReel: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const headerOpacity = interpolate(frame, [0, 15], [0, 1], {
+  // Scene opacities
+  const s1Opacity = interpolate(frame, [0, 12, 80, 95], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-
-  const hookSpring = spring({
-    frame: frame - 6,
-    fps,
-    config: { damping: 16, stiffness: 120 },
+  const s2Opacity = interpolate(frame, [90, 105, 190, 205], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
-  const hookY = interpolate(hookSpring, [0, 1], [40, 0]);
-
-  const phoneSpring = spring({
-    frame: frame - 32,
-    fps,
-    config: { damping: 18, stiffness: 100 },
+  const s3Opacity = interpolate(frame, [200, 215, 320, 335], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
-  const phoneY = interpolate(phoneSpring, [0, 1], [90, 0]);
-  const phoneScale = interpolate(phoneSpring, [0, 1], [0.92, 1]);
-
-  // SOS pulse rings (continuous)
-  const pulse1 = ((frame - 40) % 45) / 45;
-  const pulse2 = ((frame - 22) % 45) / 45;
-  const sosSent = frame >= 150;
-
-  // Callouts sequential entrance
-  const calloutOpacities = [0, 1, 2].map((idx) =>
-    interpolate(frame, [195 + idx * 18, 215 + idx * 18], [0, 1], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    })
-  );
-  const calloutX = [0, 1, 2].map((idx) =>
-    interpolate(frame, [195 + idx * 18, 215 + idx * 18], [-32, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    })
-  );
-
-  // Outro highlight
-  const outroOpacity = interpolate(frame, [300, 325], [0, 1], {
+  const s4Opacity = interpolate(frame, [330, 348, 450], [0, 1, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  const callouts = [
-    {
-      title: "GPS koordinatlı SOS",
-      desc: "Enlem, boylam ve rakım bilgisi SMS ile gider",
-    },
-    {
-      title: "Sesli komut desteği",
-      desc: "Eller serbestken de acil çağrı başlat",
-    },
-    {
-      title: "Çevrimdışı protokoller",
-      desc: "İnternet olmadan adım adım hayatta kalma rehberi",
-    },
-  ];
+  // Scene 1 kinetic lines
+  const s1Line1 = spring({ frame: frame - 5, fps, config: { damping: 14 } });
+  const s1Line2 = spring({ frame: frame - 24, fps, config: { damping: 14 } });
+  const s1Line3 = spring({ frame: frame - 44, fps, config: { damping: 14 } });
+
+  // Scene 2 satellite lock & sweep
+  const radarAngle = (frame * 5.5) % 360;
+  const s2Text = spring({ frame: frame - 102, fps, config: { damping: 15 } });
+
+  // Scene 3 SOS shockwave & Morse
+  const wave1 = ((frame - 205) % 40) / 40;
+  const wave2 = ((frame - 225) % 40) / 40;
+  const morseOn = Math.floor(frame / 6) % 2 === 0;
+
+  // Scene 4 outro
+  const s4Logo = spring({ frame: frame - 340, fps, config: { damping: 14 } });
+
+  // Subtle drifting snow/wind particles
+  const particles = Array.from({ length: 24 }, (_, i) => {
+    const x = ((i * 137 + frame * (2.5 + (i % 4))) % 1140) - 30;
+    const y = ((i * 251 + frame * (1.2 + (i % 3) * 0.6)) % 1960) - 20;
+    const r = 1.5 + (i % 3);
+    return { x, y, r, opacity: 0.15 + (i % 4) * 0.08 };
+  });
 
   return (
     <AbsoluteFill
@@ -82,419 +66,432 @@ export const RotaPlusSosReel: React.FC = () => {
         backgroundColor: BG,
         color: "#FFFFFF",
         fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
-        padding: "86px 68px 72px 68px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
         overflow: "hidden",
       }}
     >
-      {/* Subtle warm radial glow */}
+      {/* Atmospheric twilight mountain backdrop */}
+      <svg
+        width="1080"
+        height="1920"
+        viewBox="0 0 1080 1920"
+        style={{ position: "absolute", inset: 0 }}
+      >
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#05070A" />
+            <stop offset="55%" stopColor="#0E1520" />
+            <stop offset="100%" stopColor="#06080B" />
+          </linearGradient>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#skyGrad)" />
+        {/* Distant mountain ridges */}
+        <path
+          d="M0 1420 L180 1200 L330 1310 L560 1040 L760 1260 L920 1130 L1080 1340 L1080 1920 L0 1920 Z"
+          fill="#0B111A"
+        />
+        <path
+          d="M0 1560 L240 1340 L430 1460 L660 1220 L870 1430 L1080 1290 L1080 1920 L0 1920 Z"
+          fill="#070A0F"
+          stroke="rgba(0,255,204,0.12)"
+          strokeWidth="2"
+        />
+        {/* Drifting wind/snow particles */}
+        {particles.map((p, idx) => (
+          <circle
+            key={idx}
+            cx={p.x}
+            cy={p.y}
+            r={p.r}
+            fill="#E2E8F0"
+            opacity={p.opacity}
+          />
+        ))}
+      </svg>
+
+      {/* Red alert vignette during Scene 1 & 3 */}
       <div
         style={{
           position: "absolute",
-          right: -120,
-          top: 480,
-          width: 820,
-          height: 820,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(232,100,28,0.20) 0%, rgba(232,100,28,0.05) 45%, transparent 72%)",
+          inset: 0,
+          boxShadow:
+            frame < 95 || (frame >= 200 && frame < 335)
+              ? "inset 0 0 180px rgba(255,46,46,0.28)"
+              : "inset 0 0 140px rgba(0,255,204,0.10)",
           pointerEvents: "none",
         }}
       />
 
-      {/* Top bar */}
+      {/* Top micro HUD */}
       <div
         style={{
-          opacity: headerOpacity,
+          position: "absolute",
+          top: 76,
+          left: 64,
+          right: 64,
           display: "flex",
-          alignItems: "center",
           justifyContent: "space-between",
-          zIndex: 2,
+          alignItems: "center",
+          fontSize: 16,
+          fontWeight: 700,
+          letterSpacing: 2.4,
+          color: MUTED,
+          zIndex: 10,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              width: 5,
-              height: 30,
-              backgroundColor: ORANGE,
-              borderRadius: 3,
-            }}
-          />
-          <span
-            style={{
-              fontSize: 30,
-              fontWeight: 900,
-              letterSpacing: 2.2,
-            }}
-          >
-            ROTA+
-          </span>
-        </div>
-        <div
-          style={{
-            fontSize: 16,
-            fontWeight: 700,
-            letterSpacing: 2,
-            color: CYAN,
-            padding: "8px 18px",
-            borderRadius: 999,
-            border: "1px solid rgba(0,229,255,0.4)",
-            backgroundColor: "rgba(0,229,255,0.08)",
-          }}
-        >
-          EMNİYETTEYİM
-        </div>
+        <span style={{ color: "#FFFFFF" }}>
+          ROTA<span style={{ color: ORANGE }}>+</span>
+        </span>
+        <span style={{ color: frame < 95 ? RED : CYAN }}>
+          {frame < 95 ? "● SİNYAL KAYBI" : "● GPS UYDU KİLİTLİ"}
+        </span>
       </div>
 
-      {/* Hero Headline */}
-      <div
+      {/* SCENE 1: Dramatic Story Hook */}
+      <AbsoluteFill
         style={{
-          transform: `translateY(${hookY}px)`,
-          opacity: hookSpring,
-          zIndex: 2,
-          marginTop: 26,
+          opacity: s1Opacity,
+          justifyContent: "center",
+          padding: "0 76px",
+          zIndex: 5,
         }}
       >
         <div
           style={{
-            fontSize: 18,
-            fontWeight: 700,
-            letterSpacing: 3.2,
-            color: ORANGE,
-            marginBottom: 16,
+            fontSize: 22,
+            fontWeight: 800,
+            letterSpacing: 4,
+            color: RED,
+            marginBottom: 24,
+            opacity: s1Line1,
           }}
         >
-          ACİL DURUM SİSTEMİ
+          SAAT 17:42 • RAKIM 2.543 M
         </div>
         <div
           style={{
-            fontSize: 82,
+            fontSize: 96,
             fontWeight: 900,
-            lineHeight: 1.05,
-            letterSpacing: -1.2,
+            lineHeight: 1.02,
+            letterSpacing: -2,
+            transform: `translateY(${interpolate(s1Line1, [0, 1], [40, 0])}px)`,
+            opacity: s1Line1,
           }}
         >
-          <div style={{ color: ORANGE }}>Tek dokunuş.</div>
-          <div style={{ color: "#FFFFFF" }}>Anında koordinat.</div>
+          SİNYAL YOK.
         </div>
         <div
           style={{
-            fontSize: 25,
-            color: MUTED,
+            fontSize: 84,
+            fontWeight: 900,
+            lineHeight: 1.06,
+            letterSpacing: -1.5,
+            color: ORANGE,
             marginTop: 18,
+            transform: `translateY(${interpolate(s1Line2, [0, 1], [40, 0])}px)`,
+            opacity: s1Line2,
           }}
         >
-          Sinyal zayıfken bile acil durum kişilerine ulaş.
+          HAVA KARARIYOR.
         </div>
-      </div>
+        <div
+          style={{
+            fontSize: 34,
+            color: "#CBD5E1",
+            marginTop: 34,
+            lineHeight: 1.4,
+            opacity: s1Line3,
+          }}
+        >
+          Böyle bir anda saniyeler bile değerlidir.
+        </div>
+      </AbsoluteFill>
 
-      {/* Center iPhone Mockup */}
-      <div
+      {/* SCENE 2: Satellite Lock & Radar Sweep */}
+      <AbsoluteFill
         style={{
-          display: "flex",
+          opacity: s2Opacity,
           justifyContent: "center",
           alignItems: "center",
-          transform: `translateY(${phoneY}px) scale(${phoneScale})`,
-          opacity: phoneSpring,
-          zIndex: 2,
-          marginTop: 16,
+          padding: "0 68px",
+          zIndex: 5,
         }}
       >
         <div
           style={{
             width: 440,
-            height: 760,
-            backgroundColor: "#14161A",
-            borderRadius: 54,
-            border: "4px solid #2A2D34",
-            padding: 14,
-            boxShadow: "0 36px 95px rgba(0,0,0,0.88)",
+            height: 440,
+            position: "relative",
             display: "flex",
-            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 56,
+          }}
+        >
+          <svg width="440" height="440" viewBox="0 0 440 440">
+            <circle
+              cx="220"
+              cy="220"
+              r="205"
+              stroke="rgba(0,255,204,0.28)"
+              strokeWidth="2"
+              fill="rgba(0,255,204,0.03)"
+            />
+            <circle
+              cx="220"
+              cy="220"
+              r="140"
+              stroke="rgba(0,255,204,0.35)"
+              strokeWidth="1.5"
+              strokeDasharray="8 8"
+              fill="none"
+            />
+            <circle
+              cx="220"
+              cy="220"
+              r="75"
+              stroke="rgba(255,85,0,0.55)"
+              strokeWidth="2"
+              fill="none"
+            />
+            <line
+              x1="220"
+              y1="15"
+              x2="220"
+              y2="425"
+              stroke="rgba(255,255,255,0.12)"
+            />
+            <line
+              x1="15"
+              y1="220"
+              x2="425"
+              y2="220"
+              stroke="rgba(255,255,255,0.12)"
+            />
+            <g transform={`rotate(${radarAngle} 220 220)`}>
+              <line
+                x1="220"
+                y1="220"
+                x2="220"
+                y2="20"
+                stroke={CYAN}
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            </g>
+            <circle cx="220" cy="220" r="14" fill={ORANGE} />
+          </svg>
+        </div>
+
+        <div
+          style={{
+            textAlign: "center",
+            transform: `translateY(${interpolate(s2Text, [0, 1], [30, 0])}px)`,
+            opacity: s2Text,
           }}
         >
           <div
             style={{
-              flex: 1,
-              backgroundColor: "#0B0D11",
-              borderRadius: 42,
-              padding: "18px 20px",
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: 3,
+              color: CYAN,
+              marginBottom: 14,
             }}
           >
-            {/* Phone Status */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                fontSize: 13,
-                fontWeight: 700,
-                color: "#E2E8F0",
-              }}
-            >
-              <span>18:00</span>
-              <div
-                style={{
-                  width: 108,
-                  height: 26,
-                  backgroundColor: "#000",
-                  borderRadius: 999,
-                }}
-              />
-              <span>5G</span>
-            </div>
-
-            {/* App Header */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginTop: 4,
-              }}
-            >
-              <span style={{ fontSize: 16, fontWeight: 800 }}>
-                ROTA+ <span style={{ color: ORANGE }}>SOS</span>
-              </span>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: "4px 10px",
-                  borderRadius: 999,
-                  backgroundColor: sosSent
-                    ? "rgba(34,255,122,0.14)"
-                    : "rgba(232,100,28,0.16)",
-                  color: sosSent ? GREEN : ORANGE,
-                  border: `1px solid ${
-                    sosSent ? "rgba(34,255,122,0.45)" : "rgba(232,100,28,0.45)"
-                  }`,
-                }}
-              >
-                {sosSent ? "SMS İLETİLDİ ✓" : "HAZIR"}
-              </span>
-            </div>
-
-            {/* Pulsing SOS Card */}
-            <div
-              style={{
-                background:
-                  "linear-gradient(160deg, rgba(232,100,28,0.16), #151921)",
-                border: "1px solid rgba(232,100,28,0.48)",
-                borderRadius: 20,
-                padding: "24px 16px",
-                textAlign: "center",
-                position: "relative",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: 1.6,
-                  color: ORANGE,
-                  marginBottom: 16,
-                }}
-              >
-                ACİL DURUM ÇAĞRISI
-              </div>
-              <div
-                style={{
-                  width: 140,
-                  height: 140,
-                  margin: "0 auto",
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {frame >= 40 && (
-                  <>
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        borderRadius: "50%",
-                        border: `2px solid ${ORANGE}`,
-                        transform: `scale(${0.7 + pulse1 * 0.7})`,
-                        opacity: Math.max(0, 1 - pulse1),
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        borderRadius: "50%",
-                        border: `2px solid ${ORANGE}`,
-                        transform: `scale(${0.7 + pulse2 * 0.7})`,
-                        opacity: Math.max(0, 1 - pulse2),
-                      }}
-                    />
-                  </>
-                )}
-                <div
-                  style={{
-                    width: 102,
-                    height: 102,
-                    borderRadius: "50%",
-                    background: "radial-gradient(circle, #FF4B1F, #B91C1C)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 28,
-                    fontWeight: 900,
-                    boxShadow: "0 0 32px rgba(232,100,28,0.65)",
-                  }}
-                >
-                  SOS
-                </div>
-              </div>
-              <div style={{ fontSize: 12, color: "#CBD5E1", marginTop: 14 }}>
-                {sosSent
-                  ? "Koordinatlar ve rakım acil kişilere iletildi"
-                  : "3 sn basılı tutarak SMS & ekip alarmı gönder"}
-              </div>
-            </div>
-
-            {/* GPS Telemetry Card */}
-            <div
-              style={{
-                backgroundColor: "#151921",
-                border: "1px solid #242A35",
-                borderRadius: 16,
-                padding: 16,
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: 1.5,
-                  color: MUTED,
-                  marginBottom: 6,
-                }}
-              >
-                ANLIK KONUM &amp; RAKIM
-              </div>
-              <div style={{ fontSize: 20, fontWeight: 900 }}>
-                40.0833° K, 29.1167° D
-              </div>
-              <div style={{ fontSize: 13, color: GREEN, marginTop: 4 }}>
-                ▲ 2.543 m • GPS Uydu Bağlı
-              </div>
-            </div>
-
-            {/* Medical Card */}
-            <div
-              style={{
-                backgroundColor: "#151921",
-                border: "1px solid rgba(0,229,255,0.35)",
-                borderRadius: 16,
-                padding: 16,
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: 1.5,
-                  color: CYAN,
-                  marginBottom: 6,
-                }}
-              >
-                MEDİKAL KÜNYE &amp; EKİP
-              </div>
-              <div style={{ fontSize: 17, fontWeight: 800 }}>
-                Acil Sağlık Bilgisi Hazır
-              </div>
-              <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 4 }}>
-                Ekip haritasında konum canlı paylaşılıyor
-              </div>
-            </div>
+            40.0833° K • 29.1167° D
+          </div>
+          <div style={{ fontSize: 66, fontWeight: 900, lineHeight: 1.08 }}>
+            PANİK YOK.
+            <br />
+            <span style={{ color: ORANGE }}>TEK DOKUNUŞ YETER.</span>
           </div>
         </div>
-      </div>
+      </AbsoluteFill>
 
-      {/* 3 Feature Callouts */}
-      <div
+      {/* SCENE 3: SOS Shockwave & Action */}
+      <AbsoluteFill
         style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 20,
-          zIndex: 2,
-          marginTop: 12,
-        }}
-      >
-        {callouts.map((c, idx) => (
-          <div
-            key={c.title}
-            style={{
-              opacity: calloutOpacities[idx],
-              transform: `translateX(${calloutX[idx]}px)`,
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 16,
-            }}
-          >
-            <div
-              style={{
-                width: 4,
-                height: 48,
-                backgroundColor: ORANGE,
-                borderRadius: 2,
-                flexShrink: 0,
-              }}
-            />
-            <div>
-              <div style={{ fontSize: 24, fontWeight: 800 }}>{c.title}</div>
-              <div style={{ fontSize: 18, color: MUTED, marginTop: 2 }}>
-                {c.desc}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Footer */}
-      <div
-        style={{
-          borderTop: "1px solid #1E2024",
-          paddingTop: 20,
-          display: "flex",
-          justifyContent: "space-between",
+          opacity: s3Opacity,
+          justifyContent: "center",
           alignItems: "center",
-          opacity: Math.max(0.6, outroOpacity),
-          zIndex: 2,
+          padding: "0 68px",
+          zIndex: 5,
         }}
       >
         <div
           style={{
-            fontSize: 18,
-            fontWeight: 700,
-            letterSpacing: 2,
-            color: "#CBD5E1",
+            width: 340,
+            height: 340,
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 56,
           }}
         >
-          acildurumapp.com
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: "50%",
+              border: `4px solid ${RED}`,
+              transform: `scale(${0.65 + wave1 * 1.1})`,
+              opacity: Math.max(0, 1 - wave1),
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: "50%",
+              border: `4px solid ${ORANGE}`,
+              transform: `scale(${0.65 + wave2 * 1.1})`,
+              opacity: Math.max(0, 1 - wave2),
+            }}
+          />
+          <div
+            style={{
+              width: 190,
+              height: 190,
+              borderRadius: "50%",
+              background: "radial-gradient(circle, #FF4B1F, #991B1B)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 52,
+              fontWeight: 900,
+              boxShadow: "0 0 60px rgba(255,46,46,0.7)",
+            }}
+          >
+            SOS
+          </div>
         </div>
+
         <div
           style={{
             fontSize: 22,
+            letterSpacing: 8,
+            color: morseOn ? RED : "rgba(255,46,46,0.3)",
             fontWeight: 900,
-            letterSpacing: 1.5,
-            color: ORANGE,
+            marginBottom: 22,
           }}
         >
-          ROTA+
+          • • • — — — • • •
         </div>
-      </div>
+
+        <div
+          style={{
+            fontSize: 54,
+            fontWeight: 900,
+            textAlign: "center",
+            lineHeight: 1.12,
+          }}
+        >
+          KOORDİNATLAR
+          <br />
+          <span style={{ color: CYAN }}>ANINDA İLETİLDİ</span>
+        </div>
+
+        <div
+          style={{
+            marginTop: 28,
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            fontSize: 24,
+            color: "#CBD5E1",
+            textAlign: "center",
+          }}
+        >
+          <div>✓ Acil kişilere GPS &amp; rakım SMS'i</div>
+          <div>✓ Ekibe canlı harita uyarısı</div>
+        </div>
+      </AbsoluteFill>
+
+      {/* SCENE 4: Outro */}
+      <AbsoluteFill
+        style={{
+          opacity: s4Opacity,
+          justifyContent: "center",
+          alignItems: "center",
+          padding: "0 72px",
+          textAlign: "center",
+          zIndex: 5,
+        }}
+      >
+        <div
+          style={{
+            transform: `scale(${interpolate(s4Logo, [0, 1], [0.9, 1])})`,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 32,
+              fontWeight: 700,
+              color: MUTED,
+              marginBottom: 18,
+            }}
+          >
+            Bir gün ihtiyacın olursa
+          </div>
+          <div
+            style={{
+              fontSize: 82,
+              fontWeight: 900,
+              lineHeight: 1.05,
+              marginBottom: 44,
+            }}
+          >
+            HAZIR OL.
+          </div>
+          <div
+            style={{
+              fontSize: 88,
+              fontWeight: 900,
+              letterSpacing: 3,
+              marginBottom: 18,
+            }}
+          >
+            ROTA<span style={{ color: ORANGE }}>+</span>
+          </div>
+          <div
+            style={{
+              display: "inline-block",
+              fontSize: 20,
+              fontWeight: 800,
+              letterSpacing: 3,
+              color: CYAN,
+              padding: "10px 26px",
+              borderRadius: 999,
+              border: "1.5px solid rgba(0,255,204,0.45)",
+              backgroundColor: "rgba(0,255,204,0.08)",
+              marginBottom: 38,
+            }}
+          >
+            EMNİYETTEYİM
+          </div>
+          <div
+            style={{
+              fontSize: 28,
+              fontWeight: 700,
+              color: "#FFFFFF",
+              letterSpacing: 1,
+            }}
+          >
+            acildurumapp.com
+          </div>
+          <div
+            style={{
+              fontSize: 18,
+              color: MUTED,
+              marginTop: 10,
+              letterSpacing: 2,
+            }}
+          >
+            GOOGLE PLAY &amp; APP STORE
+          </div>
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

@@ -135,7 +135,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="RotaPlusSosReel"
         component={RotaPlusSosReel}
-        durationInFrames={360}
+        durationInFrames={450}
         fps={30}
         width={1080}
         height={1920}
