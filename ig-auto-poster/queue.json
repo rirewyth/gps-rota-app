@@ -16,7 +16,7 @@
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-01.jpg",
     "caption": "Tek dokunuş. Anında koordinat.\n\nSinyal zayıfken bile acil durum kişilerine GPS koordinatlarını, rakımını ve durumunu ilet. Çevrimdışı hayatta kalma protokolleri ve sesli komut desteğiyle ROTA+ her adımda yanında.\n\nROTA+ — Hazırlıklı olmak her şeyi değiştirir.\nhttps://acildurumapp.com\n\n#RotaPlus #AcilDurum #SOS #Dağcılık #Trekking",
-    "scheduledAt": null
+    "scheduledAt": "2026-12-03T20:00:00+03:00"
   },
   {
     "id": "rota-series-02",
@@ -24,7 +24,7 @@
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-02.jpg",
     "caption": "Sinyal yoksa da sesini duyur.\n\nDeprem ve enkaz anlarında akustik düdük, flaş uyarısı, hareketsizlik sensörü ve deprem çantası kontrol listesi tek ekranda. Doğru ekipman zaman kazandırır.\n\nROTA+ ile hazırlıklı ol:\nhttps://acildurumapp.com\n\n#RotaPlus #DepremHazırlığı #AfetGüvenliği #AcilDurum #HayattaKalma",
-    "scheduledAt": "2026-12-04T18:00:00+03:00"
+    "scheduledAt": "2026-12-04T20:00:00+03:00"
   },
   {
     "id": "rota-series-03",
@@ -32,6 +32,38 @@
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-03.jpg",
     "caption": "Zirveye odaklan. Gerisini bize bırak.\n\nTopografik harita, barometrik meteoroloji uyarıları ve GPX rota kaydı ile her adımı planla. Ekibinle rotanı paylaş, güvenle geri dön.\n\nGoogle Play ve App Store'da:\nhttps://acildurumapp.com\n\n#RotaPlus #DoğaYürüyüşü #Dağcılık #OutdoorTürkiye #Navigasyon",
-    "scheduledAt": "2026-12-05T18:00:00+03:00"
+    "scheduledAt": "2026-12-05T20:00:00+03:00"
+  },
+  {
+    "id": "rota-series-04",
+    "status": "pending",
+    "mediaType": "IMAGE",
+    "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-04.jpg",
+    "caption": "Mesafe ve yön tek ekranda.\n\nGörüş mesafesi düştüğünde 360° taktik radar ile ekip arkadaşlarının uzaklığını, irtifa farkını ve pil durumunu anlık gör. Birlikte yürüyen ekip, birlikte döner.\n\nROTA+ ile ekibini kur:\nhttps://acildurumapp.com\n\n#RotaPlus #EkipTakibi #Dağcılık #Trekking #DoğaSporları",
+    "scheduledAt": "2026-12-06T20:00:00+03:00"
+  },
+  {
+    "id": "rota-series-05",
+    "status": "pending",
+    "mediaType": "IMAGE",
+    "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-05.jpg",
+    "caption": "İnternet yok. Bilgi yanında.\n\nSoğuk ve donma şiddeti modülünden dağda kaybolma ve deprem protokollerine kadar adım adım hayatta kalma rehberi tamamen çevrimdışı olarak cebinde.\n\nROTA+ — Doğru bilgi, en güçlü ekipmandır.\nhttps://acildurumapp.com\n\n#RotaPlus #İlkYardım #HayattaKalma #AfetHazırlığı #Outdoor",
+    "scheduledAt": "2026-12-07T20:00:00+03:00"
+  },
+  {
+    "id": "rota-series-06",
+    "status": "pending",
+    "mediaType": "IMAGE",
+    "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-06.jpg",
+    "caption": "Sağlık bilgin tek dokunuşta.\n\nAcil medikal künyene kan grubunu, alerjilerini ve güncel kullandığın ilaçları önceden ekle. Müdahale anında küçük bir hazırlık büyük fark yaratır.\n\nROTA+ profilini hemen güncelle:\nhttps://acildurumapp.com\n\n#RotaPlus #AcilSağlık #Güvenlik #Dağcılık #AfetHazırlığı",
+    "scheduledAt": "2026-12-08T20:00:00+03:00"
+  },
+  {
+    "id": "rota-series-07",
+    "status": "pending",
+    "mediaType": "IMAGE",
+    "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-07.jpg",
+    "caption": "Uzun parkurda kesintisiz güç.\n\nRüzgar filtreli VOX sese duyarlı telsiz ve ultra güç tasarrufu moduyla pilini koru, arka planda rota kaydını sürdür ve ekiple iletişimde kal.\n\nROTA+ — Her koşulda yanında.\nhttps://acildurumapp.com\n\n#RotaPlus #Telsiz #DoğaYürüyüşü #Trekking #Dağcılık",
+    "scheduledAt": "2026-12-09T20:00:00+03:00"
   }
 ]

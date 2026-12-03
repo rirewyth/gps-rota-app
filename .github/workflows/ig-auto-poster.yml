@@ -2,8 +2,8 @@ name: ROTA+ Instagram Auto Poster
 
 on:
   schedule:
-    # Her gun 15:00 UTC (Turkiye saati 18:00)
-    - cron: '0 15 * * *'
+    # Her gun 17:00 UTC (Turkiye saati 20:00)
+    - cron: '0 17 * * *'
   workflow_dispatch:
 
 permissions:
