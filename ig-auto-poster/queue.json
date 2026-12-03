@@ -11,11 +11,27 @@
     "error": null
   },
   {
-    "id": "rota-post-002",
-    "status": "draft",
+    "id": "rota-series-01",
+    "status": "pending",
     "mediaType": "IMAGE",
-    "imageUrl": "https://acildurumapp.com/screenshots/ss2.jpg",
-    "caption": "İnternet çekmese bile ekibinle bağlantıda kal. ROTA+ offline harita ve hayatta kalma rehberi ile rotanı kaybetme.\n\n🔗 https://acildurumapp.com\n\n#RotaPlus #OfflineHarita #HayattaKalma #Kamp #OutdoorTürkiye",
+    "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-01.jpg",
+    "caption": "Tek dokunuş. Anında koordinat.\n\nSinyal zayıfken bile acil durum kişilerine GPS koordinatlarını, rakımını ve durumunu ilet. Çevrimdışı hayatta kalma protokolleri ve sesli komut desteğiyle ROTA+ her adımda yanında.\n\nROTA+ — Hazırlıklı olmak her şeyi değiştirir.\nhttps://acildurumapp.com\n\n#RotaPlus #AcilDurum #SOS #Dağcılık #Trekking",
     "scheduledAt": null
+  },
+  {
+    "id": "rota-series-02",
+    "status": "pending",
+    "mediaType": "IMAGE",
+    "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-02.jpg",
+    "caption": "Sinyal yoksa da sesini duyur.\n\nDeprem ve enkaz anlarında akustik düdük, flaş uyarısı, hareketsizlik sensörü ve deprem çantası kontrol listesi tek ekranda. Doğru ekipman zaman kazandırır.\n\nROTA+ ile hazırlıklı ol:\nhttps://acildurumapp.com\n\n#RotaPlus #DepremHazırlığı #AfetGüvenliği #AcilDurum #HayattaKalma",
+    "scheduledAt": "2026-12-04T18:00:00+03:00"
+  },
+  {
+    "id": "rota-series-03",
+    "status": "pending",
+    "mediaType": "IMAGE",
+    "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-03.jpg",
+    "caption": "Zirveye odaklan. Gerisini bize bırak.\n\nTopografik harita, barometrik meteoroloji uyarıları ve GPX rota kaydı ile her adımı planla. Ekibinle rotanı paylaş, güvenle geri dön.\n\nGoogle Play ve App Store'da:\nhttps://acildurumapp.com\n\n#RotaPlus #DoğaYürüyüşü #Dağcılık #OutdoorTürkiye #Navigasyon",
+    "scheduledAt": "2026-12-05T18:00:00+03:00"
   }
 ]
