@@ -1,0 +1,39 @@
+name: ROTA+ Instagram Auto Poster
+
+on:
+  schedule:
+    # Her gun 15:00 UTC (Turkiye saati 18:00)
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-next-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Publish next pending Instagram post
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GRAPH_API_VERSION: v21.0
+        run: node ig-auto-poster/poster.mjs
+
+      - name: Save updated queue.json
+        run: |
+          if ! git diff --quiet ig-auto-poster/queue.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add ig-auto-poster/queue.json
+            git commit -m "Update IG queue status [skip ci]"
+            git push
+          fi

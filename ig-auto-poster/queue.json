@@ -1,11 +1,14 @@
 [
   {
     "id": "rota-post-001",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-post-01.jpg",
     "caption": "Dağda veya doğada sinyal kesildiğinde hazırlıklı olmak her şeyi değiştirir.\n\nROTA+ ile çevrimdışı hayatta kalma protokolleri, canlı ekip haritası ve GPS koordinatlı tek tuş SOS her an yanında.\n\nGoogle Play ve App Store'dan ücretsiz indir:\nhttps://acildurumapp.com\n\n#RotaPlus #Dağcılık #Trekking #AcilDurum #DoğaSporları",
-    "scheduledAt": null
+    "scheduledAt": null,
+    "postedAt": "2026-12-03T14:56:06.891Z",
+    "igMediaId": "17896364685685299",
+    "error": null
   },
   {
     "id": "rota-post-002",
