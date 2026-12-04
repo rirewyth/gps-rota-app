@@ -34,7 +34,7 @@ export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getA
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-const ADMIN_EMAILS = ['sercanoral65@gmail.com', 'demo@gmail.com', 'admin@rota.plus'];
+const ADMIN_EMAILS = ['sercanoral65@gmail.com', 'keser.bora@yandex.com', 'bekirborakeser@gmail.com', 'demo@gmail.com', 'admin@rota.plus'];
 
 export async function verifyAdminUser(user) {
   if (!user) return false;

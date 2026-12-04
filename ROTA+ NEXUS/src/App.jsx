@@ -11,7 +11,14 @@ import TimelineReplayBar from './components/TimelineReplayBar';
 import DispatchMissionLog, { INITIAL_TEAMS, INITIAL_STORYLINE } from './components/DispatchMissionLog';
 import TeamMessageModal from './components/TeamMessageModal';
 import ReportsModal from './components/ReportsModal';
-import { subscribeToFirebaseUsers, subscribeToFirebaseReports } from './firebase';
+import PinModal from './components/PinModal';
+import NexusRadioModal from './components/NexusRadioModal';
+import {
+  subscribeToFirebaseUsers,
+  subscribeToFirebaseReports,
+  subscribeToNexusPins,
+  subscribeToTeams
+} from './firebase';
 import { soundFx } from './audio';
 import { 
   analyzeLocation, 
@@ -32,6 +39,10 @@ export default function App() {
   const [isTeamMsgModalOpen, setIsTeamMsgModalOpen] = useState(false);
   const [isReportsModalOpen, setIsReportsModalOpen] = useState(false);
   const [reports, setReports] = useState([]);
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [nexusPins, setNexusPins] = useState([]);
+  const [isRadioModalOpen, setIsRadioModalOpen] = useState(false);
+  const [firebaseTeams, setFirebaseTeams] = useState([]);
   const [isMuted, setIsMuted] = useState(true); // Default muted so no screaming on load
   const [dbStatus, setDbStatus] = useState({ status: 'CONNECTING', message: 'Firebase veritabanı bağlanıyor...' });
   const [logs, setLogs] = useState([
@@ -113,7 +124,17 @@ export default function App() {
     const unsubReports = subscribeToFirebaseReports((list) => {
       setReports(list);
     });
-    return () => unsubReports();
+    const unsubPins = subscribeToNexusPins((list) => {
+      setNexusPins(list);
+    });
+    const unsubTeams = subscribeToTeams((list) => {
+      setFirebaseTeams(list);
+    });
+    return () => {
+      unsubReports();
+      unsubPins();
+      unsubTeams();
+    };
   }, []);
 
   // Compute users with local test overrides
@@ -405,6 +426,9 @@ export default function App() {
         onOpenTeamMessage={() => setIsTeamMsgModalOpen(true)}
         onOpenReports={() => setIsReportsModalOpen(true)}
         reportsCount={reports.length}
+        onOpenPinModal={() => setIsPinModalOpen(true)}
+        pinsCount={nexusPins.length}
+        onOpenRadio={() => setIsRadioModalOpen(true)}
         dispatchedTeamsCount={teams.length}
       />
 
@@ -452,6 +476,7 @@ export default function App() {
               onDispatchToCasualty={handleDispatchToCasualty}
               onCompleteTransit={handleCompleteTransit}
               onOpenAddTeam={() => setIsDispatchLogOpen(true)}
+              pins={nexusPins}
             />
 
             {/* FLOATING HIGH PRIORITY SOS ALERT BANNER */}
@@ -560,6 +585,21 @@ export default function App() {
         reports={reports}
         users={users}
         onCenterReport={(coords) => setTargetCoords({ coords, zoom: 15, timestamp: Date.now() })}
+      />
+
+      {/* NEXUS PİN EKLEME MODALI */}
+      <PinModal
+        isOpen={isPinModalOpen}
+        onClose={() => setIsPinModalOpen(false)}
+        pins={nexusPins}
+        onCenterPin={(coords) => setTargetCoords({ coords, zoom: 15, timestamp: Date.now() })}
+      />
+
+      {/* NEXUS KOMUTA TELSİZİ (PTT) MODALI */}
+      <NexusRadioModal
+        isOpen={isRadioModalOpen}
+        onClose={() => setIsRadioModalOpen(false)}
+        teams={firebaseTeams}
       />
 
     </div>

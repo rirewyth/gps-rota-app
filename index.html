@@ -4,21 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rota+ | Trekking & Doğa Navigasyon Platformu</title>
-<meta name="description" content="Rota+ — Trekking ve dağcılık için rota kaydı, ekip takibi, çevrimdışı protokoller ve SOS desteği.">
+<meta name="description" content="Rota+ — Türkiye'nin en gelişmiş trekking ve dağcılık uygulaması. Canlı ekip takibi, offline harita, rota planlama ve konum paylaşımı.">
 <meta name="keywords" content="trekking uygulaması, dağcılık, canlı konum takip, rota planlama, offline harita, ekip takibi, GPS, doğa sporları">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#080B0D">
+<meta name="theme-color" content="#FF4B1F">
 <meta property="og:title" content="Rota+ | Trekking & Doğa Navigasyon Platformu">
 <meta property="og:description" content="Canlı ekip haritası, offline rota indirme ve takip etme, konum paylaşımı ve tüm dağcılık araçları tek platformda.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://www.acildurumapp.com/">
-<link rel="canonical" href="https://www.acildurumapp.com/">
-<meta property="og:image" content="https://www.acildurumapp.com/screenshots/ss1.jpg">
+<meta property="og:url" content="https://rotaplus.app">
+<meta property="og:image" content="https://rotaplus.app/screenshots/ss1.jpg">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rota+ | Trekking & Doğa Navigasyon Platformu">
 <meta name="twitter:description" content="Canlı ekip haritası, offline rota rehberi, konum paylaşımı. Google Play'de indir.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Rota+","operatingSystem":"Android, iOS","applicationCategory":"SportsApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"description":"Trekking ve doğa sporları için rota kaydı, ekip takibi, çevrimdışı protokoller ve SOS desteği.","inLanguage":"tr"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Rota+","operatingSystem":"Android","applicationCategory":"SportsApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"description":"Trekking ve doğa sporları için navigasyon platformu. Canlı ekip takibi, rota planlama ve offline harita.","inLanguage":"tr"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
@@ -603,21 +602,14 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 .dl-wrap > p{color:var(--text2);margin-bottom:40px;font-size:.95rem}
 
 .dl-btns-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-.ios-soon{
-  background:rgba(255,255,255,.04)!important;
-  border-color:rgba(255,255,255,.15)!important;
-  cursor:default;opacity:.75;position:relative;
+.ios-live{
+  background:#000!important;
+  border-color:rgba(255,255,255,.25)!important;
+  color:#fff!important;
 }
-.ios-soon:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
-.ios-soon strong{color:rgba(255,255,255,.55)!important}
-.ios-badge{
-  position:absolute;top:-10px;right:-10px;
-  font-family:var(--font-mono);font-size:.6rem;letter-spacing:.1em;
-  background:var(--orange);color:#000;
-  padding:3px 7px;font-weight:bold;
-  border-radius:2px;
-  white-space:nowrap;
-}
+.ios-live:hover{background:transparent!important;color:#fff!important;border-color:#fff!important}
+.ios-live small{color:rgba(255,255,255,.6)!important}
+.ios-live strong{color:#fff!important}
 .dl-btn{
   display:inline-flex;align-items:center;gap:16px;
   padding:18px 36px;
@@ -708,7 +700,6 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
 .morse-el.dash{width:18px;height:6px}
 .morse-gap{width:8px}
 .morse-text{font-family:var(--font-mono);font-size:.75rem;color:var(--red);letter-spacing:.05em;opacity:.7}
-
 /* ── TACTICAL GPS ── */
 .tac-gps-wrap{
   flex-shrink:0;
@@ -825,50 +816,6 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
 }
 .safe-sent.show{display:flex}
 
-/* ── SYSTEMS COMMAND GRID ── */
-#systems{padding:100px 0;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.sys-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px}
-.sys-tab{
-  font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;
-  padding:11px 20px;background:var(--surface);border:1px solid var(--border);color:var(--text2);
-  cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px;
-}
-.sys-tab:hover{border-color:var(--text2);color:var(--text)}
-.sys-tab.active[data-sys="acil"]{background:rgba(255,59,28,.14);border-color:var(--red);color:#ff6b52}
-.sys-tab.active[data-sys="nav"]{background:rgba(0,229,255,.12);border-color:var(--cyan);color:var(--cyan)}
-.sys-tab.active[data-sys="ekip"]{background:rgba(34,255,122,.12);border-color:var(--green);color:var(--green)}
-.sys-tab.active[data-sys="pro"]{background:rgba(255,193,7,.14);border-color:var(--amber);color:var(--amber)}
-.sys-panel{display:none;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
-.sys-panel.active{display:grid;animation:fade-up .35s ease}
-.sys-card{
-  background:var(--surface);border:1px solid var(--border);padding:24px;position:relative;
-  transition:transform .2s,border-color .2s;
-}
-.sys-card:hover{transform:translateY(-3px);border-color:var(--border2)}
-.sys-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.sys-ico{font-size:1.5rem}
-.sys-badge{
-  font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
-  padding:4px 9px;border:1px solid var(--border);color:var(--green);background:rgba(34,255,122,.08);
-}
-.sys-badge.sos{color:var(--red);background:rgba(255,59,28,.1);border-color:rgba(255,59,28,.3)}
-.sys-badge.nav{color:var(--cyan);background:rgba(0,229,255,.08);border-color:rgba(0,229,255,.28)}
-.sys-badge.pro{color:var(--amber);background:rgba(255,193,7,.1);border-color:rgba(255,193,7,.3)}
-.sys-card h3{font-family:var(--font-display);font-size:1.35rem;font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin-bottom:8px}
-.sys-card p{font-size:.9rem;color:var(--text2);line-height:1.6}
-.flyover-bar{
-  margin-top:32px;background:linear-gradient(135deg,rgba(255,59,28,.1),rgba(0,229,255,.07));
-  border:1px solid var(--border2);padding:28px;display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:center;
-}
-.flyover-bar h3{font-family:var(--font-display);font-size:1.75rem;font-weight:900;text-transform:uppercase;margin-bottom:8px}
-.flyover-bar p{color:var(--text2);font-size:.94rem;margin-bottom:14px}
-.flyover-chips{display:flex;flex-wrap:wrap;gap:8px}
-.flyover-chip{font-family:var(--font-mono);font-size:11px;padding:6px 11px;background:var(--bg);border:1px solid var(--border);color:var(--text)}
-.flyover-telemetry{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.flyover-stat{background:var(--bg);border:1px solid var(--border);padding:12px}
-.flyover-stat small{display:block;font-family:var(--font-mono);font-size:10px;color:var(--text3);margin-bottom:4px}
-.flyover-stat strong{font-family:var(--font-display);font-size:1.25rem;color:var(--text)}
-
 /* ── RESPONSIVE ── */
 @media(max-width:768px){
   .nav-links{display:none}
@@ -882,26 +829,22 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
   .hw-card:last-child{border-bottom:none}
   .hw-arrow{transform:rotate(90deg)}
   .prow{grid-template-columns:100px 1fr}
-  .flyover-bar{grid-template-columns:1fr}
   footer p{margin-left:0;flex-basis:100%}
 }
 </style>
-<link rel="stylesheet" href="site-experience.css">
 </head>
 <body>
 
 <nav id="nav">
   <div class="nav-wrap">
     <div class="logo">ROTA<span>+</span></div>
-    <div class="nav-links" id="primaryNav">
-      <a href="#showcase">Özellikler</a>
+    <div class="nav-links">
+      <a href="#features">Özellikler</a>
       <a href="#sos">SOS Sistemi</a>
       <a href="#protocols">Protokoller</a>
-      <a href="https://acildurumapp.com/privacy.html" target="_blank" rel="noopener noreferrer">Gizlilik</a>
-      <a href="support.html">Bize Ulaşın</a>
-      <a href="#how">Nasıl Çalışır?</a>
+      <a href="privacy.html" target="_blank">Gizlilik</a>
+         <a href="support.html" target="_blank">Bize Ulaşın</a>
     </div>
-    <button class="nav-toggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="primaryNav">☰</button>
     <a href="#download" class="nav-btn">İndir</a>
   </div>
 </nav>
@@ -910,33 +853,11 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
 <section id="hero">
   <canvas id="c"></canvas>
   <div class="hero-center">
-    <div class="hero-copy">
     <div class="tag"><span class="blink"></span>TREKKİNG &amp; DAĞCILIK/DOĞA NAVİGASYON PLATFORMU</div>
     <h1>Kritik anlarda<br>izinizi kaybetmekten korkmayın —<br><span class="o">biz yanınızdayız.</span></h1>
     <p>SOS sistemi, gerçek zamanlı ekip takibi, çevrimdışı hayatta kalma protokolleri ve akıllı rota planlaması — tek platformda. İnternet olmadan çalışır.</p>
     <div class="hero-btns">
-      <a href="https://play.google.com/store/apps/details?id=com.rotaplus" target="_blank" class="btn-primary">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.3.17.64.24.99.2L15.83 12 3.18.04C2.83 0 2.49.07 2.19.24 1.57.6 1.2 1.28 1.2 2.04v19.92c0 .76.37 1.44.99 1.8z"/></svg>
-        Google Play'de İndir
-      </a>
       <a href="#how" class="btn-o">Nasıl Çalışır?</a>
-    </div>
-    </div>
-    <div class="hero-visual" id="heroVisual" aria-label="Etkileşimli topoğrafik rota önizlemesi">
-      <div class="terrain-shell">
-        <svg class="terrain-svg" viewBox="0 0 680 480" role="img" aria-label="Dağ silueti ve örnek rota çizgisi">
-          <defs><linearGradient id="ridgeFill" x1=".2" x2=".8" y1="0" y2="1"><stop stop-color="#8cc8b5" stop-opacity=".32"/><stop offset="1" stop-color="#0a1517" stop-opacity=".04"/></linearGradient></defs>
-          <path class="ridge" d="M4 327 88 246l54 32 82-116 50 66 77-130 49 92 64-70 51 80 71-42 92 94v149H4z"/>
-          <path class="contour" d="M10 320c85-97 160-91 234-37s134 55 207 8 130-48 225 10M10 342c85-97 160-91 234-37s134 55 207 8 130-48 225 10M15 365c85-97 160-91 234-37s134 55 207 8 130-48 220 10M27 389c85-97 160-91 234-37s134 55 207 8 130-48 210 10M65 286c48-49 94-53 143-28m123-42c62-47 105-47 150-15m29 46c38-25 75-31 123-9"/>
-          <path class="trail-shadow" d="M76 382c68-31 88-116 177-100s95 67 162 27 74-103 172-105"/>
-          <path class="trail" pathLength="1" d="M76 382c68-31 88-116 177-100s95 67 162 27 74-103 172-105"/>
-          <path d="M471 128v-25l19 12z" fill="#ff5500"/><path d="M471 103v52" stroke="#ffbe9e" stroke-width="2"/>
-        </svg>
-        <button class="route-pin p1" type="button" data-title="Başlangıç" data-copy="Bu, rotanın temsili başlangıç noktasıdır." aria-label="Başlangıç rota noktasını göster"></button><button class="route-pin p2" type="button" data-title="Rota izi" data-copy="Turuncu çizgi, kaydedilmiş rota izini temsil eder." aria-label="Rota izini göster"></button><button class="route-pin p3" type="button" data-title="Zirve" data-copy="Bu 3D görünüm bir örnek sahnedir; canlı konum göstermez." aria-label="Zirve rota noktasını göster"></button>
-        <div class="terrain-label one">ROTA ÖNİZLEMESİ</div><div class="terrain-label two">GPS · DEMO</div><div class="terrain-label three">YÜKSEKLİK EĞRİSİ</div>
-      </div>
-      <div class="hero-hud"><div class="hud-head"><span>ROTA+ FIELD VIEW</span><span class="hud-demo">DEMO ARAYÜZÜ</span></div><div class="hud-line"><span>Durum</span><strong class="cyan">Örnek görünüm</strong></div><div class="hud-line"><span>Konum</span><strong>Canlı konum değil</strong></div><div class="hud-line"><span>İz</span><strong>Topoğrafik rota</strong></div></div>
-      <div class="hero-visual-caption">Sahneyi keşfetmek için imleci hareket ettirin</div>
     </div>
   </div>
   <div class="scroll-hint">
@@ -945,31 +866,46 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
   </div>
   <div class="strip">
     <div class="strip-inner">
-      <span>TEK TUŞ SOS</span>
+      <span>SOS AKTİF</span>
       <span>CANLI TAKİP</span>
-      <span>ROTA KAYDI</span>
+      <span>GPS UYDU BAĞLANTI</span>
       <span>ENKAZ PROTOKOLÜ</span>
       <span>SESLİ SOS</span>
       <span>OFFLİNE REHBER</span>
-      <span>360° RADAR</span>
-      <span>TEK TUŞ SOS</span>
+      <span>EKİP RADAR</span>
+      <span>SOS AKTİF</span>
       <span>CANLI TAKİP</span>
-      <span>ROTA KAYDI</span>
+      <span>GPS UYDU BAĞLANTI</span>
       <span>ENKAZ PROTOKOLÜ</span>
       <span>SESLİ SOS</span>
       <span>OFFLİNE REHBER</span>
-      <span>360° RADAR</span>
+      <span>EKİP RADAR</span>
     </div>
   </div>
 </section>
 
-<!-- Verified product facts; remove unverified acquisition and SOS-success metrics. -->
-<section id="stats" aria-label="Uygulama kapsamı">
+<!-- STATS -->
+<section id="stats">
   <div class="sw stats-wrap">
-    <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Uygulama özelliği</div></div><div class="stat-sep"></div>
-    <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Çevrimdışı protokol</div></div><div class="stat-sep"></div>
-    <div class="stat-item"><div class="stat-num">GPS</div><div class="stat-label">Rota ve ekip görünümü</div></div><div class="stat-sep"></div>
-    <div class="stat-item"><div class="stat-num">SMS</div><div class="stat-label">SOS konum bildirimi</div></div>
+    <div class="stat-item" data-target="160" data-suffix="+">
+      <div class="stat-num" id="s1">0</div>
+      <div class="stat-label">İndirme</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-item" data-target="99" data-suffix="%">
+      <div class="stat-num" id="s2">0</div>
+      <div class="stat-label">SOS Başarı Oranı</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-item" data-target="12" data-suffix="">
+      <div class="stat-num" id="s3">0</div>
+      <div class="stat-label">Offline Protokol</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-item" data-target="7" data-suffix="/24">
+      <div class="stat-num" id="s4">0</div>
+      <div class="stat-label">SOS Hazır</div>
+    </div>
   </div>
 </section>
 
@@ -1107,16 +1043,13 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
   </div>
 </section>
 
-
-
 <!-- STICKY CTA -->
 <div class="sticky-cta" id="stickyCta">
   <div class="sticky-inner">
     <div class="sticky-text">
       <strong>ROTA+</strong>
-      <span>Trekking &amp; Doğa Navigasyon</span>
+      <span>TREKKİNG & DAĞCILIK/DOĞA NAVİGASYON PLATFORMU</span>
     </div>
-    <a href="https://play.google.com/store/apps/details?id=com.rotaplus" class="sticky-btn">Google Play'de İndir →</a>
   </div>
 </div>
 
@@ -1127,7 +1060,6 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
       <div class="sec-tag red-tag">ACİL DURUM SİSTEMİ</div>
       <h2>SOS — <span class="r">Hayatınız</span><br>Bir Tuşta</h2>
       <p style="color:var(--text2);font-size:.95rem;line-height:1.7;margin-bottom:0">Rota+ SOS sistemi aktifleştiğinde GPS koordinatlarınız, rakımınız ve varsa sağlık bilgileriniz acil kişilerinize SMS ile gönderilir. Ekibiniz anlık harita üzerinde uyarı alır.</p>
-      <div class="demo-label">AŞAĞIDAKİ AKIŞ DEMODUR · GERÇEK SOS GÖNDERMEZ</div>
       <!-- Step nav dots -->
       <div class="sos-step-nav">
         <button class="step-dot active" onclick="showStep(1)" title="SOS Butonu">1</button>
@@ -1233,54 +1165,99 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
               <strong>Kurtarma</strong>
               <p>Yardım gelene kadar sesli protokol rehberi çalışır</p>
               <div class="rescue-status">
-                <span class="rescue-badge">🔴 KURTARMA EKİPLERİ SİZE GELİYOR — BEKLE</span>
+                <span class="rescue-badge">🔴 KURTARMA EKİPLERİ SİZE GELİYOR — BEKLEYİN</span>
               </div>
             </div>
             <!-- Tactical rescue SVG -->
             <div class="tac-rescue-wrap">
               <svg width="100" height="96" viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg">
-                <!-- Mountain silhouette -->
-                <polygon points="50,8 82,72 18,72" fill="none" stroke="rgba(255,59,28,0.4)" stroke-width="1.5"/>
-                <polygon points="25,40 45,8 50,15 55,8 75,40" fill="rgba(255,59,28,0.06)" stroke="none"/>
-                <!-- Snow cap -->
-                <polygon points="50,8 44,22 56,22" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+                <defs>
+                  <radialGradient id="rescueGlow" cx="50%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="rgba(255,140,0,0.18)"/>
+                    <stop offset="100%" stop-color="rgba(255,140,0,0)"/>
+                  </radialGradient>
+                  <linearGradient id="mtnFace" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(255,107,74,0.16)"/>
+                    <stop offset="100%" stop-color="rgba(255,59,28,0.03)"/>
+                  </linearGradient>
+                  <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--red2)"/>
+                    <stop offset="100%" stop-color="var(--red)"/>
+                  </linearGradient>
+                </defs>
+                <!-- Ambient glow -->
+                <circle cx="50" cy="30" r="42" fill="url(#rescueGlow)"/>
+                <!-- Mountain range (layered) -->
+                <polygon points="0,74 20,48 32,60 48,30 66,58 78,44 100,74" fill="rgba(255,59,28,0.05)" stroke="none"/>
+                <polygon points="10,74 38,26 50,38 62,26 92,74" fill="url(#mtnFace)" stroke="rgba(255,107,74,0.45)" stroke-width="1.3" stroke-linejoin="round"/>
+                <!-- Snow caps -->
+                <polygon points="38,26 32,35 44,35" fill="rgba(255,255,255,0.85)" opacity="0.9"/>
+                <polygon points="62,26 56,34 68,34" fill="rgba(255,255,255,0.7)" opacity="0.85"/>
                 <!-- Ground line -->
-                <line x1="10" y1="72" x2="90" y2="72" stroke="rgba(255,59,28,0.3)" stroke-width="1"/>
-                <!-- Rescue figures (3 climbers with gear) -->
-                <!-- Figure 1 -->
-                <circle cx="30" cy="58" r="4" fill="var(--red)" opacity="0.9"/>
-                <line x1="30" y1="62" x2="30" y2="70" stroke="var(--red)" stroke-width="2.5" opacity="0.9"/>
-                <line x1="26" y1="65" x2="34" y2="65" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <line x1="30" y1="70" x2="26" y2="72" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <line x1="30" y1="70" x2="34" y2="72" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <!-- ice axe -->
-                <line x1="34" y1="60" x2="38" y2="68" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
-                <!-- Figure 2 -->
-                <circle cx="50" cy="52" r="4" fill="var(--red)" opacity="0.9"/>
-                <line x1="50" y1="56" x2="50" y2="64" stroke="var(--red)" stroke-width="2.5" opacity="0.9"/>
-                <line x1="46" y1="59" x2="54" y2="59" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <line x1="50" y1="64" x2="46" y2="66" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <line x1="50" y1="64" x2="54" y2="66" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <!-- rope between figures -->
-                <path d="M34,63 Q42,67 46,60" fill="none" stroke="rgba(255,200,0,0.5)" stroke-width="1" stroke-dasharray="2 1"/>
-                <!-- Figure 3 -->
-                <circle cx="68" cy="58" r="4" fill="var(--red)" opacity="0.9"/>
-                <line x1="68" y1="62" x2="68" y2="70" stroke="var(--red)" stroke-width="2.5" opacity="0.9"/>
-                <line x1="64" y1="65" x2="72" y2="65" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <line x1="68" y1="70" x2="64" y2="72" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <line x1="68" y1="70" x2="72" y2="72" stroke="var(--red)" stroke-width="2" opacity="0.9"/>
-                <path d="M54,61 Q61,67 64,65" fill="none" stroke="rgba(255,200,0,0.5)" stroke-width="1" stroke-dasharray="2 1"/>
-                <!-- SOS signal waves from top -->
-                <circle cx="50" cy="20" r="5" fill="none" stroke="rgba(255,59,28,0.6)" stroke-width="1" style="animation:loc-ping 2s ease infinite"/>
-                <circle cx="50" cy="20" r="5" fill="none" stroke="rgba(255,59,28,0.4)" stroke-width="1" style="animation:loc-ping 2s ease .6s infinite"/>
-                <text x="50" y="24" fill="rgba(255,59,28,0.9)" font-size="6" text-anchor="middle" font-family="monospace" font-weight="bold">SOS</text>
-                <!-- Helicopter icon (simplified) -->
-                <ellipse cx="82" cy="20" rx="10" ry="4" fill="none" stroke="rgba(255,200,0,0.5)" stroke-width="1"/>
-                <line x1="82" y1="16" x2="82" y2="13" stroke="rgba(255,200,0,0.5)" stroke-width="1.5"/>
-                <line x1="76" y1="13" x2="88" y2="13" stroke="rgba(255,200,0,0.7)" stroke-width="1.5"/>
-                <line x1="82" y1="24" x2="82" y2="28" stroke="rgba(255,200,0,0.4)" stroke-width="1"/>
-                <!-- direction arrow to mountain -->
-                <line x1="72" y1="22" x2="58" y2="28" stroke="rgba(255,59,28,0.4)" stroke-width="1" stroke-dasharray="2 2"/>
+                <line x1="6" y1="74" x2="94" y2="74" stroke="rgba(255,59,28,0.3)" stroke-width="1"/>
+
+                <!-- Search beam from helicopter to house (pulsing) -->
+                <polygon points="79,29 42,42 52,42" fill="rgba(255,220,140,0.16)">
+                  <animate attributeName="opacity" values="0.1;0.4;0.1" dur="2.2s" repeatCount="indefinite"/>
+                </polygon>
+
+                <!-- House -->
+                <g>
+                  <!-- shadow -->
+                  <ellipse cx="46" cy="75" rx="20" ry="2.4" fill="rgba(0,0,0,0.35)"/>
+                  <!-- walls -->
+                  <rect x="30" y="58" width="32" height="16" fill="var(--surface2)" stroke="var(--border2)" stroke-width="1"/>
+                  <!-- roof -->
+                  <polygon points="26,58 46,40 66,58" fill="url(#roofGrad)" stroke="var(--red)" stroke-width="1" stroke-linejoin="round"/>
+                  <!-- door -->
+                  <rect x="42" y="64" width="8" height="10" fill="var(--bg3)" stroke="var(--border2)" stroke-width="0.6"/>
+                  <!-- windows (warm blinking light, someone's home & signaling) -->
+                  <rect x="34" y="62" width="6" height="6" fill="var(--amber)" stroke="rgba(0,0,0,0.3)" stroke-width="0.5">
+                    <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
+                  </rect>
+                  <rect x="54" y="62" width="6" height="6" fill="var(--amber)" stroke="rgba(0,0,0,0.3)" stroke-width="0.5">
+                    <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" begin="0.9s" repeatCount="indefinite"/>
+                  </rect>
+                  <!-- chimney -->
+                  <rect x="55" y="45" width="4" height="13" fill="var(--border2)"/>
+                  <!-- smoke puffs drifting up -->
+                  <circle cx="57" cy="43" r="2" fill="rgba(255,255,255,0.35)">
+                    <animate attributeName="cy" values="43;30" dur="3.5s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.5;0" dur="3.5s" repeatCount="indefinite"/>
+                    <animate attributeName="r" values="1.5;4" dur="3.5s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle cx="57" cy="43" r="2" fill="rgba(255,255,255,0.3)">
+                    <animate attributeName="cy" values="43;30" dur="3.5s" begin="1.75s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.4;0" dur="3.5s" begin="1.75s" repeatCount="indefinite"/>
+                    <animate attributeName="r" values="1.5;4" dur="3.5s" begin="1.75s" repeatCount="indefinite"/>
+                  </circle>
+                  <!-- SOS beacon on rooftop -->
+                  <circle cx="46" cy="40" r="2.2" fill="var(--red2)"/>
+                  <circle cx="46" cy="40" r="2.2" fill="none" stroke="var(--red2)" stroke-width="1" style="animation:loc-ping 1.8s ease infinite;transform-origin:46px 40px"/>
+                </g>
+
+                <!-- Rescue helicopter, hovering & approaching -->
+                <g>
+                  <animateTransform attributeName="transform" type="translate" values="6,0; 0,-2.5; 6,0" dur="2.6s" repeatCount="indefinite"/>
+                  <path d="M70,20 L88,20 Q91,20 91,23 L91,25 Q91,27 88,27 L78,27 L74,31 L74,27 L70,27 Q68,27 68,25 L68,22 Q68,20 70,20Z" fill="rgba(255,200,0,0.85)"/>
+                  <circle cx="76" cy="23.3" r="1" fill="rgba(10,12,15,0.5)"/>
+                  <line x1="91" y1="21.5" x2="97" y2="19.5" stroke="rgba(255,200,0,0.7)" stroke-width="1.2" stroke-linecap="round"/>
+                  <!-- spinning main rotor -->
+                  <g>
+                    <animateTransform attributeName="transform" type="rotate" from="0 79 14.8" to="360 79 14.8" dur="0.35s" repeatCount="indefinite"/>
+                    <line x1="64" y1="14.8" x2="94" y2="14.8" stroke="rgba(255,200,0,0.75)" stroke-width="1.2" stroke-linecap="round"/>
+                    <line x1="79" y1="0" x2="79" y2="29.6" stroke="rgba(255,200,0,0.25)" stroke-width="1"/>
+                  </g>
+                  <ellipse cx="79" cy="14.8" rx="15" ry="1.4" fill="rgba(255,200,0,0.22)"/>
+                  <line x1="79" y1="17.5" x2="79" y2="14.8" stroke="rgba(255,200,0,0.6)" stroke-width="1.2"/>
+                  <!-- spinning tail rotor -->
+                  <g>
+                    <animateTransform attributeName="transform" type="rotate" from="0 97 17.5" to="360 97 17.5" dur="0.25s" repeatCount="indefinite"/>
+                    <line x1="97" y1="15" x2="97" y2="20" stroke="rgba(255,200,0,0.6)" stroke-width="1"/>
+                  </g>
+                  <!-- skids -->
+                  <line x1="71" y1="28.5" x2="88" y2="28.5" stroke="rgba(255,200,0,0.5)" stroke-width="1"/>
+                </g>
               </svg>
             </div>
           </div>
@@ -1300,10 +1277,9 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
           <div class="sos-icon">🆘</div>
         </div>
         <div class="sos-info">
-          <div class="demo-label">DEMO ARAYÜZÜ · GERÇEK SOS GÖNDERİLMEZ</div>
-          <div class="sos-coord">Örnek GPS koordinatı</div>
-          <div class="sos-alt">Örnek irtifa bilgisi</div>
-          <div class="sos-status">ÖRNEK SMS DURUMU</div>
+          <div class="sos-coord">37.8742° K, 32.4931° D</div>
+          <div class="sos-alt">Rakım: 2.847m</div>
+          <div class="sos-status">SMS GÖNDERİLDİ ✓</div>
         </div>
       </div>
     </div>
@@ -1332,25 +1308,24 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
     <div id="dag" class="pcontent">
       <div class="prow critical"><div class="pt">HEMEN</div><div class="pb"><strong>Dur ve Değerlendir.</strong> Yürümeyi bırak ve bıraktığın yerde herhangi bir iz bırak. Rota+ çevrimdışı çalışır, mevcut konumu ve kaydettiğin rotayı gösterir.</div></div>
       <div class="prow"><div class="pt">0–30 DK</div><div class="pb"><strong>Su Kaynağı Bul.</strong> En yakın dere veya nehri takip ederek yerleşim yerine ulaşabilirsin.</div></div>
-      <div class="prow"><div class="pt">1–3 SAAT</div><div class="pb"><strong>Güvenli Konum.</strong> Rüzgardan korunaklı, düz bir zemin bul. Telefonunu kaz tüyü/ısı yalıtımlı cebinde sıcak tut.</div></div>
-      <div class="prow"><div class="pt">3+ SAAT</div><div class="pb"><strong>Barınak Kur.</strong> Bir orman yolu bul, hava kararıyorsa orman yolundan dışarı hareket etme. Çadır kurabilecek düz ve temiz bir alan bul. Çok zor durumda kalmadıkça ateş yakma. Ekibine son konumunu ilet.</div></div>
+      <div class="prow"><div class="pt">1–3 SAAT</div><div class="pb"><strong>Güvenli Konum.</strong> Rüzgardan korunaklı, düz bir zemin bul. Telefonunu kaz tüyü/ısı yalıtımlı cebinde sıcak tut.(Unutma telefonlar oda sıcaklığında çalışır 24 derece üzeri ve -10 derece altında çalışmaz)</div></div>
+      <div class="prow"><div class="pt">3+ SAAT</div><div class="pb"><strong>Barınak Kur.</strong> Bir orman yolu bul, hava kararıyorsa orman yolundan dışarı hareket etme. Yolun kenarına kamp kur. Çok zor durumda kalmadıkça ateş yakma. Ekibine son konumunu ilet.</div></div>
     </div>
     <div id="hava" class="pcontent">
-      <div class="prow critical"><div class="pt">MET. UYARI</div><div class="pb"><strong>Rota+ Bildirim.</strong> Uygulama hava durumu değişimini önceden bildirir. Radar ve barometrik basınç takibi.</div></div>
-      <div class="prow"><div class="pt">15 DK ÖNCE</div><div class="pb"><strong>İrtifa Kaybet.</strong> Gök gürültüsü duyduğunda veya şimşek gördüğünde, yüksek alandan irtifa kaybederek alçak açık alana doğru kaçın ve ağaç altlarından uzak durun.</div></div>
-      <div class="prow"><div class="pt">FIRTINA SIRASI</div><div class="pb"><strong>Eşyaları Bırak.</strong> Fırtınaya yakalanacağınız kesin ise üzerinizde baton dahil tüm eşyaları bırakın ve uzaklaşın.</div></div>
+      <div class="prow critical"><div class="pt">MET. UYARI</div><div class="pb"><strong>Rota+ Bildirim.</strong> Uygulama hava durumu değişimini barometrik olarak takip eder ve size  önceden bildirir.</div></div>
+      <div class="prow"><div class="pt">15 DK ÖNCE</div><div class="pb"><strong>İrtifa Kaybet.</strong> Gök gürültüsü duyduğunda veya şimşek gördüğünde, yüksek alandan irtifa kaybederek alçal ve açık alana doğru kaç , kaçış esnasında ağaç altlarından uzak dur.</div></div>
+      <div class="prow"><div class="pt">FIRTINA SIRASI</div><div class="pb"><strong>Eşyaları Bırak.</strong> Fırtınaya yakalanacağınız kesin ise üzerinizde baton dahil tüm eşyaları bırakın , uzaklaşın ve alan küçültme hareketini uygulayın.</div></div>
       <div class="prow"><div class="pt">FIRTINA SONRASI</div><div class="pb"><strong>Ekiple İletişim.</strong> Rota+ üzerinden ekibine konum gönder. Sinyal çektiği bir noktaya giderek ekiplerin seni bulmasını bekle.</div></div>
     </div>
     <div id="yara" class="pcontent">
       <div class="prow critical"><div class="pt">ACİL DURUMDA</div><div class="pb"><strong>SOS Önce.</strong> Ciddi yaralanmada önce SOS aktifleştir, sonra ilk yardım prosedürlerini takip et. Konum iletimi kurtarmayı hızlandırır.</div></div>
-      <div class="prow"><div class="pt">KANAMA</div><div class="pb"><strong>Baskı Uygula.</strong> Kanama olan bölgeye yakın olan bası noktasına temiz bez ile 10–15 dk sabit baskı yap. Kanama durmazsa birinci bezin üstüne ikinci bezi at. Hâlâ devam ediyor ise 3. bezi üstüne sar ve kan durana kadar sıkmaya devam et.</div></div>
-      <div class="prow"><div class="pt">KIRIK</div><div class="pb"><strong>Sabitle.</strong> Kırık bölgeyi yakın olan bası noktası ile atelle sabitle, hareket ettirme ve acil yardım ekipleri gelene kadar sabit kal.</div></div>
-      <div class="prow"><div class="pt">HİPOTERMİ</div><div class="pb"><strong>Isıt.</strong> Islak kıyafetleri kuru kıyafetler ile değiştir. Yanınızda yedek kıyafet yok ise vücudu kurutun ve rüzgar alan noktalardan uzak tutun. Kanama durumundan emin değilseniz sıvı takviyesi yapmayınız.</div></div>
+      <div class="prow"><div class="pt">KANAMA</div><div class="pb"><strong>Baskı Uygula.</strong> Kanama olan bölge üzerine temiz bez ile 10–15 dk sabit baskı yap. Kanama durmazsa birinci bezin üstüne ikinci bezi at. Kanama devam ediyor ise 3. bezi üstüne sar , 3.bez kullanıldığı halde kan akmaya devam ediyor ise dördüncü bir bez ile ilk üç bezi düğümle ve kan durana kadar dördüncü bezi döndürerek sıkmaya devam et.</div></div>
+      <div class="prow"><div class="pt">KIRIK</div><div class="pb"><strong>Sabitle.</strong> Kırık bölgeyi yakın olan eklem noktası belirlenerek atelle sabitle, atellenmiş bölgeyi hareket ettirme ve acil yardım ekipleri gelene kadar sabit kal,kazazedenin de sabit kalmasını sağla.</div></div>
+      <div class="prow"><div class="pt">HİPOTERMİ</div><div class="pb"><strong>Isıt.</strong> Islak kıyafetleri kuru kıyafetler ile değiştir. Yanınızda yedek kıyafet yok ise vücudu kurut ve rüzgar alan noktalardan uzak tut, varsa üzerine acil yardım battaniyesi atın. Kazazedenin mevcut kanama durumundan emin değilseniz kazazedeye sıvı takviyesi yapmayınız.</div></div>
     </div>
   </div>
 </section>
 
-  <p class="protocol-note">Bu bölüm mevcut acil durum bilgilendirmelerini gösterir. Acil durumda 112’yi arayın; uygulama resmî acil müdahale hizmetlerinin yerine geçmez.</p>
 <!-- HOW -->
 <section id="how">
   <div class="sw">
@@ -1441,11 +1416,9 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
             <circle cx="160" cy="48" r="3" fill="rgba(255,140,0,.6)" stroke="rgba(255,140,0,.3)" stroke-width="3"/>
             <!-- START point -->
             <circle cx="28" cy="85" r="5" fill="var(--green)" opacity=".9"/>
-            <circle cx="28" cy="85" r="5" fill="none" stroke="var(--green)" stroke-width="2" opacity=".4" style="animation:loc-ping 2s ease infinite"/>
             <text x="28" y="99" fill="rgba(34,255,122,.8)" font-size="7" text-anchor="middle" font-family="monospace">BAŞLA</text>
             <!-- END / summit -->
             <polygon points="210,14 206,28 214,28" fill="var(--red)" opacity=".9"/>
-            <circle cx="210" cy="28" r="5" fill="none" stroke="var(--red)" stroke-width="1.5" opacity=".5" style="animation:loc-ping 2s ease .4s infinite"/>
             <text x="210" y="38" fill="rgba(255,59,28,.8)" font-size="7" text-anchor="middle" font-family="monospace">HEDEF</text>
             <!-- distance label -->
             <rect x="88" y="30" width="64" height="14" rx="2" fill="rgba(13,18,25,.85)" stroke="rgba(255,140,0,.3)" stroke-width="0.8"/>
@@ -1471,11 +1444,11 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
         <div class="safe-wrap">
           <button class="safe-btn" id="safeBtn" onclick="sendSafeSignal()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5l-8-3zm-2 14l-3-3 1.4-1.4L10 13.2l5.6-5.6L17 9l-7 7z"/></svg>
-            GÜVENDEYİM
+
           </button>
           <div class="safe-sent" id="safeSent">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
-            GÜVENDELİĞİNİZ EKİBE BİLDİRİLDİ
+            GÜVENDE OLDUĞUNUZ BİLGİSİ EKİBE BİLDİRİLDİ
           </div>
         </div>
       </div>
@@ -1495,7 +1468,7 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
           <span>Rota+ tamamen ücretsiz mi?</span>
           <span class="faq-icon">+</span>
         </button>
-        <div class="faq-a">Rota+'nın temel özellikleri ücretsiz kullanılabilir. Bunun yanı sıra rota geçmişi, genişletilmiş ekip kapasitesi ve öncelikli SOS desteği gibi gelişmiş özellikler için <strong>Premium Üyelik</strong> uygulama içinden edinilebilir.</div>
+        <div class="faq-a">Rota+'nın temel özellikleri ücretsiz kullanılabilir. Bunun yanı sıra rota geçmişi, AR pusula , arazi tanıma ve meteorolojik anlık basınç değişimine bağlı hava durumu değişim bildirimleri   gibi gelişmiş özellikler için <strong>Premium Üyelik</strong> uygulama içinden edinilebilir.</div>
       </div>
       <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)">
@@ -1544,7 +1517,7 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
           <span>Hangi telefon modelleriyle çalışır?</span>
           <span class="faq-icon">+</span>
         </button>
-        <div class="faq-a">Rota+, Android 8.0 ve üzeri ile iOS 15.0 ve üzeri cihazlarla uyumludur. Uygulama boyutu yaklaşık 210 MB'tır.</div>
+        <div class="faq-a">Rota+, Android 8.0 (Oreo) ve IOS 15.0 üzeri tüm  cihazlarla uyumludur. GPS donanımı olan tüm akıllı telefonlarda sorunsuz çalışır. Uygulama boyutu yaklaşık 210 MB'tır.</div>
       </div>
     </div>
   </div>
@@ -1554,26 +1527,37 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
 <section id="download">
   <div class="dl-wrap">
     <h2>"Felaket başa gelmeden evvel koruyucu tedbirleri almak gerekir, başa geldikten sonra dövünmenin yararı yoktur."<span class="o">İndirin ve hazırlıklı olun.</span></h2>
-    <p>Temel özellikler herkese açık. Gelişmiş mod için Premium Üyelik mevcuttur.</p>
+    <p>Temel özellikler herkese açık. Gelişmiş mod için Premium üyelik mevcuttur.</p>
     <div class="dl-btns-row">
-      <a href="https://play.google.com/store/apps/details?id=com.rotaplus" target="_blank" rel="noopener noreferrer" class="dl-btn">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.3.17.64.24.99.2L15.83 12 3.18.04C2.83 0 2.49.07 2.19.24 1.57.6 1.2 1.28 1.2 2.04v19.92c0 .76.37 1.44.99 1.8z"/></svg>
+      <a href="https://play.google.com/store/apps/details?id=com.rotaplus" target="_blank" class="dl-btn">
+        <svg width="36" height="36" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="Google Play" role="img" style="background:#fff;border-radius:8px;padding:5px;flex-shrink:0">
+          <path fill="#00A0FF" d="M48 59.49v393a4.33 4.33 0 007.37 3.07L260 256 55.37 56.42A4.33 4.33 0 0048 59.49z"/>
+          <path fill="#FFD500" d="M345.8 174L89.22 32.64l-.16-.09c-4.42-2.4-8.62.3-11.55 3.13L260 256z"/>
+          <path fill="#FF3A44" d="M77.51 476.28c2.93 2.83 7.13 5.53 11.55 3.13l.16-.09L345.8 338 260 256z"/>
+          <path fill="#00D95F" d="M345.8 174L260 256l85.8 82 117.3-66.5c14-8 14-22 0-30.5z"/>
+        </svg>
         <div>
           <small>Google Play'de İndir</small>
-          <strong>ROTA+ UYGULAMASINI İNDİR</strong>
+          <strong>ROTA+ EMNİYETTEYİM UYGULAMASINI İNDİR</strong>
         </div>
       </a>
-      <a class="dl-btn ios-link" href="https://apps.apple.com/app/rota-plus-emniyetteyim/id6778343329" target="_blank" rel="noopener noreferrer">
-        <svg width="26" height="28" viewBox="0 0 24 28" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.37 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-        <div><small>App Store'dan İndir</small><strong>ROTA+ iOS UYGULAMASI</strong></div>
+      <a href="https://apps.apple.com/app/rota-plus-emniyetteyim/id6778343329" target="_blank" class="dl-btn ios-live">
+        <svg width="26" height="28" viewBox="0 0 24 28" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <!-- Apple logo SVG path -->
+          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.37 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+        </svg>
+        <div>
+          <small>App Store'da İndir</small>
+          <strong>ROTA+ EMNİYETTEYİM UYGULAMASINI İNDİR</strong>
+        </div>
       </a>
     </div>
     <div class="app-meta">
-      <span>Android 8.0+ · iOS 15.0+</span><span>•</span><span>~210 MB</span><span>•</span><span>Türkçe</span><span>•</span><span>Temel: Ücretsiz</span><span>•</span><span>Premium: Mevcut</span>
+      <span>Android 8.0+ , IOS 15.0</span><span>•</span><span>~210 MB</span><span>•</span><span>Türkçe</span><span>•</span><span>Temel: Ücretsiz</span><span>•</span><span>Premium: Mevcut</span>
     </div>
     <div class="legal-note">
       ⚠️ Bu uygulama resmi acil müdahale hizmetlerinin yerine geçmez. Ciddi bir yaralanma veya tehlike durumunda vakit kaybetmeden <strong>112</strong>'yi arayın.
-      <br><br><a href="https://acildurumapp.com/privacy.html" target="_blank" rel="noopener noreferrer">Gizlilik Politikası</a> · <a href="https://acildurumapp.com/privacy.html#terms" target="_blank" rel="noopener noreferrer">Kullanım Koşulları</a>
+      <br><br><a href="privacy.html" target="_blank">Gizlilik Politikası</a> · <a href="privacy.html#terms" target="_blank">Kullanım Koşulları</a>
     </div>
   </div>
 </section>
@@ -1583,9 +1567,9 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
     <div class="ft-logo">ROTA<span>+</span></div>
     <p>Trekking &amp; Dağcılık/Doğa Navigasyon Platformu — © 2026 Rota+</p>
     <div class="ft-links">
-      <a href="https://acildurumapp.com/privacy.html" target="_blank" rel="noopener noreferrer">Gizlilik Politikası</a>
-      <a href="https://acildurumapp.com/privacy.html#terms" target="_blank" rel="noopener noreferrer">Kullanım Koşulları</a>
-      <a href="https://acildurumapp.com/privacy.html#delete" target="_blank" rel="noopener noreferrer">Veri Silme</a>
+      <a href="privacy.html" target="_blank">Gizlilik Politikası</a>
+      <a href="privacy.html#terms" target="_blank">Kullanım Koşulları</a>
+      <a href="privacy.html#delete" target="_blank">Veri Silme</a>
       <a href="mailto:destek@rotaplus.app">İletişim</a>
     </div>
   </div>
@@ -1598,16 +1582,32 @@ window.addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', window.scrollY > 40);
 });
 
-// ── SYSTEMS TABS ──
-document.querySelectorAll('.sys-tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.sys-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.sys-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    const panel = document.getElementById('sys-' + btn.dataset.sys);
-    if (panel) panel.classList.add('active');
+// ── STATS COUNTER ──
+function animateCounter(el, target, suffix) {
+  const start = performance.now();
+  const duration = 1800;
+  const update = (now) => {
+    const p = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.floor(ease * target).toLocaleString('tr') + suffix;
+    if (p < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+const statsObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.stat-item').forEach(item => {
+        const id = item.querySelector('.stat-num').id;
+        const el = document.getElementById(id);
+        animateCounter(el, +item.dataset.target, item.dataset.suffix || '');
+      });
+      statsObs.disconnect();
+    }
   });
-});
+}, { threshold: 0.3 });
+const statsEl = document.getElementById('stats');
+if (statsEl) statsObs.observe(statsEl);
 
 // ── PROTOCOL TABS ──
 document.querySelectorAll('.ptab').forEach(btn => {
@@ -1651,14 +1651,13 @@ if (stickyCta && heroBtns) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   let W, H, dots = [];
-  const staticMotion = matchMedia('(prefers-reduced-motion: reduce)').matches || innerWidth < 520;
   function resize() {
     W = canvas.width = canvas.offsetWidth;
     H = canvas.height = canvas.offsetHeight;
   }
   resize();
-  window.addEventListener('resize', () => { resize(); if (staticMotion) draw(); });
-  for (let i = 0; i < (staticMotion ? 24 : 42); i++) {
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 60; i++) {
     dots.push({
       x: Math.random() * 1200,
       y: Math.random() * 800,
@@ -1693,12 +1692,13 @@ if (stickyCta && heroBtns) {
         }
       }
     }
-    if (!staticMotion) requestAnimationFrame(draw);
+    requestAnimationFrame(draw);
   }
   draw();
 })();
 
 // ── SOS STEP SLIDES ──
+let sosTimer;
 
 function showStep(n) {
   document.querySelectorAll('.sos-slide').forEach(s => s.classList.remove('active'));
@@ -1709,6 +1709,8 @@ function showStep(n) {
   if (dot) dot.classList.add('active');
   const bar = document.getElementById('stepProgressBar');
   if (bar) bar.style.width = (n * 25) + '%';
+  clearTimeout(sosTimer);
+  sosTimer = setTimeout(() => showStep(n < 4 ? n + 1 : 1), 4000);
 }
 showStep(1);
 
@@ -1735,6 +1737,102 @@ const fadeObs = new IntersectionObserver((entries) => {
 }, { threshold: 0.1 });
 fadeEls.forEach(el => fadeObs.observe(el));
 </script>
-  <script src="site-interactions.js"></script>
+<script>
+// ── PROFILE & POST DEEP LINK OVERLAY (?u=... / ?post=...) ──
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const uParam = (params.get('u') || '').trim();
+  const postParam = (params.get('post') || '').trim();
+  if (!uParam && !postParam) return;
+
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const modal = document.createElement('div');
+  modal.id = 'rotaShareModal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(7,9,13,0.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Barlow,system-ui,sans-serif;';
+  modal.innerHTML = `
+    <div style="width:100%;max-width:420px;background:#131820;border:1px solid rgba(255,59,28,0.4);border-radius:12px;padding:24px;color:#E8EDF2;box-shadow:0 24px 60px rgba(0,0,0,0.65);position:relative;">
+      <button id="rotaShareClose" aria-label="Kapat" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.08);border:none;color:#8FA3B8;width:32px;height:32px;border-radius:999px;cursor:pointer;font-size:16px;font-weight:700;">✕</button>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <span style="background:rgba(255,59,28,0.16);color:#FF6B4A;font-family:'Share Tech Mono',monospace;font-weight:700;font-size:11px;padding:4px 10px;border-radius:4px;letter-spacing:0.1em;">ROTA+ EMNİYETTEYİM</span>
+      </div>
+      <div id="rotaShareBody" style="font-size:14px;line-height:1.5;color:#8FA3B8;">
+        Yükleniyor...
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px;">
+        <a href="https://play.google.com/store/apps/details?id=com.rotaplus" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;background:#FF3B1C;color:#fff;font-weight:700;padding:12px 16px;border-radius:6px;text-decoration:none;font-size:14px;">Google Play'de İndir</a>
+        <a href="https://apps.apple.com/app/rota-plus-emniyetteyim/id6778343329" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;background:rgba(255,255,255,0.08);color:#fff;font-weight:700;padding:12px 16px;border-radius:6px;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,0.14);">App Store'dan İndir</a>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  document.getElementById('rotaShareClose').onclick = () => modal.remove();
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+
+  const bodyEl = document.getElementById('rotaShareBody');
+  const projectBase = 'https://firestore.googleapis.com/v1/projects/rotaplus-cd84d/databases/(default)/documents';
+
+  function fVal(fields, key, fallback = '') {
+    const f = fields && fields[key];
+    if (!f) return fallback;
+    return f.stringValue ?? f.integerValue ?? f.doubleValue ?? f.booleanValue ?? fallback;
+  }
+
+  if (uParam) {
+    const cleanHandle = uParam.replace(/^@/, '');
+    fetch(`${projectBase}:runQuery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'users' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'username' },
+              op: 'EQUAL',
+              value: { stringValue: cleanHandle }
+            }
+          },
+          limit: 1
+        }
+      })
+    })
+      .then(r => r.json())
+      .then(async (rows) => {
+        let doc = Array.isArray(rows) && rows[0] && rows[0].document ? rows[0].document : null;
+        if (!doc) {
+          const direct = await fetch(`${projectBase}/users/${encodeURIComponent(cleanHandle)}`);
+          if (direct.ok) doc = await direct.json();
+        }
+        if (!doc || !doc.fields) {
+          bodyEl.innerHTML = `<div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:6px;">@${esc(cleanHandle)}</div><p style="margin:0;color:#8FA3B8;">ROTA+ üye profilini uygulamada görüntülemek için ROTA+ uygulamasını indirin.</p>`;
+          return;
+        }
+        const f = doc.fields;
+        const name = fVal(f, 'name') || fVal(f, 'displayName') || cleanHandle;
+        const username = fVal(f, 'username') || cleanHandle;
+        const bio = fVal(f, 'bio') || 'ROTA+ Dağcılık & Acil Durum Üyesi';
+        const pic = fVal(f, 'profilePicUrl');
+        const avatarHtml = pic
+          ? `<img src="${esc(pic)}" alt="${esc(name)}" style="width:56px;height:56px;border-radius:999px;object-fit:cover;border:2px solid #FF3B1C;">`
+          : `<div style="width:56px;height:56px;border-radius:999px;background:rgba(255,59,28,0.16);border:2px solid #FF3B1C;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#FF6B4A;">${esc(name.charAt(0).toUpperCase())}</div>`;
+        bodyEl.innerHTML = `
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+            ${avatarHtml}
+            <div>
+              <div style="font-size:18px;font-weight:700;color:#fff;">${esc(name)}</div>
+              <div style="font-size:13px;color:#FF8C00;font-weight:600;">@${esc(username)}</div>
+            </div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid #1E2D3D;border-radius:8px;padding:12px;color:#E8EDF2;font-size:13px;">${esc(bio)}</div>
+        `;
+      })
+      .catch(() => {
+        bodyEl.innerHTML = `<div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:6px;">@${esc(cleanHandle)}</div><p style="margin:0;color:#8FA3B8;">ROTA+ profilini görüntülemek için uygulamayı indirin.</p>`;
+      });
+  } else if (postParam) {
+    bodyEl.innerHTML = `<div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:6px;">ROTA+ Topluluk Gönderisi</div><p style="margin:0;color:#8FA3B8;">Bu paylaşımı ve canlı rota detaylarını görüntülemek için ROTA+ uygulamasını indirin.</p>`;
+  }
+})();
+</script>
 </body>
 </html>

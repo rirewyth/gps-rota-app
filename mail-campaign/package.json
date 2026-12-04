@@ -1,0 +1,12 @@
+{
+  "name": "rota-plus-mail-campaign",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dry-run": "node send-bulk-mail.mjs --dry-run",
+    "send": "node send-bulk-mail.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}

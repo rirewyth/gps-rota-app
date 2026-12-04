@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import {
   updateDisasterReportStatus,
+  verifyAndPinReport,
   dispatchUsersToReport,
   isNexusAuthenticated,
   signInNexusWithGoogle
@@ -309,6 +310,22 @@ export default function ReportsModal({
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={async () => {
+                        setErrMsg('');
+                        try {
+                          await verifyAndPinReport(rep);
+                          soundFx.playSuccess();
+                          setSuccessMsg(`✓ "${rep.disasterType}" doğrulandı ve Ekip Canlı Haritasına pinlendi.`);
+                        } catch (e) {
+                          setErrMsg(e.message);
+                        }
+                      }}
+                      className="px-2.5 py-1 text-[10px] font-mono font-bold border border-orange-500/70 bg-orange-950/60 text-orange-200 hover:bg-orange-900/60 cursor-pointer flex items-center gap-1"
+                    >
+                      <MapPin className="w-3 h-3" />
+                      DOĞRULA &amp; HARİTAYA PİNLE
+                    </button>
                     {['İNCELENİYOR', 'SEVK EDİLDİ', 'ÇÖZÜLDÜ'].map((st) => (
                       <button
                         key={st}

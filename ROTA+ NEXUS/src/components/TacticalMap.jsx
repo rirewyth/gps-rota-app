@@ -148,6 +148,7 @@ export default function TacticalMap({
   onUpdateTeamCoords = () => {},
   onRemoveTeam = () => {},
   onDispatchToCasualty = () => {},
+  pins = [],
   onCompleteTransit = () => {},
   onOpenAddTeam = () => {}
 }) {
@@ -641,12 +642,38 @@ export default function TacticalMap({
         { kind: 'user', user }
       );
     });
+
+    // NEXUS Pins (Yangın = 🔥, Diğer = Normal Pin)
+    pins.forEach((pin) => {
+      if (typeof pin.lat !== 'number' || typeof pin.lng !== 'number') return;
+      const isFire = pin.disasterType === 'Yangın';
+      addEnt({
+        position: Cesium.Cartesian3.fromDegrees(pin.lng, pin.lat, 35),
+        point: {
+          pixelSize: isFire ? 14 : 11,
+          color: isFire ? Cesium.Color.ORANGERED : Cesium.Color.CYAN,
+          outlineColor: Cesium.Color.WHITE,
+          outlineWidth: 2,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY
+        },
+        label: {
+          text: `${isFire ? '🔥' : '📍'} ${(pin.title || pin.disasterType || 'PİN').toUpperCase()}`,
+          font: '11px "Share Tech Mono", monospace',
+          fillColor: isFire ? Cesium.Color.fromCssColorString('#FDBA74') : Cesium.Color.CYAN,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          pixelOffset: new Cesium.Cartesian2(0, -18),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY
+        }
+      });
+    });
   }, [
     mappedUsers, selectedUser, playbackProgress, showHazards, hazardZones,
     showSarGrid, sarGrid, showBreadcrumbs, breadcrumbTrail, focalUser,
     showSarVectors, analysis, lkpProbability, uavPosition, uavTargetUser, uavOrbitAngle,
     showSmartCone, enableSmartCone, smartSearchCone, showDispatchedTeams, enableTeams,
-    dispatchedTeams, showStoryline, enableStoryline, incidentStoryline
+    dispatchedTeams, showStoryline, enableStoryline, incidentStoryline, pins
   ]);
 
   return (

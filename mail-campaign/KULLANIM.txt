@@ -1,0 +1,16 @@
+ROTA+ Emniyetteyim & ROTA+ NEXUS — Toplu Tanıtım Maili Kullanımı
+
+1) .env.example dosyasını .env olarak kopyalayın ve kendi Gmail adresinizi +
+   16 haneli Google "Uygulama Şifresi"ni (App Password) yazın.
+   (Google Hesabı -> Güvenlik -> 2 Adımlı Doğrulama -> Uygulama Şifreleri)
+
+2) recipients.txt dosyasına tanıtım göndereceğiniz e-posta adreslerini
+   her satıra 1 adres olacak şekilde ekleyin.
+
+3) İsterseniz template.html dosyasından tanıtım metnini düzenleyin.
+
+4) Önce test etmek için (mail atmadan listeyi kontrol eder):
+   npm run dry-run
+
+5) Gerçek toplu gönderimi başlatmak için:
+   npm run send

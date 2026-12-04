@@ -4,6 +4,8 @@ import {
   getFirestore, 
   collection, 
   doc,
+  addDoc,
+  deleteDoc,
   writeBatch,
   updateDoc,
   arrayUnion,
@@ -390,6 +392,124 @@ export async function updateDisasterReportStatus(reportId, status) {
     try { await signInAnonymously(auth); } catch (_) {}
   }
   await updateDoc(doc(db, 'disaster_reports', reportId), { status });
+}
+
+export async function verifyAndPinReport(report) {
+  if (!report?.id) return;
+  if (!auth.currentUser) {
+    try { await signInAnonymously(auth); } catch (_) {}
+  }
+  await updateDoc(doc(db, 'disaster_reports', report.id), {
+    isVerified: true,
+    status: 'DOĞRULANDI',
+  });
+  if (report.lat != null && report.lng != null) {
+    await addDoc(collection(db, 'nexus_pins'), {
+      title: `${report.disasterType || 'Acil Durum'} — ${report.district || report.province || report.reporterName || 'İhbar'}`,
+      disasterType: report.disasterType || 'Diğer',
+      lat: Number(report.lat),
+      lng: Number(report.lng),
+      note: report.summary || '',
+      address: report.fullAddress || '',
+      reportId: report.id,
+      createdBy: 'ROTA+ NEXUS',
+      timestamp: serverTimestamp(),
+    });
+  }
+}
+
+export function subscribeToNexusPins(onPinsUpdate) {
+  let active = true;
+  const unsub = onSnapshot(collection(db, 'nexus_pins'), (snap) => {
+    if (!active) return;
+    const pins = snap.docs
+      .map((d) => ({ id: d.id, ...d.data(), tsSec: getTimestampSeconds(d.data().timestamp) }))
+      .filter((p) => typeof p.lat === 'number' && typeof p.lng === 'number')
+      .sort((a, b) => b.tsSec - a.tsSec);
+    onPinsUpdate(pins);
+  });
+  return () => {
+    active = false;
+    unsub();
+  };
+}
+
+export async function createNexusPin({ title, disasterType, lat, lng, note = '', address = '' }) {
+  if (!auth.currentUser) {
+    try { await signInAnonymously(auth); } catch (_) {}
+  }
+  await addDoc(collection(db, 'nexus_pins'), {
+    title: title.trim() || disasterType,
+    disasterType: disasterType || 'Diğer',
+    lat: Number(lat),
+    lng: Number(lng),
+    note: note.trim(),
+    address: address.trim(),
+    createdBy: 'ROTA+ NEXUS',
+    timestamp: serverTimestamp(),
+  });
+}
+
+export async function deleteNexusPin(pinId) {
+  if (!auth.currentUser) {
+    try { await signInAnonymously(auth); } catch (_) {}
+  }
+  await deleteDoc(doc(db, 'nexus_pins', pinId));
+}
+
+export function subscribeToTeams(onTeamsUpdate) {
+  let active = true;
+  const unsub = onSnapshot(collection(db, 'teams'), (snap) => {
+    if (!active) return;
+    const teams = snap.docs.map((d) => ({
+      id: d.id,
+      name: d.data().name || d.data().teamName || d.id,
+      ...d.data(),
+    }));
+    onTeamsUpdate(teams);
+  });
+  return () => {
+    active = false;
+    unsub();
+  };
+}
+
+export function subscribeToTeamRadio(teamId, onMessages) {
+  if (!teamId) return () => {};
+  let active = true;
+  const unsub = onSnapshot(collection(db, 'teams', teamId, 'messages'), (snap) => {
+    if (!active) return;
+    const msgs = snap.docs
+      .map((d) => ({ id: d.id, ...d.data(), tsSec: getTimestampSeconds(d.data().timestamp) }))
+      .filter((m) => m.type === 'voice' || m.isNexusCommand === true)
+      .sort((a, b) => b.tsSec - a.tsSec)
+      .slice(0, 30);
+    onMessages(msgs);
+  });
+  return () => {
+    active = false;
+    unsub();
+  };
+}
+
+export async function sendNexusRadioMessage({ teamId, audioBase64 = '', mimeType = 'audio/webm', durationSec = 0, text = '' }) {
+  if (!teamId) throw new Error('Ekip seçilmedi.');
+  if (!auth.currentUser) {
+    try { await signInAnonymously(auth); } catch (_) {}
+  }
+  const hasAudio = Boolean(audioBase64);
+  await addDoc(collection(db, 'teams', teamId, 'messages'), {
+    senderId: 'nexus_command',
+    senderName: '📡 ROTA+ NEXUS',
+    senderPic: '',
+    isNexusCommand: true,
+    type: hasAudio ? 'voice' : 'text',
+    audioUrl: hasAudio ? `base64:${audioBase64}` : '',
+    audioMime: mimeType,
+    duration: durationSec,
+    text: text.trim() || (hasAudio ? '📡 ROTA+ NEXUS Telsiz Anonsu' : ''),
+    timestamp: serverTimestamp(),
+  });
 }
 
 export async function dispatchUsersToReport({ report, selectedUsers = [], note = '' }) {

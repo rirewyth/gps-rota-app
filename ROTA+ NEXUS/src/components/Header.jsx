@@ -30,6 +30,9 @@ export default function Header({
   onOpenTeamMessage = () => {},
   onOpenReports = () => {},
   reportsCount = 0,
+  onOpenPinModal = () => {},
+  pinsCount = 0,
+  onOpenRadio = () => {},
   dispatchedTeamsCount = 3
 }) {
   const [time, setTime] = useState(new Date());
@@ -127,6 +130,26 @@ export default function Header({
         >
           <AlertTriangle className="w-3 h-3 text-amber-400" />
           <span>İHBARLAR ({reportsCount})</span>
+        </button>
+
+        {/* PİN EKLE BUTONU */}
+        <button
+          onClick={onOpenPinModal}
+          className="px-2.5 py-0.5 bg-orange-950/70 border border-orange-500/70 text-orange-200 hover:bg-orange-900 font-bold text-[10px] flex items-center gap-1.5 shadow-[0_0_10px_rgba(255,77,38,0.25)] cursor-pointer"
+          title="Haritaya ve Ekip Canlı Haritasına Yangın / Afet Pini Ekle"
+        >
+          <MapPin className="w-3 h-3 text-orange-400" />
+          <span>PİN EKLE ({pinsCount})</span>
+        </button>
+
+        {/* TELSİZ (PTT) BUTONU */}
+        <button
+          onClick={onOpenRadio}
+          className="px-2.5 py-0.5 bg-cyan-950/80 border border-[#00E5FF]/70 text-[#00E5FF] hover:bg-cyan-900/70 font-bold text-[10px] flex items-center gap-1.5 shadow-[0_0_10px_rgba(0,229,255,0.25)] cursor-pointer"
+          title="Seçilen Ekibin Telsiz Kanalına Sesli / Yazılı Anons Yap"
+        >
+          <Radio className="w-3 h-3 text-[#00E5FF]" />
+          <span>TELSİZ</span>
         </button>
 
         {/* EKİBE MESAJ GEÇ BUTONU */}

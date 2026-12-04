@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rota+ Tanıtım Videosu</title>
+</head>
+<body>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #05070a; color: #fff; font-family: 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; }
+  .video-stage { width: 100vw; height: 177.7vh; max-height: 100vh; position: relative; overflow: hidden; background: #000; box-shadow: 0 0 40px rgba(0,0,0,0.8); }
+  .scene { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+  .scene.active { opacity: 1; pointer-events: auto; z-index: 10; }
+  .subtitle { position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); font-size: 1.5rem; font-weight: 600; text-align: center; line-height: 1.4; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.8); max-width: 85%; padding: 0 20px; opacity: 0; transition: opacity 0.6s ease; }
+  .subtitle.show { opacity: 1; }
+  .mountain-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, #02040a 0%, #0a1a33 40%, #1a2e5a 100%); z-index: 1; }
+  .fog { position: absolute; bottom: -5%; width: 200%; height: 35%; background: rgba(255,255,255,0.12); filter: blur(40px); border-radius: 50%; z-index: 2; animation: fogMove 20s linear infinite; }
+  .fog:nth-child(2) { animation-delay: -10s; background: rgba(255,255,255,0.08); }
+  @keyframes fogMove { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  .peak { position: absolute; bottom: 10%; width: 100%; height: 40%; background: repeating-linear-gradient(to right, transparent 0, transparent 4%, rgba(255,255,255,0.03) 4%, rgba(255,255,255,0.03) 6%); z-index: 3; }
+  .logo { font-size: 5rem; font-weight: 900; letter-spacing: -2px; color: #fff; text-shadow: 0 0 30px rgba(255,59,28,0.6); z-index: 10; opacity: 0; transform: scale(0.8); transition: all 1s ease; }
+  .scene.active .logo { opacity: 1; transform: scale(1); }
+  .phone { position: relative; width: 260px; height: 520px; background: #111; border-radius: 40px; border: 4px solid #222; box-shadow: 0 20px 60px rgba(0,0,0,0.6); z-index: 5; overflow: hidden; }
+  .phone-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; padding: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .sos-btn { width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, #ff4d4d, #8b0000); margin: 40px auto 0 auto; border: 6px solid #fff; box-shadow: 0 0 40px rgba(255,59,28,0.8), inset 0 0 20px rgba(0,0,0,0.4); cursor: pointer; position: relative; animation: sosPulse 2s infinite; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800; color: #fff; letter-spacing: 2px; text-transform: uppercase; }
+  @keyframes sosPulse { 0% { box-shadow: 0 0 0 0 rgba(255,59,28,0.7); transform: scale(1); } 70% { box-shadow: 0 0 0 40px rgba(255,59,28,0); transform: scale(1.05); } 100% { box-shadow: 0 0 0 0 rgba(255,59,28,0); transform: scale(1); } }
+  .finger { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: 40px; height: 60px; background: #e0c9a6; border-radius: 10px; z-index: 6; opacity: 0; animation: tap 2.5s infinite; }
+  @keyframes tap { 0% { opacity: 0; transform: translateX(-50%) translateY(-80px); } 20% { opacity: 1; } 30% { opacity: 1; transform: translateX(-50%) translateY(0); } 35% { opacity: 0; transform: translateX(-50%) translateY(-80px); } 100% { opacity: 0; } }
+  .status-text { margin-top: auto; font-size: 1rem; color: #aaa; text-align: center; }
+</style>
+  .sms-card { width: 300px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+  .sms-header { display: flex; justify-content: space-between; font-size: 0.9rem; color: #888; margin-bottom: 20px; }
+  .sms-body { font-size: 1.1rem; color: #eee; line-height: 1.5; }
+  .pending-dot { display: inline-block; width: 8px; height: 8px; background: #ff3b1c; border-radius: 50%; margin-right: 6px; animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+  .sent { color: #4ade80; font-weight: 700; margin-top: 10px; display: none; }
+  .sent.show { display: block; }
+  .map-wrap { position: relative; width: 340px; height: 600px; background: #0a0a12; border: 2px solid #333; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.7); }
+  .map-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(0,255,0,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,0,0.03) 1px, transparent 1px); background-size: 40px 40px; }
+  .dot { position: absolute; width: 12px; height: 12px; background: #ff3b1c; border-radius: 50%; box-shadow: 0 0 15px #ff3b1c, 0 0 30px rgba(255,59,28,0.4); left: 60px; top: 80px; z-index: 5; animation: moveDot 8s ease-in-out infinite alternate; }
+  @keyframes moveDot { 0% { left: 60px; top: 80px; } 50% { left: 220px; top: 340px; } 100% { left: 140px; top: 520px; } }
+  .map-data { position: absolute; bottom: 12px; left: 12px; right: 12px; background: rgba(0,0,0,0.7); padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; color: #0f0; border: 1px solid #0f0; display: flex; justify-content: space-between; }
+  .ridge { position: absolute; bottom: 20%; width: 100%; height: 30%; background: linear-gradient(to bottom, #0f172a 0%, #000 100%); z-index: 4; }
+  .hiker { position: absolute; bottom: 22%; width: 30px; height: 40px; background: #e2e8f0; border-radius: 4px; animation: walk 1.5s ease-in-out infinite; }
+  .hiker:nth-child(1) { left: 20%; animation-delay: 0s; }
+  .hiker:nth-child(2) { left: 50%; animation-delay: 0.4s; background: #ffd166; }
+  @keyframes walk { 0%,100% { transform: translateY(0) scaleX(1); } 25% { transform: translateY(-8px) scaleX(1.05); } 50% { transform: translateY(0) scaleX(1); } 75% { transform: translateY(-4px) scaleX(1.02); } }
+  .overlay-stats { position: absolute; top: 10%; right: 6%; background: rgba(0,0,0,0.6); padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); font-size: 0.95rem; color: #4ade80; min-width: 150px; text-align: right; }
+  .heli { position: absolute; width: 90px; height: 40px; background: #888; border-radius: 12px 12px 4px 4px; top: 20%; left: -100px; animation: flyHeli 10s linear infinite; z-index: 5; }
+  .heli::before { content: ''; position: absolute; top: -12px; left: 10px; width: 4px; height: 12px; background: #fff; border-radius: 2px; }
+  @keyframes flyHeli { 0% { left: -120px; } 100% { left: 120%; } }
+  .beam { position: absolute; bottom: 20%; left: 50%; transform: translateX(-50%); width: 200px; height: 200px; background: rgba(255,255,255,0.15); border-radius: 50%; filter: blur(30px); z-index: 2; animation: beamPulse 2s ease-in-out infinite; }
+  @keyframes beamPulse { 0%,100% { transform: translateX(-50%) scale(0.8); opacity: 0.4; } 50% { transform: translateX(-50%) scale(1.2); opacity: 0.7; } }
+  .final-logo { font-size: 6rem; font-weight: 900; color: #fff; text-shadow: 0 0 40px rgba(255,59,28,0.8); margin-bottom: 20px; opacity: 0; transform: scale(0.5); transition: all 1.2s ease; }
+  .scene.active .final-logo { opacity: 1; transform: scale(1); }
+  .cta-group { display: flex; gap: 20px; flex-direction: column; align-items: center; opacity: 0; transition: opacity 1s ease; }
+  .scene.active .cta-group { opacity: 1; transition-delay: 1s; }
+  .cta-btn { padding: 16px 32px; font-size: 1.1rem; font-weight: 700; border-radius: 12px; border: none; cursor: pointer; background: linear-gradient(135deg, #ff3b1c, #ff6b35); color: #fff; box-shadow: 0 10px 30px rgba(255,59,28,0.4); transition: transform 0.2s; }
+  .cta-btn:hover { transform: scale(1.05); }
+  .tagline { font-size: 1.4rem; color: #ccc; margin-top: 16px; font-weight: 500; letter-spacing: 1px; }
+  .progress-wrap { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); width: 60%; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; z-index: 100; }
+  .progress-bar { height: 100%; background: #ff3b1c; width: 0%; transition: width 1s linear; }
+  .scene-counter { position: absolute; top: 6%; left: 6%; font-size: 0.9rem; color: #888; font-family: monospace; z-index: 100; }
+  .skip { position: absolute; top: 6%; right: 6%; background: rgba(255,255,255,0.1); backdrop-filter: blur(4px); padding: 10px 20px; border-radius: 20px; cursor: pointer; color: #aaa; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.2); z-index: 200; transition: all 0.2s; }
+  .skip:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  @media (max-width: 768px) { .video-stage { height: 100vh; width: 100vw; } .logo, .final-logo { font-size: 3.5rem; } .subtitle { font-size: 1.1rem; } }
+</style>
+<div class="skip" onclick="skipVideo()">Geç</div>
+
+<div class="video-stage">
+  <div class="scene-counter" id="counter">Sahne 1 / 7</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+
+  <div class="scene" id="s1" data-sub="Kritik anlarda yalnız değilsiniz.">
+    <div class="mountain-bg"></div>
+    <div class="fog"></div>
+    <div class="fog"></div>
+    <div class="peak"></div>
+    <div class="logo">ROTA+</div>
+  </div>
+
+  <div class="scene" id="s2" data-sub="Tek tuşla acil durum mesajınız gider.">
+    <div class="phone">
+      <div class="phone-screen">
+        <div style="font-size:0.8rem;color:#555;text-align:center;">GÜVENLİK MODU</div>
+        <div class="sos-btn">SOS</div>
+        <div class="status-text">Koordinatınız kaydediliyor...</div>
+      </div>
+      <div class="finger"></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s3" data-sub="İnternetsiz de çalışır. İlk sinyalle otomatik gönderilir.">
+    <div class="sms-card">
+      <div class="sms-header"><span>ACİL DURUM</span><span id="sms-time">00:00</span></div>
+      <div class="sms-body"><span class="pending-dot"></span>BEKLENIYOR...<div id="sms-msg">Konum paylaşılması bekleniyor.</div></div>
+      <div class="sent" id="sms-sent">✓ GÖNDERİLDİ</div>
+    </div>
+  </div>
+
+  <div class="scene" id="s4" data-sub="Komuta merkezinde konumunuz canlı izlenir.">
+    <div class="map-wrap">
+      <div class="map-grid"></div>
+      <div class="dot" id="mapDot"></div>
+      <div class="map-data"><span>Enlem: 41.0082° N</span><span>Boylam: 28.9784° E</span><span>İrtifa: 1842 m</span></div>
+    </div>
+  </div>
+  <div class="scene" id="s5" data-sub="Ekip arkadaşınızı anlık takip edin.">
+    <div class="ridge"></div>
+    <div class="hiker"></div>
+    <div class="hiker"></div>
+    <div class="overlay-stats">Batarya: %87<br>İrtifa: 1842 m<br>Mesafe: 124 m</div>
+  </div>
+
+  <div class="scene" id="s6" data-sub="Arama ve kurtarma ekibi sevk ediliyor.">
+    <div class="mountain-bg"></div>
+    <div class="beam"></div>
+    <div class="heli"></div>
+    <div style="position:absolute;bottom:30%;left:50%;transform:translateX(-50%);font-size:1.2rem;color:#fff;text-shadow:0 2px 10px #000;">SAR EKİBİ YAKLAŞIYOR</div>
+  </div>
+
+  <div class="scene" id="s7" data-sub="Rota+ – Şimdi indirin. Güvenli Yolculuklar.">
+    <div class="final-logo">ROTA+</div>
+    <div class="cta-group">
+      <button class="cta-btn">Google Play'den İndirin</button>
+      <button class="cta-btn" style="background:#000;border:1px solid #333;color:#fff;">App Store'da İndirin</button>
+    </div>
+    <div class="tagline">Dağcılık · Trekking · Acil Durum Güvenliği</div>
+  </div>
+</div>
+
+<div class="subtitle" id="sub"></div>
+
+<script>
+const scenes = document.querySelectorAll('.scene');
+const subtitle = document.getElementById('sub');
+const progressBar = document.getElementById('progress');
+const counter = document.getElementById('counter');
+
+let currentIndex = 0;
+const total = scenes.length;
+const sceneDuration = 7000;
+const totalDuration = sceneDuration * total;
+let startTime = Date.now();
+
+function updateUI() {
+  const now = Date.now();
+  const elapsed = now - startTime;
+  const pct = Math.min((elapsed / totalDuration) * 100, 100);
+  progressBar.style.width = pct + '%';
+
+  const idx = Math.min(Math.floor(elapsed / sceneDuration), total - 1);
+  if (idx !== currentIndex) {
+    currentIndex = idx;
+    scenes.forEach((s, i) => {
+      s.classList.toggle('active', i === idx);
+      const sub = s.getAttribute('data-sub');
+      if (i === idx && sub) {
+        subtitle.textContent = sub;
+        subtitle.classList.add('show');
+      } else {
+        subtitle.classList.remove('show');
+      }
+    });
+    counter.textContent = 'Sahne ' + (idx + 1) + ' / ' + total;
+  }
+
+  if (elapsed < totalDuration) {
+    requestAnimationFrame(updateUI);
+  } else {
+    setTimeout(() => { startTime = Date.now(); currentIndex = 0; updateUI(); }, 1000);
+  }
+}
+
+function skipVideo() { startTime = Date.now() - totalDuration + 100; }
+
+window.addEventListener('DOMContentLoaded', () => { startTime = Date.now(); updateUI(); });
+</script>
+</body>
+</html>

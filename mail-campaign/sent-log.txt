@@ -1,0 +1,146 @@
+[2026-11-26T05:32:03.177Z] OK -> info@tdf.tr
+[2026-11-26T05:32:06.169Z] OK -> info@baskentdagcilik.com
+[2026-11-26T05:32:09.022Z] OK -> orhankozan@gmail.com
+[2026-11-26T05:32:13.174Z] OK -> enginegeplus@gmail.com
+[2026-11-26T05:32:16.141Z] OK -> ufukkivrak@hotmail.com
+[2026-11-26T05:32:19.261Z] OK -> cekematmali@gmail.com
+[2026-11-26T05:32:22.111Z] OK -> aytekin.er@hotmail.com
+[2026-11-26T05:32:24.915Z] OK -> alirzademir@hotmail.com
+[2026-11-26T05:32:28.609Z] OK -> info@kdrk.org.tr
+[2026-11-26T05:32:31.632Z] OK -> info@mevkamp.org
+[2026-11-26T05:32:34.424Z] OK -> info@etudosk.org.tr
+[2026-11-26T05:32:37.641Z] OK -> info@kuzeyyildizidagcilik.com
+[2026-11-26T05:32:41.113Z] OK -> info@yebudak.org.tr
+[2026-11-26T05:32:43.962Z] OK -> budakdestek@gmail.com
+[2026-11-26T05:32:46.735Z] OK -> info@addk.org.tr
+[2026-11-26T05:32:49.587Z] OK -> idadik@egenet.com.tr
+[2026-11-26T05:32:54.567Z] OK -> info@yurucek.com
+[2026-11-26T05:32:57.503Z] OK -> info@gezginder.com
+[2026-11-26T05:33:00.475Z] OK -> dagcilik@gezginder.com
+[2026-11-26T05:33:03.765Z] OK -> info@dddsk.org.tr
+[2026-11-26T05:33:05.038Z] OK -> info@tdf.tr
+[2026-11-26T05:33:07.773Z] OK -> info@dokadak.com
+[2026-11-26T05:33:08.713Z] OK -> info@baskentdagcilik.com
+[2026-11-26T05:33:11.136Z] OK -> info@akut.org.tr
+[2026-11-26T05:33:12.356Z] OK -> orhankozan@gmail.com
+[2026-11-26T05:33:14.389Z] OK -> akut@akut.org.tr
+[2026-11-26T05:33:15.538Z] OK -> enginegeplus@gmail.com
+[2026-11-26T05:33:18.043Z] OK -> info@sar.org.tr
+[2026-11-26T05:33:18.891Z] OK -> ufukkivrak@hotmail.com
+[2026-11-26T05:33:20.965Z] OK -> sarizmir@sar.org.tr
+[2026-11-26T05:33:23.384Z] OK -> cekematmali@gmail.com
+[2026-11-26T05:33:24.293Z] OK -> sarankara@sar.org.tr
+[2026-11-26T05:33:26.663Z] OK -> aytekin.er@hotmail.com
+[2026-11-26T05:33:28.250Z] OK -> sarbalikesir@sar.org.tr
+[2026-11-26T05:33:32.518Z] OK -> alirzademir@hotmail.com
+[2026-11-26T05:33:33.217Z] OK -> saristanbul@sar.org.tr
+[2026-11-26T05:33:36.290Z] OK -> info@kdrk.org.tr
+[2026-11-26T05:33:37.324Z] OK -> sarkocaeli@sar.org.tr
+[2026-11-26T05:33:39.623Z] OK -> info@mevkamp.org
+[2026-11-26T05:33:41.135Z] OK -> saradana@sar.org.tr
+[2026-11-26T05:33:43.842Z] OK -> info@etudosk.org.tr
+[2026-11-26T05:33:44.612Z] OK -> sardenizli@sar.org.tr
+[2026-11-26T05:33:47.550Z] OK -> info@kuzeyyildizidagcilik.com
+[2026-11-26T05:33:48.493Z] OK -> sarmugla@sar.org.tr
+[2026-11-26T05:33:52.752Z] OK -> info@yebudak.org.tr
+[2026-11-26T05:33:54.316Z] OK -> akdf@akdf.org.tr
+[2026-11-26T05:33:55.713Z] OK -> budakdestek@gmail.com
+[2026-11-26T05:33:59.401Z] OK -> edak@hotmail.com
+[2026-11-26T05:34:00.358Z] OK -> info@addk.org.tr
+[2026-11-26T05:34:02.383Z] OK -> info@gondak.org
+[2026-11-26T05:34:03.286Z] OK -> idadik@egenet.com.tr
+[2026-11-26T05:34:06.031Z] OK -> ihbar@gondak.org
+[2026-11-26T05:34:06.839Z] OK -> info@yurucek.com
+[2026-11-26T05:34:08.943Z] OK -> turkcan@turkcander.org
+[2026-11-26T05:34:10.198Z] OK -> info@gezginder.com
+[2026-11-26T05:34:13.624Z] OK -> k77@k77.org.tr
+[2026-11-26T05:34:15.436Z] OK -> dagcilik@gezginder.com
+[2026-11-26T05:34:16.755Z] OK -> umutarama@gmail.com
+[2026-11-26T05:34:19.988Z] OK -> info@dddsk.org.tr
+[2026-11-26T05:34:21.484Z] OK -> info@geak.org.tr
+[2026-11-26T05:34:23.590Z] OK -> info@dokadak.com
+[2026-11-26T05:34:26.425Z] OK -> afader@afader.org.tr
+[2026-11-26T05:34:27.607Z] OK -> info@akut.org.tr
+[2026-11-26T05:34:30.677Z] OK -> elazigbolge@afader.org.tr
+[2026-11-26T05:34:31.659Z] OK -> akut@akut.org.tr
+[2026-11-26T05:34:33.570Z] OK -> izmir@afader.org.tr
+[2026-11-26T05:34:34.942Z] OK -> info@sar.org.tr
+[2026-11-26T05:34:37.235Z] OK -> sirnak@afader.org.tr
+[2026-11-26T05:34:38.158Z] OK -> sarizmir@sar.org.tr
+[2026-11-26T05:34:40.396Z] OK -> denizli@afader.org.tr
+[2026-11-26T05:34:41.308Z] OK -> sarankara@sar.org.tr
+[2026-11-26T05:34:43.607Z] OK -> gaziantep@afader.org.tr
+[2026-11-26T05:34:45.093Z] OK -> sarbalikesir@sar.org.tr
+[2026-11-26T05:34:48.895Z] OK -> bilecik@afader.org.tr
+[2026-11-26T05:34:50.239Z] OK -> saristanbul@sar.org.tr
+[2026-11-26T05:34:52.577Z] OK -> budak@boun.edu.tr
+[2026-11-26T05:34:53.536Z] OK -> sarkocaeli@sar.org.tr
+[2026-11-26T05:34:56.208Z] OK -> huddoskiletisim@gmail.com
+[2026-11-26T05:34:57.189Z] OK -> saradana@sar.org.tr
+[2026-11-26T05:35:01.106Z] OK -> fatmaavci4456@gmail.com
+[2026-11-26T05:35:02.079Z] OK -> sardenizli@sar.org.tr
+[2026-11-26T05:35:06.382Z] OK -> halittekinyer12@gmail.com
+[2026-11-26T05:35:06.892Z] OK -> sarmugla@sar.org.tr
+[2026-11-26T05:35:09.101Z] OK -> itudakteknik@googlegroups.com
+[2026-11-26T05:35:09.925Z] OK -> akdf@akdf.org.tr
+[2026-11-26T05:35:13.608Z] OK -> edak@hotmail.com
+[2026-11-26T05:35:14.275Z] OK -> itudakegitimkurulu@googlegroups.com
+[2026-11-26T05:35:19.364Z] OK -> info@gondak.org
+[2026-11-26T05:35:20.307Z] OK -> itudak-malzeme@googlegroups.com
+[2026-11-26T05:35:24.390Z] OK -> ihbar@gondak.org
+[2026-11-26T05:35:27.441Z] OK -> itudakmalikurul@yahoogroups.com
+[2026-11-26T05:35:28.989Z] OK -> turkcan@turkcander.org
+[2026-11-26T05:35:29.391Z] FAIL -> topluluk@deu.edu.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth ffacd0b85a97d-4b33a596f9csm16407791f8f.12 - gsmtp
+[2026-11-26T05:35:32.668Z] FAIL -> k77@k77.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth ffacd0b85a97d-4b1ed8b6a05sm19981224f8f.43 - gsmtp
+[2026-11-26T05:35:34.460Z] FAIL -> umutarama@gmail.com | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb8538b2c5sm564055215e9.5 - gsmtp
+[2026-11-26T05:35:36.244Z] FAIL -> info@geak.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth ffacd0b85a97d-4ab69bf61e8sm39575910f8f.11 - gsmtp
+[2026-11-26T05:35:38.552Z] FAIL -> afader@afader.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb8526cbd0sm754137505e9.0 - gsmtp
+[2026-11-26T05:35:40.367Z] FAIL -> elazigbolge@afader.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb88442995sm596493615e9.2 - gsmtp
+[2026-11-26T05:35:42.784Z] FAIL -> izmir@afader.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb8849e598sm546786265e9.8 - gsmtp
+[2026-11-26T05:35:44.566Z] FAIL -> sirnak@afader.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth ffacd0b85a97d-4ab6b110c3csm36868349f8f.36 - gsmtp
+[2026-11-26T05:35:46.368Z] FAIL -> denizli@afader.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb906cdcc1sm328386425e9.2 - gsmtp
+[2026-11-26T05:35:52.781Z] FAIL -> gaziantep@afader.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb853b2437sm808879195e9.13 - gsmtp
+[2026-11-26T05:35:54.565Z] FAIL -> bilecik@afader.org.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb8526cbd0sm754164645e9.0 - gsmtp
+[2026-11-26T05:35:56.373Z] FAIL -> budak@boun.edu.tr | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb88442693sm512909165e9.1 - gsmtp
+[2026-11-26T05:35:58.182Z] FAIL -> huddoskiletisim@gmail.com | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bbab390cf5sm42320735e9.7 - gsmtp
+[2026-11-26T05:35:59.971Z] FAIL -> fatmaavci4456@gmail.com | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth ffacd0b85a97d-4ab6c61e53asm40784164f8f.59 - gsmtp
+[2026-11-26T05:36:01.760Z] FAIL -> halittekinyer12@gmail.com | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth 5b1f17b1804b1-4bb884865b1sm577167465e9.5 - gsmtp
+[2026-11-26T05:36:03.563Z] FAIL -> itudakteknik@googlegroups.com | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth ffacd0b85a97d-4ab65cb41f4sm37029378f8f.7 - gsmtp
+[2026-11-26T05:36:06.467Z] FAIL -> itudakegitimkurulu@googlegroups.com | Invalid login: 454-4.7.0 Too many login attempts, please try again later. For more information,
+454-4.7.0 go to
+454 4.7.0  https://support.google.com/a/answer/6140680#tempauth ffacd0b85a97d-4b3415763f7sm16837221f8f.9 - gsmtp
+[2026-11-26T05:36:09.448Z] OK -> itudak-malzeme@googlegroups.com
+[2026-11-26T05:36:13.629Z] OK -> itudakmalikurul@yahoogroups.com
+[2026-11-26T05:36:17.651Z] OK -> topluluk@deu.edu.tr
