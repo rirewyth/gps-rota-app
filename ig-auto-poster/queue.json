@@ -23,11 +23,14 @@
   },
   {
     "id": "rota-series-01",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-01.jpg",
     "caption": "Tek dokunuş. Anında koordinat.\n\nSinyal zayıfken bile acil durum kişilerine GPS koordinatlarını, rakımını ve durumunu ilet. Çevrimdışı hayatta kalma protokolleri ve sesli komut desteğiyle ROTA+ her adımda yanında.\n\nROTA+ — Hazırlıklı olmak her şeyi değiştirir.\nhttps://acildurumapp.com\n\n#RotaPlus #AcilDurum #SOS #Dağcılık #Trekking",
-    "scheduledAt": "2026-12-04T12:30:00+03:00"
+    "scheduledAt": "2026-12-04T12:30:00+03:00",
+    "postedAt": "2026-12-04T18:13:20.511Z",
+    "igMediaId": "18003505620029052",
+    "error": null
   },
   {
     "id": "rota-reel-02",
