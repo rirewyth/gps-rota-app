@@ -23,7 +23,7 @@ import '../services/ad_service.dart';
 import '../services/tactical_styles.dart';
 import '../widgets/create_post_sheet.dart';
 
-const List<String> _kAdminEmails = ['sercanoral65@gmail.com', 'admin@rota.plus', 'keser.bora@yandex.com', 'demo@gmail.com'];
+const List<String> _kAdminEmails = ['sercanoral65@gmail.com', 'admin@rota.plus', 'keser.bora@yandex.com', 'bekirborakeser@gmail.com', 'Bekirborakeser@gmail.com', 'demo@gmail.com'];
 
 class ProfileScreen extends StatefulWidget {
   final String? targetUserId;
@@ -799,14 +799,21 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                           return _buildActionButton(AppState.tr('PAYLAŞ'), Icons.share_outlined, kCardBg, Colors.white, () {
                             debugPrint('Share Button Pressed...');
                             final box = buttonCtx.findRenderObject() as RenderBox?;
-                            final textToShare = 'Rota+ Trekking uygulamasının üyesiyim! #RotaPlus';
-                            if (textToShare.trim().isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Paylaşılacak içerik boş!')));
-                              return;
-                            }
+                            final String uid = widget.targetUserId ?? FirebaseAuth.instance.currentUser?.uid ?? '';
+                            final String handle = _usernameField.isNotEmpty ? _usernameField : uid;
+                            final String profileUrl = handle.isNotEmpty
+                                ? 'https://acildurumapp.com/?u=$handle'
+                                : 'https://acildurumapp.com';
+                            final String displayHandle = _usernameField.isNotEmpty
+                                ? '@$_usernameField'
+                                : (_userName.isNotEmpty ? _userName : 'ROTA+ Üyesi');
+                            final textToShare = '🏔️ ROTA+ | Acil Durum & Dağcılık\n'
+                                '👤 $displayHandle profilini incele:\n'
+                                '🔗 Profil Linki: $profileUrl\n'
+                                '📲 Uygulamayı İndir: https://acildurumapp.com';
                             Share.share(
-                              textToShare, 
-                              sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null
+                              textToShare,
+                              sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null,
                             ).then((result) {
                               debugPrint('Share result: ${result.status}');
                             }).catchError((e) {

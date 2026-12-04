@@ -159,7 +159,7 @@ class PremiumService {
   }
   // --- END IAP INTEGRATION ---
 
-  static const List<String> _kAdminEmails = ['sercanoral65@gmail.com', 'admin@rota.plus', 'keser.bora@yandex.com'];
+  static const List<String> _kAdminEmails = ['sercanoral65@gmail.com', 'admin@rota.plus', 'keser.bora@yandex.com', 'bekirborakeser@gmail.com', 'Bekirborakeser@gmail.com'];
 
   static Future<bool> isPremium() async {
 

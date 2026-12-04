@@ -129,7 +129,11 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
       color: Colors.lightBlue,
       options: [
         OptionData(label: 'YÜZEYSEL', isFinal: true, finalAdvice: 'Paniğe kapılmayın, vücut ısınızı yükseltin. Üstünüze bir katman daha alın ve alabiliyorsanız yanınızdakilerden acil durum battaniyesi ile sizi örtmesini isteyin.'),
-        OptionData(label: 'MORARMA / DERİN (SİYAHLAŞMA)', isFinal: true, finalAdvice: 'Derhal 112 arayın ve acil yardım alın.'),
+        OptionData(
+          label: 'MORARMA / DERİN (SİYAHLAŞMA)',
+          isFinal: true,
+          finalAdvice: '112\'yi arayın.\n\nYarada mevcut olan şişmiş kabarcıkları (bülleri) patlatmayın ve onlarla oynamayın. Mümkün olduğunca elinizi ılık (vücut sıcaklığı ile derecesi aynı olan) ortamda tutun.',
+        ),
       ],
     ),
     'altitude': StepData(

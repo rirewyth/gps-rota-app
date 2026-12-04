@@ -70,6 +70,15 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
   StreamSubscription<QuerySnapshot>? _autoPlaySubscription;
   bool _isReceivingVoice = false;
   String? _receivingVoiceSenderName;
+  bool _voxEnabled = false;
+  bool _voxSpeaking = false;
+  bool _voxBusy = false;
+  double _voxThresholdDb = -24.0;
+  StreamSubscription<Amplitude>? _voxAmpSub;
+  DateTime? _voxLastVoiceAt;
+  DateTime? _voxSpeechStartAt;
+  DateTime? _voxIdleStartAt;
+  int _voxAboveCount = 0;
   Map<String, String> _memberRoles = {};
   Map<String, String> _memberSafetyStatus = {}; // {uid: status}
   String? _myRole;
@@ -174,6 +183,7 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _voxAmpSub?.cancel();
     _tabController.dispose();
     _pulseController.dispose();
     _syncStream?.cancel();
@@ -1472,14 +1482,18 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
         if (change.type == DocumentChangeType.added) {
           final data = change.doc.data() as Map<String, dynamic>;
           if (data['type'] == 'voice' && data['senderId'] != _myUid) {
-            _playIncomingVoice(data['audioUrl'], data['senderName'] ?? 'BİLİNMEYEN');
+            _playIncomingVoice(
+              data['audioUrl'],
+              data['senderName'] ?? 'BİLİNMEYEN',
+              data['audioMime']?.toString(),
+            );
           }
         }
       }
     });
   }
 
-  Future<void> _playIncomingVoice(String url, [String? senderName]) async {
+  Future<void> _playIncomingVoice(String url, [String? senderName, String? audioMime]) async {
     if (_tabController.index != 1) return; // Sadece Telsiz sekmesinde çal
 
     if (mounted) {
@@ -1500,7 +1514,10 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
         // iOS BytesSource çalma güvenilir değil — geçici dosyaya yaz ve oradan çal
         final bytes = base64Decode(url.substring(7));
         final dir = await getTemporaryDirectory();
-        final tmpFile = File('${dir.path}/incoming_${DateTime.now().millisecondsSinceEpoch}.m4a');
+        final ext = (audioMime != null && audioMime.contains('webm'))
+            ? 'webm'
+            : ((audioMime != null && audioMime.contains('mpeg')) ? 'mp3' : 'm4a');
+        final tmpFile = File('${dir.path}/incoming_${DateTime.now().millisecondsSinceEpoch}.$ext');
         await tmpFile.writeAsBytes(bytes);
         
         final decodedSize = await tmpFile.length();
@@ -1543,6 +1560,149 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
           _receivingVoiceSenderName = null;
         });
       }
+    }
+  }
+
+  Future<void> _toggleVox(bool enable) async {
+    if (!enable) {
+      await _voxAmpSub?.cancel();
+      _voxAmpSub = null;
+      try {
+        if (await _audioRecorder.isRecording()) {
+          final leftover = await _audioRecorder.stop();
+          if (leftover != null) {
+            try { await File(leftover).delete(); } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      if (mounted) {
+        setState(() {
+          _voxEnabled = false;
+          _voxSpeaking = false;
+          _isRecordingVoice = false;
+          _voxAboveCount = 0;
+        });
+      }
+      return;
+    }
+
+    if (!await _audioRecorder.hasPermission()) return;
+    if (mounted) {
+      setState(() {
+        _voxEnabled = true;
+        _voxSpeaking = false;
+        _voxAboveCount = 0;
+      });
+    }
+    await _startVoxSession();
+  }
+
+  Future<void> _startVoxSession() async {
+    if (!_voxEnabled || _voxBusy || !mounted) return;
+    _voxBusy = true;
+    try {
+      await _voxAmpSub?.cancel();
+      _voxAmpSub = null;
+      if (await _audioRecorder.isRecording()) {
+        final prev = await _audioRecorder.stop();
+        if (prev != null) {
+          try { await File(prev).delete(); } catch (_) {}
+        }
+      }
+
+      final dir = await getTemporaryDirectory();
+      final path = '${dir.path}/vox_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      _voxIdleStartAt = DateTime.now();
+      _voxSpeaking = false;
+      _voxAboveCount = 0;
+      _voxLastVoiceAt = null;
+      _voxSpeechStartAt = null;
+
+      await _audioRecorder.start(
+        const RecordConfig(
+          encoder: AudioEncoder.aacLc,
+          sampleRate: 44100,
+          bitRate: 96000,
+          numChannels: 1,
+          noiseSuppress: true,
+          echoCancel: true,
+          autoGain: true,
+        ),
+        path: path,
+      );
+
+      _voxAmpSub = _audioRecorder
+          .onAmplitudeChanged(const Duration(milliseconds: 150))
+          .listen((amp) async {
+        if (!_voxEnabled || !mounted || _voxBusy) return;
+        if (_isReceivingVoice) {
+          _voxAboveCount = 0;
+          return;
+        }
+
+        final now = DateTime.now();
+        if (amp.current > _voxThresholdDb) {
+          _voxAboveCount++;
+          _voxLastVoiceAt = now;
+          if (!_voxSpeaking && _voxAboveCount >= 2) {
+            _voxSpeaking = true;
+            _voxSpeechStartAt = now;
+            if (mounted) setState(() => _isRecordingVoice = true);
+          }
+        } else {
+          _voxAboveCount = 0;
+          if (_voxSpeaking &&
+              _voxLastVoiceAt != null &&
+              now.difference(_voxLastVoiceAt!) > const Duration(milliseconds: 1200)) {
+            final speechMs = _voxSpeechStartAt != null
+                ? now.difference(_voxSpeechStartAt!).inMilliseconds
+                : 0;
+            _voxBusy = true;
+            await _voxAmpSub?.cancel();
+            _voxAmpSub = null;
+            try {
+              final recorded = await _audioRecorder.stop();
+              if (mounted) {
+                setState(() {
+                  _voxSpeaking = false;
+                  _isRecordingVoice = false;
+                });
+              }
+              if (recorded != null) {
+                if (speechMs >= 500) {
+                  _sendVoiceMessage(recorded);
+                } else {
+                  try { await File(recorded).delete(); } catch (_) {}
+                }
+              }
+            } catch (_) {}
+            _voxBusy = false;
+            if (_voxEnabled && mounted) {
+              await _startVoxSession();
+            }
+          } else if (!_voxSpeaking &&
+              _voxIdleStartAt != null &&
+              now.difference(_voxIdleStartAt!) > const Duration(seconds: 20)) {
+            _voxBusy = true;
+            await _voxAmpSub?.cancel();
+            _voxAmpSub = null;
+            try {
+              final idlePath = await _audioRecorder.stop();
+              if (idlePath != null) {
+                try { await File(idlePath).delete(); } catch (_) {}
+              }
+            } catch (_) {}
+            _voxBusy = false;
+            if (_voxEnabled && mounted) {
+              await _startVoxSession();
+            }
+          }
+        }
+      });
+    } catch (e) {
+      debugPrint('VOX Start Error: $e');
+    } finally {
+      _voxBusy = false;
     }
   }
 
@@ -1634,9 +1794,13 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'EKİP SESLİ İLETİŞİM HATTI',
+                  (_isReceivingVoice && (_receivingVoiceSenderName?.contains('NEXUS') ?? false))
+                      ? '📡 ROTA+ NEXUS KOMUTA YAYINI'
+                      : 'EKİP SESLİ İLETİŞİM HATTI',
                   style: TacticalStyles.monoValue(
-                    color: TacticalStyles.kTextSecondary,
+                    color: (_isReceivingVoice && (_receivingVoiceSenderName?.contains('NEXUS') ?? false))
+                        ? Colors.cyanAccent
+                        : TacticalStyles.kTextSecondary,
                     size: 11,
                   ),
                 ),
@@ -1652,6 +1816,67 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
               const SizedBox(width: 48),
               _buildLedIndicator(color: TacticalStyles.kTertiary, isOn: _isReceivingVoice, label: 'DİNLE'),
             ],
+          ),
+
+          // VOX (Sese Duyarlı / Rüzgar Filtreli) Kontrolü
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: TacticalStyles.recessedDecoration(radius: 12),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.graphic_eq_rounded,
+                      color: _voxEnabled ? Colors.cyanAccent : TacticalStyles.kTextSecondary,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'VOX (SESE DUYARLI MOD)',
+                            style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            _voxEnabled ? 'Rüzgar & gürültü filtresi aktif' : 'Eller serbest ses algılama',
+                            style: const TextStyle(color: Colors.white54, fontSize: 10),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      value: _voxEnabled,
+                      activeThumbColor: Colors.cyanAccent,
+                      onChanged: _toggleVox,
+                    ),
+                  ],
+                ),
+                if (_voxEnabled)
+                  Row(
+                    children: [
+                      const Text('Eşik:', style: TextStyle(color: Colors.white54, fontSize: 10.5)),
+                      Expanded(
+                        child: Slider(
+                          value: _voxThresholdDb,
+                          min: -34,
+                          max: -14,
+                          divisions: 10,
+                          activeColor: Colors.cyanAccent,
+                          onChanged: (v) => setState(() => _voxThresholdDb = v),
+                        ),
+                      ),
+                      Text(
+                        '${_voxThresholdDb.round()} dB',
+                        style: const TextStyle(color: Colors.cyanAccent, fontSize: 10.5, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
           
           // PTT Butonu
@@ -1675,6 +1900,9 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
                     sampleRate: 44100,
                     bitRate: 96000,
                     numChannels: 1,
+                    noiseSuppress: true,
+                    echoCancel: true,
+                    autoGain: true,
                   ),
                   path: path,
                 );
@@ -2408,6 +2636,49 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
                             if (_navigationRoute != null) _navigationRoute!,
                           ]),
                           MarkerLayer(markers: markers),
+                          StreamBuilder<QuerySnapshot>(
+                            stream: FirebaseFirestore.instance.collection('nexus_pins').snapshots(),
+                            builder: (context, pinSnap) {
+                              final pinDocs = pinSnap.data?.docs ?? [];
+                              final pinMarkers = <Marker>[];
+                              for (final pDoc in pinDocs) {
+                                final pd = pDoc.data() as Map<String, dynamic>;
+                                final pLat = (pd['lat'] as num?)?.toDouble();
+                                final pLng = (pd['lng'] as num?)?.toDouble();
+                                if (pLat == null || pLng == null) continue;
+                                final dType = (pd['disasterType'] ?? 'Diğer').toString();
+                                final isFire = dType == 'Yangın';
+                                pinMarkers.add(
+                                  Marker(
+                                    point: LatLng(pLat, pLng),
+                                    width: 44,
+                                    height: 44,
+                                    child: GestureDetector(
+                                      onTap: () => _showNexusPinSheet(context, pd),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: (isFire ? Colors.deepOrange : Colors.cyan.shade800).withValues(alpha: 0.92),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(color: Colors.white, width: 2),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: (isFire ? Colors.orangeAccent : Colors.cyanAccent).withValues(alpha: 0.65),
+                                              blurRadius: 8,
+                                            ),
+                                          ],
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: isFire
+                                            ? const Text('🔥', style: TextStyle(fontSize: 20))
+                                            : const Icon(Icons.location_on_rounded, color: Colors.white, size: 22),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                              return MarkerLayer(markers: pinMarkers);
+                            },
+                          ),
                         ],
                       ),
                       // Hızlı Taktiksel Durum Kodları (1-Tap Team Signals)
@@ -3815,6 +4086,83 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
     } catch (e) {
       debugPrint("Status Update Error: $e");
     }
+  }
+
+  void _showNexusPinSheet(BuildContext context, Map<String, dynamic> pd) {
+    final title = (pd['title'] ?? pd['disasterType'] ?? 'Afet Pini').toString();
+    final dType = (pd['disasterType'] ?? 'Diğer').toString();
+    final note = (pd['note'] ?? '').toString();
+    final address = (pd['address'] ?? '').toString();
+    final lat = (pd['lat'] as num?)?.toDouble();
+    final lng = (pd['lng'] as num?)?.toDouble();
+    final isFire = dType == 'Yangın';
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: TacticalStyles.kSurfaceLow,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(isFire ? '🔥' : '📍', style: const TextStyle(fontSize: 22)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: (isFire ? Colors.deepOrange : Colors.cyan).withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      dType.toUpperCase(),
+                      style: TextStyle(
+                        color: isFire ? Colors.orangeAccent : Colors.cyanAccent,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (lat != null && lng != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '📍 Koordinat: ${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
+                  style: const TextStyle(color: Colors.cyanAccent, fontSize: 12.5),
+                ),
+              ],
+              if (address.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text('🏠 Adres: $address', style: const TextStyle(color: Colors.amberAccent, fontSize: 12.5)),
+              ],
+              if (note.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(note, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              ],
+              const SizedBox(height: 10),
+              const Text(
+                'Kaynak: ROTA+ NEXUS Komuta Merkezi',
+                style: TextStyle(color: Colors.white38, fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

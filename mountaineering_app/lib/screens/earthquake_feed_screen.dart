@@ -128,7 +128,7 @@ class _EarthquakeFeedScreenState extends State<EarthquakeFeedScreen> {
                   ),
                   children: [
                     TileLayer(
-                      urlTemplate: 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+                      urlTemplate: 'https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoic2VyY2Fub3JhbGwiLCJhIjoiY21vdGxneTR1MDZkNjJ1czl5OG4xZGRtNSJ9.aZd3CyiISCcxlcR0hXkhhQ',
                       userAgentPackageName: 'com.rotaplus.mountaineering',
                     ),
                     MarkerLayer(

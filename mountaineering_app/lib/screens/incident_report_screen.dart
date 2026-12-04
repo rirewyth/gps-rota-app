@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image/image.dart' as img;
 import '../services/tactical_styles.dart';
 import '../storage_helper.dart';
 
@@ -162,13 +163,30 @@ class _IncidentReportScreenState extends State<IncidentReportScreen> {
     try {
       final picked = await ImagePicker().pickImage(
         source: source,
-        maxWidth: 1024,
-        imageQuality: 70,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 55,
       );
       if (picked == null) return;
-      final bytes = await picked.readAsBytes();
+      var bytes = await picked.readAsBytes();
+      if (bytes.length > 550000) {
+        final decoded = img.decodeImage(bytes);
+        if (decoded != null) {
+          final resized = decoded.width > 720 ? img.copyResize(decoded, width: 720) : decoded;
+          bytes = img.encodeJpg(resized, quality: 55);
+        }
+      }
+      final encoded = base64Encode(bytes);
+      if (encoded.length > 900000) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Fotoğraf boyutu çok büyük, lütfen daha küçük bir görsel seçin.')),
+          );
+        }
+        return;
+      }
       if (mounted) {
-        setState(() => _imageBase64 = base64Encode(bytes));
+        setState(() => _imageBase64 = encoded);
       }
     } catch (e) {
       if (mounted) {

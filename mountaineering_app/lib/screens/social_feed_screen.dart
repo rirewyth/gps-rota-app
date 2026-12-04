@@ -715,10 +715,11 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
   }
 
   void _sharePost(String userName, String desc, String postId, BuildContext context) {
-    final text = '📱 Rota+ Acil Durum & SOS\n'
+    final text = '📱 ROTA+ | Acil Durum & SOS\n'
         '👤 $userName şunu paylaştı:\n'
         '${desc.isNotEmpty ? '"$desc"' : '(Fotoğraf gönderi)'}\n\n'
-        '🔗 Rota+ uygulamasında görüntüleyin.';
+        '🔗 Gönderi Linki: https://acildurumapp.com/?post=$postId\n'
+        '📲 Uygulamayı İndir: https://acildurumapp.com';
     final box = context.findRenderObject() as RenderBox?;
     Share.share(
       text,
@@ -789,22 +790,35 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
     );
   }
 
+  static const Map<String, List<Color>> _emailNameGradients = {
+    'sozge794@gmail.com': [Color(0xFFD8B4FE), Color(0xFFC084FC), Color(0xFFE9D5FF), Color(0xFFC084FC)],
+    'demo@gmail.com': [Color(0xFFD8B4FE), Color(0xFFC084FC), Color(0xFFE9D5FF), Color(0xFFC084FC)],
+  };
+
   Widget _buildUserName(String userName, String userEmail, bool isPremium) {
-    final bool isOwner = userEmail == adminEmail;
-    if (isOwner) {
+    final cleanEmail = userEmail.trim().toLowerCase();
+    final List<Color>? customColors = _emailNameGradients[cleanEmail] ??
+        (cleanEmail == adminEmail.toLowerCase()
+            ? const [Color(0xFFFFD700), Color(0xFFFF6B00), Color(0xFFFFD700), Color(0xFFFF6B00)]
+            : null);
+    if (customColors != null) {
       return ShaderMask(
         shaderCallback: (Rect bounds) {
-          return const LinearGradient(
-            colors: [Color(0xFFFFD700), Color(0xFFFF6B00), Color(0xFFFFD700), Color(0xFFFF6B00)],
-            stops: [0.0, 0.33, 0.66, 1.0],
+          return LinearGradient(
+            colors: customColors,
+            stops: const [0.0, 0.33, 0.66, 1.0],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ).createShader(bounds);
         },
         child: Text(
           userName,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14,
-              shadows: [Shadow(color: Color(0xFFFFD700), blurRadius: 8)]),
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+            fontSize: 14,
+            shadows: [Shadow(color: customColors.first, blurRadius: 8)],
+          ),
         ),
       );
     }
@@ -1340,13 +1354,44 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
                                                 ),
                                                 if ((d['imageBase64'] ?? '').toString().isNotEmpty) ...[
                                                   const SizedBox(height: 8),
-                                                  ClipRRect(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    child: Image.memory(
-                                                      base64Decode(d['imageBase64']),
-                                                      width: double.infinity,
-                                                      height: 95,
-                                                      fit: BoxFit.cover,
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      final bytes = base64Decode(d['imageBase64']);
+                                                      showDialog(
+                                                        context: context,
+                                                        barrierColor: Colors.black.withValues(alpha: 0.94),
+                                                        builder: (ctx) => Dialog(
+                                                          backgroundColor: Colors.transparent,
+                                                          insetPadding: EdgeInsets.zero,
+                                                          child: Stack(
+                                                            children: [
+                                                              InteractiveViewer(
+                                                                minScale: 0.5,
+                                                                maxScale: 4.0,
+                                                                child: Center(
+                                                                  child: Image.memory(bytes, fit: BoxFit.contain),
+                                                                ),
+                                                              ),
+                                                              Positioned(
+                                                                top: 40,
+                                                                right: 16,
+                                                                child: IconButton(
+                                                                  icon: const Icon(Icons.close, color: Colors.white, size: 30),
+                                                                  onPressed: () => Navigator.pop(ctx),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: ClipRRect(
+                                                      borderRadius: BorderRadius.circular(10),
+                                                      child: Image.memory(
+                                                        base64Decode(d['imageBase64']),
+                                                        width: double.infinity,
+                                                        fit: BoxFit.contain,
+                                                      ),
                                                     ),
                                                   ),
                                                 ],
@@ -1472,13 +1517,34 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
 
             final String docId = postDoc.id;
             final String user = data['user'] ?? 'Bilinmeyen';
-            final String userEmail = data['userEmail'] ?? '';
-            final bool isPremium = data['isPremium'] ?? false;
+            final String userId = data['userId'] ?? '';
+            final Map<String, dynamic>? cachedUser = _userCache[userId];
+            final String rawPostEmail = (data['userEmail'] ?? '').toString().trim();
+            final String userEmail = rawPostEmail.isNotEmpty
+                ? rawPostEmail
+                : (cachedUser?['email'] ?? (_currentUser?.uid == userId ? _currentUser?.email : '') ?? '')
+                    .toString()
+                    .trim();
+            bool isPremium = data['isPremium'] ?? false;
+            if (cachedUser != null) {
+              final bool userIsAdmin = cachedUser['is_admin'] == true || userEmail == adminEmail;
+              if (userIsAdmin) {
+                isPremium = true;
+              } else if (cachedUser['is_premium'] != true) {
+                isPremium = false;
+              } else {
+                final exp = cachedUser['premium_expiry'] ?? cachedUser['premium_until'];
+                if (exp is Timestamp) {
+                  isPremium = exp.toDate().isAfter(DateTime.now());
+                } else {
+                  isPremium = true;
+                }
+              }
+            }
             final String desc = data['desc'] ?? '';
             final String imageUrl = data['imageUrl'] ?? '';
             final List likes = data['likes'] is List ? data['likes'] : [];
             final bool isLiked = _currentUser != null && likes.contains(_currentUser!.uid);
-            final String userId = data['userId'] ?? '';
             final bool isVerified = userEmail == adminEmail || isPremium;
             final bool isMyPost = _currentUser != null && _currentUser!.uid == userId;
             final bool isOwnProfile = _currentUser != null && _currentUser!.uid == userId;

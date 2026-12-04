@@ -458,6 +458,7 @@ class _HomeDashboardState extends State<HomeDashboard>
               'Rota+ uygulamasının temel acil durum (SOS) işlevlerini yerine getirebilmesi için aşağıdaki izinlere ihtiyacı vardır:\n\n'
               '• SMS İzni: Acil bir durumda (SOS butonuna bastığınızda) veya uzun süreli hareketsizlik tespit edildiğinde konumunuzu güvendiğiniz kişilere otomatik olarak arka planda SMS gönderebilmek için.\n\n'
               '• Konum İzni: Acil durumlarda tam yerinizi tespit etmek ve arama kurtarma ekiplerine (veya belirlediğiniz kişilere) doğru konum iletmek için.\n\n'
+              '• Acil Medikal Künye: Acil durum kişisinin altında bulunan acil medikal künye kısmına tıklayıp güncelde kullandığınız ilaçları ve sizlerle ilgili önemli olan sağlık verilerinizi buraya girmeyi unutmayınız!\n\n'
               'Lütfen sonraki adımlarda bu izinlere onay verin.',
               style: TextStyle(color: Colors.white70),
             ),
@@ -1006,7 +1007,7 @@ class _HomeDashboardState extends State<HomeDashboard>
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        'MIL-SPEC',
+                        'EMNİYETTEYİM',
                         style: TacticalStyles.labelMicro(
                           color: TacticalStyles.kPrimary,
                           fontSize: 8.5,
@@ -1169,71 +1170,73 @@ class _HomeDashboardState extends State<HomeDashboard>
           children: [
             // ── STATUS & RELAY DISPATCH BAR ───────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Flexible(
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                          decoration: TacticalStyles.capsuleDecoration(
-                            backgroundColor: TacticalStyles.kSurfaceHigh.withOpacity(0.90),
-                            borderColor: TacticalStyles.kGlassBorder,
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: TacticalStyles.capsuleDecoration(
+                        backgroundColor: TacticalStyles.kSurfaceHigh.withOpacity(0.90),
+                        borderColor: TacticalStyles.kGlassBorder,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const PulsingStatusIndicator(
+                            color: TacticalStyles.kTertiary,
+                            size: 8,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const PulsingStatusIndicator(
+                          const SizedBox(width: 7),
+                          Flexible(
+                            child: Text(
+                              '$_activeUserCount OPERATÖR AKTİF',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TacticalStyles.labelCaps(
+                                color: TacticalStyles.kOnSurface,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: TacticalStyles.capsuleDecoration(
+                        backgroundColor: TacticalStyles.kSurfaceContainer.withOpacity(0.65),
+                        borderColor: TacticalStyles.kGlassBorder,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.satellite_alt_rounded,
+                            color: TacticalStyles.kTertiary,
+                            size: 13,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              _currentPosition != null ? 'L-BAND 99.8%' : 'GPS ARANIYOR',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TacticalStyles.labelMicro(
                                 color: TacticalStyles.kTertiary,
-                                size: 8,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                '$_activeUserCount OPERATÖR AKTİF',
-                                style: TacticalStyles.labelCaps(
-                                  color: TacticalStyles.kOnSurface,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.7,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          decoration: TacticalStyles.capsuleDecoration(
-                            backgroundColor: TacticalStyles.kSurfaceContainer.withOpacity(0.65),
-                            borderColor: TacticalStyles.kGlassBorder,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.satellite_alt_rounded,
-                                color: TacticalStyles.kTertiary,
-                                size: 13,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                _currentPosition != null ? 'L-BAND 99.8%' : 'GPS ARANIYOR',
-                                style: TacticalStyles.labelMicro(
-                                  color: TacticalStyles.kTertiary,
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],

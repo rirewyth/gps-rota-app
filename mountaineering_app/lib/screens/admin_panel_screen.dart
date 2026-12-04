@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image/image.dart' as img;
 import 'profile_screen.dart';
 import '../services/routing_service.dart';
 import '../services/tactical_styles.dart';
@@ -843,12 +844,25 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
                       onPressed: () async {
                         final picked = await ImagePicker().pickImage(
                           source: ImageSource.gallery,
-                          maxWidth: 1024,
-                          imageQuality: 70,
+                          maxWidth: 800,
+                          maxHeight: 800,
+                          imageQuality: 55,
                         );
                         if (picked == null) return;
-                        final bytes = await picked.readAsBytes();
-                        setS(() => _duyuruImageBase64 = base64Encode(bytes));
+                        var bytes = await picked.readAsBytes();
+                        if (bytes.length > 550000) {
+                          final decoded = img.decodeImage(bytes);
+                          if (decoded != null) {
+                            final resized = decoded.width > 720 ? img.copyResize(decoded, width: 720) : decoded;
+                            bytes = img.encodeJpg(resized, quality: 55);
+                          }
+                        }
+                        final encoded = base64Encode(bytes);
+                        if (encoded.length > 900000) {
+                          _showSnack('Fotoğraf boyutu çok büyük, daha küçük bir görsel seçin.', error: true);
+                          return;
+                        }
+                        setS(() => _duyuruImageBase64 = encoded);
                       },
                       icon: const Icon(Icons.add_photo_alternate_outlined, color: kOrange, size: 18),
                       label: Text(
