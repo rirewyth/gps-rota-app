@@ -34,11 +34,14 @@
   },
   {
     "id": "rota-reel-02",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "REELS",
     "videoUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-reel-02.mp4",
     "caption": "Karanlıkta bile sesini duyur.\n\nDeprem ve enkaz anlarında akustik düdük, flaş uyarısı, hareketsizlik sensörü ve hayatta kalma sayacıyla ROTA+ yanında.\n\nAfet hazırlığı için indir:\nhttps://acildurumapp.com\n\n#RotaPlus #DepremHazırlığı #AfetGüvenliği #AcilDurum #HayattaKalma",
-    "scheduledAt": "2026-12-04T20:00:00+03:00"
+    "scheduledAt": "2026-12-04T20:00:00+03:00",
+    "postedAt": "2026-12-04T23:44:58.488Z",
+    "igMediaId": "18016769495985723",
+    "error": null
   },
   {
     "id": "rota-series-02",
