@@ -45,11 +45,14 @@
   },
   {
     "id": "rota-series-02",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-02.jpg",
     "caption": "Sinyal yoksa da sesini duyur.\n\nDeprem ve enkaz anlarında akustik düdük, flaş uyarısı, hareketsizlik sensörü ve deprem çantası kontrol listesi tek ekranda. Doğru ekipman zaman kazandırır.\n\nROTA+ ile hazırlıklı ol:\nhttps://acildurumapp.com\n\n#RotaPlus #DepremHazırlığı #AfetGüvenliği #AcilDurum #HayattaKalma",
-    "scheduledAt": "2026-12-05T12:30:00+03:00"
+    "scheduledAt": "2026-12-05T12:30:00+03:00",
+    "postedAt": "2026-12-05T18:17:47.795Z",
+    "igMediaId": "18352638544281439",
+    "error": null
   },
   {
     "id": "rota-reel-03",
