@@ -56,11 +56,14 @@
   },
   {
     "id": "rota-reel-03",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "REELS",
     "videoUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-reel-03.mp4",
     "caption": "Dağda hava dakikalar içinde değişebilir.\n\nBarometrik basınç takibi, meteoroloji uyarıları ve çevrimdışı topografik harita ile güvenli iniş rotanı önceden planla.\n\nROTA+ ile zirveye hazırlan:\nhttps://acildurumapp.com\n\n#RotaPlus #Dağcılık #Meteoroloji #DoğaYürüyüşü #OutdoorTürkiye",
-    "scheduledAt": "2026-12-05T20:00:00+03:00"
+    "scheduledAt": "2026-12-05T20:00:00+03:00",
+    "postedAt": "2026-12-05T23:00:21.736Z",
+    "igMediaId": "17949342381365820",
+    "error": null
   },
   {
     "id": "rota-series-03",
