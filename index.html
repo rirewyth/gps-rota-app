@@ -18,8 +18,7 @@
 <meta name="twitter:title" content="Rota+ | Trekking & Doğa Navigasyon Platformu">
 <meta name="twitter:description" content="Canlı ekip haritası, offline rota rehberi, konum paylaşımı. Google Play'de indir.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Rota+","operatingSystem":"Android","applicationCategory":"SportsApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"description":"Trekking ve doğa sporları için navigasyon platformu. Canlı ekip takibi, rota planlama ve offline harita.","inLanguage":"tr"}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<!-- KVKK m.9: Harici Google Fonts CDN çağrısı kaldırıldı; yerel sistem yazı tipi ailesi kullanılır -->
 <style>
 /* ── RESET & BASE ── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -1510,7 +1509,7 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
           <span>Verilerim güvende mi?</span>
           <span class="faq-icon">+</span>
         </button>
-        <div class="faq-a">Konum verileriniz yalnızca ekibinizdeki üyelerle paylaşılır, üçüncü taraflara satılmaz veya iletilmez. Veriler şifreli aktarılır. KVKK kapsamında haklarınız tam olarak korunmaktadır.</div>
+        <div class="faq-a">Verileriniz TLS/SSL ile şifreli aktarılır. Uygulama ve web altyapısında kullanılan tüm hizmet sağlayıcılar, veri kategorileri ve 6698 sayılı KVKK kapsamındaki haklarınız <a href="privacy.html" target="_blank" style="color:var(--red2);text-decoration:underline">KVKK Aydınlatma Metni ve Gizlilik Politikası</a> sayfasında şeffaf biçimde açıklanmıştır.</div>
       </div>
       <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)">
@@ -1567,10 +1566,12 @@ footer p{font-size:.8rem;color:var(--text3);margin-left:auto}
     <div class="ft-logo">ROTA<span>+</span></div>
     <p>Trekking &amp; Dağcılık/Doğa Navigasyon Platformu — © 2026 Rota+</p>
     <div class="ft-links">
-      <a href="privacy.html" target="_blank">Gizlilik Politikası</a>
+      <a href="privacy.html" target="_blank">KVKK &amp; Gizlilik</a>
       <a href="privacy.html#terms" target="_blank">Kullanım Koşulları</a>
+      <a href="privacy.html#distance-sales" target="_blank">6502 Abonelik</a>
+      <a href="privacy.html#hosting" target="_blank">5651 Yer Sağlayıcı &amp; 5846 Telif</a>
       <a href="privacy.html#delete" target="_blank">Veri Silme</a>
-      <a href="mailto:destek@rotaplus.app">İletişim</a>
+      <a href="support.html">İletişim &amp; Bildirim</a>
     </div>
   </div>
 </footer>
@@ -1769,69 +1770,37 @@ fadeEls.forEach(el => fadeObs.observe(el));
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
 
   const bodyEl = document.getElementById('rotaShareBody');
-  const projectBase = 'https://firestore.googleapis.com/v1/projects/rotaplus-cd84d/databases/(default)/documents';
 
-  function fVal(fields, key, fallback = '') {
-    const f = fields && fields[key];
-    if (!f) return fallback;
-    return f.stringValue ?? f.integerValue ?? f.doubleValue ?? f.booleanValue ?? fallback;
-  }
-
+  // KVKK m.12: Kimlik doğrulamasız doğrudan Firestore REST kullanıcı sorgusu kaldırıldı.
   if (uParam) {
     const cleanHandle = uParam.replace(/^@/, '');
-    fetch(`${projectBase}:runQuery`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        structuredQuery: {
-          from: [{ collectionId: 'users' }],
-          where: {
-            fieldFilter: {
-              field: { fieldPath: 'username' },
-              op: 'EQUAL',
-              value: { stringValue: cleanHandle }
-            }
-          },
-          limit: 1
-        }
-      })
-    })
-      .then(r => r.json())
-      .then(async (rows) => {
-        let doc = Array.isArray(rows) && rows[0] && rows[0].document ? rows[0].document : null;
-        if (!doc) {
-          const direct = await fetch(`${projectBase}/users/${encodeURIComponent(cleanHandle)}`);
-          if (direct.ok) doc = await direct.json();
-        }
-        if (!doc || !doc.fields) {
-          bodyEl.innerHTML = `<div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:6px;">@${esc(cleanHandle)}</div><p style="margin:0;color:#8FA3B8;">ROTA+ üye profilini uygulamada görüntülemek için ROTA+ uygulamasını indirin.</p>`;
-          return;
-        }
-        const f = doc.fields;
-        const name = fVal(f, 'name') || fVal(f, 'displayName') || cleanHandle;
-        const username = fVal(f, 'username') || cleanHandle;
-        const bio = fVal(f, 'bio') || 'ROTA+ Dağcılık & Acil Durum Üyesi';
-        const pic = fVal(f, 'profilePicUrl');
-        const avatarHtml = pic
-          ? `<img src="${esc(pic)}" alt="${esc(name)}" style="width:56px;height:56px;border-radius:999px;object-fit:cover;border:2px solid #FF3B1C;">`
-          : `<div style="width:56px;height:56px;border-radius:999px;background:rgba(255,59,28,0.16);border:2px solid #FF3B1C;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#FF6B4A;">${esc(name.charAt(0).toUpperCase())}</div>`;
-        bodyEl.innerHTML = `
-          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-            ${avatarHtml}
-            <div>
-              <div style="font-size:18px;font-weight:700;color:#fff;">${esc(name)}</div>
-              <div style="font-size:13px;color:#FF8C00;font-weight:600;">@${esc(username)}</div>
-            </div>
-          </div>
-          <div style="background:rgba(255,255,255,0.04);border:1px solid #1E2D3D;border-radius:8px;padding:12px;color:#E8EDF2;font-size:13px;">${esc(bio)}</div>
-        `;
-      })
-      .catch(() => {
-        bodyEl.innerHTML = `<div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:6px;">@${esc(cleanHandle)}</div><p style="margin:0;color:#8FA3B8;">ROTA+ profilini görüntülemek için uygulamayı indirin.</p>`;
-      });
+    bodyEl.innerHTML = `<div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:6px;">@${esc(cleanHandle)}</div><p style="margin:0;color:#8FA3B8;">ROTA+ üye profilini güvenli şekilde görüntülemek için ROTA+ uygulamasını açın veya indirin.</p>`;
   } else if (postParam) {
     bodyEl.innerHTML = `<div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:6px;">ROTA+ Topluluk Gönderisi</div><p style="margin:0;color:#8FA3B8;">Bu paylaşımı ve canlı rota detaylarını görüntülemek için ROTA+ uygulamasını indirin.</p>`;
   }
+})();
+</script>
+<!-- KVKK & Çerez Bilgilendirme Bandı -->
+<div id="kvkkCookieBanner" style="display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:99990;max-width:720px;margin:0 auto;background:#131820;border:1px solid #243344;border-radius:10px;padding:14px 18px;box-shadow:0 16px 40px rgba(0,0,0,.6);color:#E8EDF2;font-size:13px;line-height:1.5;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+  <div style="flex:1;min-width:240px;color:#9FB1C4;">
+    Bu web sitesi reklam/takip çerezi kullanmaz; yalnızca temel site tercihleri saklanır. Ayrıntılar için <a href="privacy.html#cookies" target="_blank" style="color:#FF6B4A;text-decoration:underline;">Çerez ve KVKK Politikası</a>'nı inceleyebilirsiniz.
+  </div>
+  <button id="kvkkCookieAccept" style="background:#FF3B1C;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;">Anladım</button>
+</div>
+<script>
+(function(){
+  try {
+    if (!localStorage.getItem('rota_cookie_notice_v1')) {
+      var b = document.getElementById('kvkkCookieBanner');
+      if (b) {
+        b.style.display = 'flex';
+        document.getElementById('kvkkCookieAccept').addEventListener('click', function(){
+          localStorage.setItem('rota_cookie_notice_v1', '1');
+          b.style.display = 'none';
+        });
+      }
+    }
+  } catch (_) {}
 })();
 </script>
 </body>

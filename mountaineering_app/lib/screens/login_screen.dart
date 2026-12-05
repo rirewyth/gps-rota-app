@@ -1,9 +1,11 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../storage_helper.dart';
 import '../database_helper.dart';
 import 'package:animate_do/animate_do.dart';
 import 'register_screen.dart';
+import 'legal_screen.dart';
 import '../services/cloud_sync_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -29,6 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
   bool _obscure = true;
+  bool _oauthLegalAccepted = false;
   String _errorMessage = '';
 
   @override
@@ -235,6 +238,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _googleLogin() async {
+    if (!_oauthLegalAccepted) {
+      setState(() => _errorMessage = 'GOOGLE/APPLE İLE DEVAM ETMEDEN ÖNCE KVKK VE KOŞULLARI ONAYLAYIN');
+      return;
+    }
     setState(() {
       _isLoading = true;
       _errorMessage = '';
@@ -270,6 +277,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _appleLogin() async {
+    if (!_oauthLegalAccepted) {
+      setState(() => _errorMessage = 'GOOGLE/APPLE İLE DEVAM ETMEDEN ÖNCE KVKK VE KOŞULLARI ONAYLAYIN');
+      return;
+    }
     setState(() {
       _isLoading = true;
       _errorMessage = '';
@@ -513,7 +524,60 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
+
+                  // KVKK & Kullanım Koşulları Onayı (Google / Apple ile giriş öncesi zorunlu)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: kCardBg,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: _oauthLegalAccepted ? kOrange.withOpacity(0.5) : TacticalStyles.kOutlineVariant,
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Checkbox(
+                          value: _oauthLegalAccepted,
+                          activeColor: kOrange,
+                          checkColor: Colors.black,
+                          visualDensity: VisualDensity.compact,
+                          onChanged: (v) => setState(() => _oauthLegalAccepted = v ?? false),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: RichText(
+                              text: TextSpan(
+                                style: const TextStyle(color: Colors.white60, fontSize: 11.5, height: 1.4),
+                                children: [
+                                  const TextSpan(text: 'Google/Apple ile devam ederek '),
+                                  TextSpan(
+                                    text: 'Gizlilik ve Aydınlatma Metni',
+                                    style: const TextStyle(color: kOrange, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LegalScreen(type: LegalType.privacy))),
+                                  ),
+                                  const TextSpan(text: ' ve '),
+                                  TextSpan(
+                                    text: 'Kullanım Koşulları',
+                                    style: const TextStyle(color: kOrange, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LegalScreen(type: LegalType.terms))),
+                                  ),
+                                  const TextSpan(text: '\'nı okuduğumu onaylıyorum.'),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
                   
                   // Google Login Button
                   FadeInUp(
@@ -530,7 +594,19 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.network('https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_\"G\"_logo.svg', width: 24, height: 24, errorBuilder: (c, e, s) => const Icon(Icons.g_mobiledata, color: Colors.black)),
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.black26, width: 1.2),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Text(
+                                'G',
+                                style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w900, fontSize: 15),
+                              ),
+                            ),
                             const SizedBox(width: 12),
                             Text('GOOGLE İLE DEVAM ET', style: TextStyle(fontFamily: 'Helvetica', fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'], fontFeatures: [FontFeature.tabularFigures()], color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 1)),
                           ],

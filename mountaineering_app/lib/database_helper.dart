@@ -85,15 +85,7 @@ CREATE TABLE kullanicilar (
   max_irtifa REAL DEFAULT 0
 )
 ''');
-    // Varsayilan admin kullanicisi
-    await db.insert('kullanicilar', {
-      'ad': 'SİSTEM ADMİNİ',
-      'email': 'admin@rota.plus',
-      'sifre_hash': _hashPassword('admin2024'),
-      'kayit_tarihi': DateTime.now().toIso8601String(),
-      'is_admin': 1,
-      'is_premium': 1,
-    });
+    // KVKK m.12: Sabit varsayılan admin hesabı kaldırıldı (yetkilendirme yalnızca Firebase Auth/Firestore üzerinden yapılır).
   }
 
   Future _upgradeDB(Database db, int oldVersion, int newVersion) async {
@@ -122,17 +114,7 @@ CREATE TABLE IF NOT EXISTS kullanicilar (
   max_irtifa REAL DEFAULT 0
 )
 ''');
-        // Admin ekle
-        try {
-          await db.insert('kullanicilar', {
-            'ad': 'SİSTEM ADMİNİ',
-            'email': 'admin@rota.plus',
-            'sifre_hash': _hashPassword('admin2024'),
-            'kayit_tarihi': DateTime.now().toIso8601String(),
-            'is_admin': 1,
-            'is_premium': 1,
-          });
-        } catch (_) {}
+        // KVKK m.12: Sabit varsayılan admin hesabı oluşturma kaldırıldı.
 
         // rotalar tablosuna yeni kolonlar ekle
         try {
@@ -153,11 +135,33 @@ CREATE TABLE IF NOT EXISTS kullanicilar (
     }
   }
 
-  // SHA-256 sifre hash
-  static String _hashPassword(String password) {
-    final bytes = utf8.encode(password);
+  // Tuzlu (salted) SHA-256 sifre hash (KVKK m.12)
+  static String _hashPassword(String password, {String? salt}) {
+    final usedSalt = salt ?? _generateSalt();
+    final bytes = utf8.encode('$usedSalt:$password');
     final digest = sha256.convert(bytes);
-    return digest.toString();
+    return '$usedSalt:${digest.toString()}';
+  }
+
+  static String _legacyHashPassword(String password) {
+    return sha256.convert(utf8.encode(password)).toString();
+  }
+
+  static String _generateSalt() {
+    final rng = Random.secure();
+    final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
+    return base64Url.encode(bytes);
+  }
+
+  static bool _verifyPassword(String password, String storedHash) {
+    if (storedHash.contains(':')) {
+      final parts = storedHash.split(':');
+      if (parts.length == 2) {
+        return _hashPassword(password, salt: parts[0]) == storedHash;
+      }
+    }
+    // Geriye dönük uyumluluk: eski tuzsuz yerel kayıtlar
+    return _legacyHashPassword(password) == storedHash;
   }
 
   // ─── KULLANICI AUTH ────────────────────────────────────────────
@@ -193,14 +197,34 @@ CREATE TABLE IF NOT EXISTS kullanicilar (
       final db = await instance.database;
       final rows = await db.query(
         'kullanicilar',
-        where: 'email = ? AND sifre_hash = ?',
-        whereArgs: [email.toLowerCase().trim(), _hashPassword(sifre)],
+        where: 'email = ?',
+        whereArgs: [email.toLowerCase().trim()],
       );
       if (rows.isEmpty) return null;
-      return Map<String, dynamic>.from(rows.first);
+      final user = Map<String, dynamic>.from(rows.first);
+      final storedHash = (user['sifre_hash'] ?? '').toString();
+      if (!_verifyPassword(sifre, storedHash)) return null;
+      return user;
     } catch (_) {
       return null;
     }
+  }
+
+  /// Hesap silme sırasında yerel kullanıcı ve kişisel verileri temizle (KVKK m.7 / m.11)
+  Future<void> yerelKullaniciVerileriniTemizle(String? email) async {
+    try {
+      final db = await instance.database;
+      if (email != null && email.trim().isNotEmpty) {
+        await db.delete(
+          'kullanicilar',
+          where: 'email = ?',
+          whereArgs: [email.toLowerCase().trim()],
+        );
+      }
+      await db.delete('konum_gecmisi');
+      await db.delete('mesajlar');
+      await db.delete('rotalar');
+    } catch (_) {}
   }
 
   /// Kullanici emailine gore bul

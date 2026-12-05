@@ -587,8 +587,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildArrowTile(
                     icon: Icons.email_outlined,
                     title: 'E-Posta Destek',
-                    subtitle: 'destek@rotaplus.app',
-                    onTap: () => _launchURL('mailto:destek@rotaplus.app'),
+                    subtitle: 'appacildurum@gmail.com',
+                    onTap: () => _launchURL('mailto:appacildurum@gmail.com'),
                   ),
                   _buildArrowTile(
                     icon: Icons.play_circle_outline,

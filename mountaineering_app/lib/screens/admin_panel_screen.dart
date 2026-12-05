@@ -1256,11 +1256,35 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
           itemBuilder: (context, index) {
             final doc = reports[index];
             final data = doc.data() as Map<String, dynamic>;
-            final type = data['type'] ?? 'unknown';
-            final reporter = data['reporter'] ?? '';
-            
-            bool isPostReport = type == 'report_post';
-            
+            final type = (data['type'] ?? 'unknown').toString();
+            final targetType = (data['targetType'] ?? (type == 'report_post' ? 'post' : '')).toString();
+            final targetId = (data['targetId'] ?? data['post_id'] ?? '').toString();
+            final parentId = (data['parentId'] ?? data['post_id'] ?? '').toString();
+            final reporter = (data['reporter'] ?? '').toString();
+            final reason = (data['reason'] ?? '').toString();
+            final details = (data['details'] ?? '').toString();
+            final targetPreview = (data['targetPreview'] ?? '').toString();
+            final contactEmail = (data['contactEmail'] ?? '').toString();
+
+            bool isPostReport = type == 'report_post' || targetType == 'post';
+            bool isRemovableContent = isPostReport ||
+                targetType == 'comment' ||
+                targetType == 'chat_message' ||
+                targetType == 'team_message';
+
+            String badgeTitle = 'KULLANICI ENGELLEME';
+            if (isPostReport) {
+              badgeTitle = 'GÖNDERİ ŞİKAYETİ';
+            } else if (targetType == 'comment') {
+              badgeTitle = 'YORUM ŞİKAYETİ';
+            } else if (targetType == 'chat_message') {
+              badgeTitle = 'MESAJ ŞİKAYETİ';
+            } else if (targetType == 'profile') {
+              badgeTitle = 'PROFİL ŞİKAYETİ';
+            } else if (targetType.isNotEmpty) {
+              badgeTitle = 'İÇERİK ŞİKAYETİ (${targetType.toUpperCase()})';
+            }
+
             return Card(
               color: kCardBg,
               margin: const EdgeInsets.only(bottom: 12),
@@ -1272,17 +1296,38 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
                   children: [
                     Row(
                       children: [
-                        Icon(isPostReport ? Icons.article : Icons.person_off, color: isPostReport ? Colors.orange : Colors.red, size: 20),
+                        Icon(isRemovableContent ? Icons.flag : Icons.person_off, color: isRemovableContent ? Colors.orange : Colors.red, size: 20),
                         const SizedBox(width: 8),
-                        Text(isPostReport ? 'GÖNDERİ ŞİKAYETİ' : 'KULLANICI ENGELLEME', style: TextStyle(color: isPostReport ? Colors.orange : Colors.red, fontWeight: FontWeight.bold)),
+                        Expanded(
+                          child: Text(
+                            badgeTitle,
+                            style: TextStyle(color: isRemovableContent ? Colors.orange : Colors.red, fontWeight: FontWeight.bold),
+                          ),
+                        ),
                       ],
                     ),
                     const Divider(color: Colors.white10, height: 24),
                     Text('Şikayet Eden UID: $reporter', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    if (reason.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text('Gerekçe: $reason', style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ],
+                    if (details.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text('Açıklama: $details', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    ],
+                    if (contactEmail.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text('İletişim: $contactEmail', style: const TextStyle(color: Colors.lightBlueAccent, fontSize: 11.5)),
+                    ],
+                    if (!isPostReport && targetPreview.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text('Bildirilen İçerik: "$targetPreview"', style: const TextStyle(color: Colors.white, fontStyle: FontStyle.italic, fontSize: 12)),
+                    ],
                     const SizedBox(height: 4),
-                    if (isPostReport) ...[
+                    if (isPostReport && targetId.isNotEmpty) ...[
                       FutureBuilder<DocumentSnapshot>(
-                        future: FirebaseFirestore.instance.collection('posts').doc(data['post_id']).get(),
+                        future: FirebaseFirestore.instance.collection('posts').doc(targetId).get(),
                         builder: (context, postSnap) {
                           if (postSnap.connectionState == ConnectionState.waiting) {
                             return const Padding(
@@ -1294,9 +1339,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
                             return const Text('⚠️ Gönderi bulunamadı (silinmiş olabilir)', style: TextStyle(color: Colors.redAccent));
                           }
                           final postData = postSnap.data!.data() as Map<String, dynamic>;
-                          final String postText = postData['text'] ?? '';
-                          final String? postImageUrl = postData['imageUrl'];
-                          
+                          final String postText = (postData['desc'] ?? postData['text'] ?? '').toString();
+                          final String? postImageUrl = postData['imageUrl']?.toString();
+
                           return Container(
                             margin: const EdgeInsets.only(top: 8),
                             padding: const EdgeInsets.all(12),
@@ -1316,18 +1361,31 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
                                   const SizedBox(height: 8),
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(6),
-                                    child: Image.network(postImageUrl, height: 100, width: double.infinity, fit: BoxFit.cover),
+                                    child: postImageUrl.startsWith('base64:')
+                                        ? Image.memory(
+                                            base64Decode(postImageUrl.substring(7)),
+                                            height: 120,
+                                            width: double.infinity,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Image.network(
+                                            postImageUrl,
+                                            height: 120,
+                                            width: double.infinity,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                          ),
                                   ),
                                 ],
                                 const SizedBox(height: 8),
-                                Text('Post ID: ${data['post_id']}', style: const TextStyle(color: Colors.white38, fontSize: 10)),
+                                Text('Post ID: $targetId', style: const TextStyle(color: Colors.white38, fontSize: 10)),
                               ],
                             ),
                           );
                         },
                       ),
                     ] else ...[
-                      Text('Engellenen UID: ${data['blocked_user'] ?? data['reported_user'] ?? ''}', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      Text('Hedef / Engellenen UID: ${data['blocked_user'] ?? data['reported_user'] ?? ''}', style: const TextStyle(color: Colors.white70, fontSize: 12)),
                     ],
                     const SizedBox(height: 16),
                     Row(
@@ -1341,19 +1399,36 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
                           child: const Text('RAPORU SİL', style: TextStyle(color: Colors.white54)),
                         ),
                         const SizedBox(width: 8),
-                        if (isPostReport)
+                        if (isRemovableContent)
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade900),
                             onPressed: () async {
-                              final postId = data['post_id'];
-                              if (postId != null) {
-                                await FirebaseFirestore.instance.collection('posts').doc(postId).delete();
+                              if (isPostReport && targetId.isNotEmpty) {
+                                await FirebaseFirestore.instance.collection('posts').doc(targetId).delete();
+                              } else if (targetType == 'comment' && parentId.isNotEmpty && targetId.isNotEmpty) {
+                                await FirebaseFirestore.instance.collection('posts').doc(parentId).collection('comments').doc(targetId).delete();
+                              } else if (targetType == 'chat_message' && parentId.isNotEmpty && targetId.isNotEmpty) {
+                                await FirebaseFirestore.instance.collection('chats').doc(parentId).collection('messages').doc(targetId).update({
+                                  'deleted': true,
+                                  'text': 'Bu mesaj moderasyon tarafından kaldırıldı.',
+                                });
+                              } else if (targetType == 'team_message' && parentId.isNotEmpty && targetId.isNotEmpty) {
+                                await FirebaseFirestore.instance.collection('teams').doc(parentId).collection('messages').doc(targetId).delete();
                               }
+                              await FirebaseFirestore.instance.collection('moderation_logs').add({
+                                'action': 'remove_content',
+                                'reportId': doc.id,
+                                'targetType': targetType,
+                                'targetId': targetId,
+                                'parentId': parentId,
+                                'reason': reason,
+                                'timestamp': FieldValue.serverTimestamp(),
+                              });
                               await FirebaseFirestore.instance.collection('reports').doc(doc.id).delete();
-                              _showSnack('Gönderi ve rapor silindi!');
+                              _showSnack('İçerik kaldırıldı ve işlem kaydedildi!');
                             },
                             icon: const Icon(Icons.delete, size: 16, color: Colors.white),
-                            label: const Text('GÖNDERİYİ SİL', style: TextStyle(color: Colors.white)),
+                            label: const Text('İÇERİĞİ KALDIR', style: TextStyle(color: Colors.white)),
                           ),
                       ],
                     ),

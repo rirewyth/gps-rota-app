@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'notification_screen.dart';
 import 'profile_screen.dart';
 import '../services/tactical_styles.dart';
+import '../widgets/report_content_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
   final String targetUserId;
@@ -173,6 +174,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 },
               ),
             ],
+            if (!isMe)
+              ListTile(
+                leading: const Icon(Icons.flag_outlined, color: Colors.orange),
+                title: const Text('Mesajı Şikayet Et', style: TextStyle(color: Colors.orange)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  ReportContentSheet.show(
+                    context,
+                    targetType: 'chat_message',
+                    targetId: msgId,
+                    parentId: _chatId,
+                    reportedUserId: widget.targetUserId,
+                    targetPreview: msgText,
+                  );
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Colors.orangeAccent),
               title: const Text('Benim için sil', style: TextStyle(color: Colors.orangeAccent)),

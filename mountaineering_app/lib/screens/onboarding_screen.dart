@@ -33,6 +33,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   int _kilo = 70;
   int _yas = 28;
   String _kanGrubu = 'A+';
+  bool _healthDataConsent = false; // KVKK m.6: Özel nitelikli sağlık verisi açık rızası
 
   // Acil iletişim
   final _adSoyadCtrl = TextEditingController();
@@ -152,24 +153,37 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       final finalName = enteredName;
       
       if (user != null) {
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        final Map<String, dynamic> profilePayload = {
           'name': finalName,
           'ad': finalName,
-          'boy_cm': _boy,
-          'kilo_kg': _kilo,
-          'yas': _yas,
-          'kan_grubu': _kanGrubu,
           'acil_kisi_ad': _adCtrl.text.trim(),
           'acil_kisi_tel': _telCtrl.text.trim(),
+          'health_data_consent': _healthDataConsent,
           'onboarding_done': true,
-        }, SetOptions(merge: true));
+        };
+        // KVKK m.6: Kan grubu ve fiziksel sağlık verileri yalnızca açık rıza verilmişse buluta kaydedilir
+        if (_healthDataConsent) {
+          profilePayload.addAll({
+            'boy_cm': _boy,
+            'kilo_kg': _kilo,
+            'yas': _yas,
+            'kan_grubu': _kanGrubu,
+            'health_data_consent_at': FieldValue.serverTimestamp(),
+          });
+        }
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
+          profilePayload,
+          SetOptions(merge: true),
+        );
       }
       // Yerel depolamaya da kaydet (Ayarlarda gözükmesi için)
       await StorageHelper.setUserLoggedIn(true, userName: finalName, userEmail: user?.email ?? '');
-      await StorageHelper.setHeight(_boy.toString());
-      await StorageHelper.setWeight(_kilo.toString());
-      await StorageHelper.setAge(_yas.toString());
-      await StorageHelper.setBloodType(_kanGrubu);
+      if (_healthDataConsent) {
+        await StorageHelper.setHeight(_boy.toString());
+        await StorageHelper.setWeight(_kilo.toString());
+        await StorageHelper.setAge(_yas.toString());
+        await StorageHelper.setBloodType(_kanGrubu);
+      }
       await StorageHelper.setObserverPhone(_telCtrl.text.trim());
 
       final prefs = await SharedPreferences.getInstance();
@@ -355,7 +369,42 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             ),
           ),
 
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
+
+          // KVKK m.6 Özel Nitelikli Sağlık Verisi Açık Rıza Onayı
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: _kCard,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: _healthDataConsent ? _kGreen : TacticalStyles.kOutlineVariant,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Checkbox(
+                  value: _healthDataConsent,
+                  activeColor: _kGreen,
+                  checkColor: Colors.black,
+                  visualDensity: VisualDensity.compact,
+                  onChanged: (v) => setState(() => _healthDataConsent = v ?? false),
+                ),
+                const Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Sağlık Verisi Açık Rızası (İsteğe Bağlı): Kan grubu, boy, kilo ve yaş bilgilerimin acil durumlarda kullanılmak üzere hesabımda saklanmasına açık rıza veriyorum. İşaretlemezseniz bu sağlık verileri kaydedilmeden devam edilir.',
+                      style: TextStyle(color: Colors.white70, fontSize: 11.5, height: 1.4),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
           Row(
             children: [
               Expanded(child: _buildNavButton('GERİ', Colors.white12, _prevPage, textColor: Colors.white54)),

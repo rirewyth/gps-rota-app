@@ -21,6 +21,7 @@ import '../utils/app_state.dart';
 import 'notification_screen.dart';
 import '../services/ad_service.dart';
 import '../services/tactical_styles.dart';
+import '../widgets/report_content_sheet.dart';
 
 class SocialFeedScreen extends StatefulWidget {
   const SocialFeedScreen({Key? key}) : super(key: key);
@@ -120,17 +121,12 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
   }
 
   Future<void> _reportPost(String postId, String reportedUserId) async {
-    if (_currentUser == null) return;
-    await FirebaseFirestore.instance.collection('reports').add({
-      'type': 'report_post',
-      'reporter': _currentUser!.uid,
-      'reported_user': reportedUserId,
-      'post_id': postId,
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('İçerik şikayet edildi. 24 saat içinde incelenecektir.'), backgroundColor: Colors.green));
-    }
+    await ReportContentSheet.show(
+      context,
+      targetType: 'post',
+      targetId: postId,
+      reportedUserId: reportedUserId,
+    );
   }
 
   Future<void> _pickImage() async {
@@ -336,6 +332,23 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
                                         ),
                                       ),
                                     ),
+                                    if (_currentUser != null && _currentUser!.uid != commentUserId)
+                                      IconButton(
+                                        tooltip: 'Yorumu Şikayet Et',
+                                        icon: const Icon(Icons.flag_outlined, color: Colors.orangeAccent, size: 17),
+                                        padding: const EdgeInsets.only(right: 4),
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          ReportContentSheet.show(
+                                            context,
+                                            targetType: 'comment',
+                                            targetId: comments[idx].id,
+                                            parentId: postId,
+                                            reportedUserId: commentUserId,
+                                            targetPreview: (c['text'] ?? '').toString(),
+                                          );
+                                        },
+                                      ),
                                     if (_currentUser != null && (_currentUser!.uid == commentUserId || _isAdmin))
                                       IconButton(
                                         icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 18),

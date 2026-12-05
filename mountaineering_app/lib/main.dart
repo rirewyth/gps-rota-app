@@ -91,6 +91,8 @@ void _handleFCMMessage(RemoteMessage message) {
 void main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized();
+    // KVKK m.9: Çalışma zamanında Google Fonts sunucularına otomatik HTTP font isteği atılmasını engelle
+    GoogleFonts.config.allowRuntimeFetching = false;
     debugPrint("--- ROTA+ APP STARTUP SEQUENCE ---");
     
     // RAM tasarrufu ve kasmayı engellemek için ImageCache limitlerini ayarlıyoruz
@@ -391,6 +393,7 @@ class _MainAppScreenState extends State<MainAppScreen> {
       }
 
       final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
       final seenList = prefs.getStringList('notified_firestore_ids_v1') ?? <String>[];
       final seenSet = seenList.toSet();
 
@@ -433,7 +436,11 @@ class _MainAppScreenState extends State<MainAppScreen> {
           else if (type == 'team_sos') title = '🚨 EKİP SOS!';
           else if (type == 'nexus_dispatch') title = '📡 ROTA+ NEXUS KOMUTA';
 
-          await _showLocalNotification(title, '$fromUserName $text');
+          await _showLocalNotification(
+            title,
+            '$fromUserName $text',
+            id: docId.hashCode & 0x7fffffff,
+          );
         }
       }
 
@@ -443,11 +450,12 @@ class _MainAppScreenState extends State<MainAppScreen> {
           'notified_firestore_ids_v1',
           trimmed.length > 200 ? trimmed.sublist(trimmed.length - 200) : trimmed,
         );
+        await prefs.setInt('bg_last_notification_check_ms_v1', DateTime.now().millisecondsSinceEpoch);
       }
     });
   }
 
-  Future<void> _showLocalNotification(String title, String body) async {
+  Future<void> _showLocalNotification(String title, String body, {int? id}) async {
     const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       'acildurum_notifications',
       'Acil Durum Bildirimleri',
@@ -459,7 +467,7 @@ class _MainAppScreenState extends State<MainAppScreen> {
     );
     const NotificationDetails platformDetails = NotificationDetails(android: androidDetails);
     await _flutterLocalNotificationsPlugin.show(
-      DateTime.now().millisecond,
+      id ?? ('$title|$body'.hashCode & 0x7fffffff),
       title,
       body,
       platformDetails,

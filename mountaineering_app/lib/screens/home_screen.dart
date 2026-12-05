@@ -76,6 +76,10 @@ class _HomeDashboardState extends State<HomeDashboard>
   Timer? _countdownTimer;
   int _batteryLevel = 100;
   bool _isCharging = false;
+  Timer? _batteryTimer;
+  StreamSubscription<BatteryState>? _batteryStateSub;
+  bool _batteryPromptShowing = false;
+  bool _batteryPromptDismissed = false;
   StreamSubscription<CompassEvent>? _compassStream;
   double? _heading;
   fm.MapController _mapController = fm.MapController();
@@ -411,6 +415,8 @@ class _HomeDashboardState extends State<HomeDashboard>
   void dispose() {
     _positionStream?.cancel();
     _compassStream?.cancel();
+    _batteryTimer?.cancel();
+    _batteryStateSub?.cancel();
     _countdownTimer?.cancel();
     _inactivityCheckTimer?.cancel();
     _weatherTimer?.cancel();
@@ -548,33 +554,54 @@ class _HomeDashboardState extends State<HomeDashboard>
   Future<void> _initBattery() async {
     final battery = Battery();
     _batteryLevel = await battery.batteryLevel;
-    battery.onBatteryStateChanged.listen((state) {
-      if (mounted) setState(() => _isCharging = state == BatteryState.charging);
+    _batteryStateSub?.cancel();
+    _batteryStateSub = battery.onBatteryStateChanged.listen((state) {
+      final charging = state == BatteryState.charging;
+      if (charging) _batteryPromptDismissed = false;
+      if (mounted) setState(() => _isCharging = charging);
     });
 
-    Timer.periodic(const Duration(minutes: 1), (timer) async {
+    _batteryTimer?.cancel();
+    _batteryTimer = Timer.periodic(const Duration(minutes: 1), (timer) async {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       int lvl = await battery.batteryLevel;
-      if (mounted) {
-        setState(() => _batteryLevel = lvl);
-        if (lvl < 15 && !_extremePowerSaving && !_isCharging) {
-          _promptExtremePowerSaving();
-        }
+      if (!mounted) return;
+      if (lvl >= 20) _batteryPromptDismissed = false;
+      setState(() => _batteryLevel = lvl);
+      if (lvl < 15 &&
+          !_extremePowerSaving &&
+          !_isCharging &&
+          !_batteryPromptShowing &&
+          !_batteryPromptDismissed) {
+        _promptExtremePowerSaving();
       }
     });
   }
 
   void _promptExtremePowerSaving() {
-    showDialog(
+    if (_batteryPromptShowing || _batteryPromptDismissed || !mounted) return;
+    _batteryPromptShowing = true;
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kCardBg,
         title: const Text('GÜÇ KRİTİK', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
         content: const Text('Batarya %15 altına düştü. Ekstrem Güç Tasarrufu (OLED-Safe) aktif edilsin mi? Bu mod arayüzü basitleştirir ve GPS hassasiyetini düşürür.', style: TextStyle(color: Colors.white70)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('İPTAL', style: TextStyle(color: Colors.white24))),
+          TextButton(
+            onPressed: () {
+              _batteryPromptDismissed = true;
+              Navigator.pop(ctx);
+            },
+            child: const Text('İPTAL', style: TextStyle(color: Colors.white54)),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: kOrange),
             onPressed: () {
+              _batteryPromptDismissed = true;
               Navigator.pop(ctx);
               _togglePowerSaving(true);
             },
@@ -582,7 +609,10 @@ class _HomeDashboardState extends State<HomeDashboard>
           ),
         ],
       ),
-    );
+    ).whenComplete(() {
+      _batteryPromptShowing = false;
+      _batteryPromptDismissed = true;
+    });
   }
 
   void _togglePowerSaving(bool active) {
@@ -2277,62 +2307,6 @@ class _HomeDashboardState extends State<HomeDashboard>
                             ),
                             Text(
                               'Deprem, sel, yangın fotoğraf & özet gönder',
-                              style: TacticalStyles.body(
-                                color: TacticalStyles.kOnSurfaceVariant,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right_rounded,
-                          color: TacticalStyles.kOutline, size: 20),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            // ── DESTEK & HATA BİLDİRİMİ ─────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: _showSupportTicketDialog,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                  decoration: TacticalStyles.glassCardDecoration(radius: 14),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: TacticalStyles.kPrimary.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.support_agent_rounded,
-                          color: TacticalStyles.kPrimary,
-                          size: 19,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Destek & Hata Bildir',
-                              style: TacticalStyles.headline(
-                                color: TacticalStyles.kOnSurface,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Text(
-                              'Yöneticiye öneri, hata veya destek talebi gönder',
                               style: TacticalStyles.body(
                                 color: TacticalStyles.kOnSurfaceVariant,
                                 fontSize: 11,

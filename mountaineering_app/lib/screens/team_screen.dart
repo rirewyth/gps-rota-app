@@ -28,6 +28,7 @@ import 'profile_screen.dart';
 import '../database_helper.dart';
 import 'mesh_network_screen.dart';
 import '../utils/location_permission_helper.dart';
+import '../widgets/report_content_sheet.dart';
 
 const Color kTOrange = TacticalStyles.kPrimaryContainer;
 const Color kTBg = TacticalStyles.kSurface;
@@ -2489,6 +2490,25 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
                             ],
                           ),
                         ),
+                        if (evData['senderId'] != _myUid)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8.0),
+                            child: TextButton.icon(
+                              onPressed: () {
+                                Navigator.pop(context);
+                                ReportContentSheet.show(
+                                  context,
+                                  targetType: 'team_message',
+                                  targetId: evDoc.id,
+                                  parentId: _teamId,
+                                  reportedUserId: (evData['senderId'] ?? '').toString(),
+                                  targetPreview: 'Ekip delil paylaşımı (${evData['senderName'] ?? ''})',
+                                );
+                              },
+                              icon: const Icon(Icons.flag_outlined, color: Colors.orange, size: 18),
+                              label: const Text('Şikayet Et', style: TextStyle(color: Colors.orange)),
+                            ),
+                          ),
                         if (evData['senderId'] == _myUid || _myRole == 'leader')
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8.0),

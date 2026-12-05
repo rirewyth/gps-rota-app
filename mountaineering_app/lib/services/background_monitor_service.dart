@@ -19,6 +19,7 @@ void callbackDispatcher() {
     try {
       WidgetsFlutterBinding.ensureInitialized();
       await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      await BackgroundMonitorService._initNotifications();
       await BackgroundMonitorService._runCheck();
     } catch (e) {
       debugPrint('Workmanager task error: $e');
@@ -136,43 +137,82 @@ class BackgroundMonitorService {
 
   static Future<void> _runCheck() async {
     try {
-      // 1. Bildirim Polling
+      // 1. Bildirim Polling (Aynı bildirimin tekrar tekrar düşmesini önlemek için kalıcı ID takibi)
       final String? uid = await StorageHelper.getUserUid();
       if (uid != null && uid.isNotEmpty) {
         try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.reload();
+
+          const seenKey = 'notified_firestore_ids_v1';
+          const lastCheckKey = 'bg_last_notification_check_ms_v1';
+          final seenList = prefs.getStringList(seenKey) ?? <String>[];
+          final seenSet = seenList.toSet();
+          final lastCheckMs = prefs.getInt(lastCheckKey);
+
           Query query = FirebaseFirestore.instance
               .collection('notifications')
               .doc(uid)
               .collection('items')
               .where('isRead', isEqualTo: false);
 
-          if (_lastNotificationCheck != null) {
-            query = query.where('timestamp',
-                isGreaterThan: Timestamp.fromDate(_lastNotificationCheck!));
+          if (lastCheckMs != null && lastCheckMs > 0) {
+            query = query.where(
+              'timestamp',
+              isGreaterThan: Timestamp.fromMillisecondsSinceEpoch(lastCheckMs),
+            );
           }
 
           final snap = await query
               .orderBy('timestamp', descending: true)
+              .limit(20)
               .get()
               .timeout(const Duration(seconds: 8));
 
-          if (snap.docs.isNotEmpty) {
-            _lastNotificationCheck = DateTime.now();
-            for (var doc in snap.docs) {
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
+          bool seenChanged = false;
+
+          if (lastCheckMs == null) {
+            // İlk çalışma: geçmişte kalan eski okunmamış bildirimleri tekrar çalmadan işaretle
+            for (final doc in snap.docs) {
+              if (seenSet.add(doc.id)) seenChanged = true;
+            }
+          } else {
+            for (final doc in snap.docs) {
+              if (seenSet.contains(doc.id)) continue;
+              seenSet.add(doc.id);
+              seenChanged = true;
+
               final data = doc.data() as Map<String, dynamic>;
               final type = data['type'] ?? '';
               final from = data['fromUserName'] ?? 'Biri';
               final text = data['text'] ?? 'Yeni bir bildiriminiz var.';
               String title = 'Rota+ Bildirim';
-              if (type == 'follow') title = 'Yeni Takip';
-              else if (type == 'message') title = 'Yeni Mesaj';
-              else if (type == 'like') title = 'Yeni Beğeni';
-              else if (type == 'team_sos') title = '🚨 EKİP SOS!';
-              await _showGenericNotification(title, '$from $text');
+              if (type == 'follow') {
+                title = 'Yeni Takip';
+              } else if (type == 'message') {
+                title = 'Yeni Mesaj';
+              } else if (type == 'like') {
+                title = 'Yeni Beğeni';
+              } else if (type == 'team_sos') {
+                title = '🚨 EKİP SOS!';
+              } else if (type == 'nexus_dispatch') {
+                title = '📡 ROTA+ NEXUS KOMUTA';
+              }
+              final notifId = doc.id.hashCode & 0x7fffffff;
+              await _showGenericNotification(title, '$from $text', id: notifId);
             }
-          } else {
-            _lastNotificationCheck ??= DateTime.now();
           }
+
+          await prefs.setInt(lastCheckKey, nowMs);
+          if (seenChanged) {
+            final trimmed = seenSet.toList();
+            await prefs.setStringList(
+              seenKey,
+              trimmed.length > 200 ? trimmed.sublist(trimmed.length - 200) : trimmed,
+            );
+          }
+          _lastNotificationCheck = DateTime.fromMillisecondsSinceEpoch(nowMs);
         } catch (e) {
           debugPrint('Bildirim polling hatası: $e');
         }
@@ -258,9 +298,16 @@ class BackgroundMonitorService {
               final dist = Geolocator.distanceBetween(
                       pos.latitude, pos.longitude, latest.lat, latest.lng) /
                   1000;
-              if (dist < maxDist) {
+              final ageSec = latest.originTimeUtc != null
+                  ? DateTime.now().toUtc().difference(latest.originTimeUtc!).inSeconds
+                  : 0;
+              final remainingSec = EarthquakeService.computeRemainingWaveSeconds(
+                distanceKm: dist,
+                originTimeUtc: latest.originTimeUtc,
+              );
+              if (dist < maxDist && ageSec <= 180) {
                 await _showCriticalEqNotification(
-                    latest.mag, dist / 3.5, latest.location, latest.lat, latest.lng);
+                    latest.mag, remainingSec, latest.location, latest.lat, latest.lng);
               }
             }
           }
@@ -276,7 +323,7 @@ class BackgroundMonitorService {
   // ── Bildirim yardımcıları ─────────────────────────────────────────────────
 
   static Future<void> _showGenericNotification(
-      String title, String body) async {
+      String title, String body, {int? id}) async {
     const androidDetails = AndroidNotificationDetails(
       'background_notifications',
       'Rota+ Bildirimleri',
@@ -287,8 +334,8 @@ class BackgroundMonitorService {
     const darwinDetails = DarwinNotificationDetails();
     const details = NotificationDetails(
         android: androidDetails, iOS: darwinDetails);
-    await _notifications.show(
-        DateTime.now().millisecond, title, body, details);
+    final notifId = id ?? ('$title|$body'.hashCode & 0x7fffffff);
+    await _notifications.show(notifId, title, body, details);
   }
 
   static Future<void> _showCriticalEqNotification(

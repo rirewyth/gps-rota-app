@@ -949,20 +949,52 @@ export default function App() {
         {activeTab === 'reports' && (
           <div className="space-y-2.5">
             {reports.length === 0 && <EmptyState text="ŞİKAYET KAYDI YOK." />}
-            {reports.map((r) => (
-              <div key={r.id} className="bg-[#040814] border border-slate-800 p-4 flex justify-between gap-3">
-                <div>
-                  <div className="text-xs font-bold text-amber-300">{r.reason || r.type || 'ŞİKAYET'}</div>
-                  <div className="text-xs text-slate-400 mt-1">{r.details || r.summary || r.postId || ''}</div>
+            {reports.map((r) => {
+              const targetType = r.targetType || (r.type === 'report_post' ? 'post' : '');
+              const targetId = r.targetId || r.post_id || r.postId || '';
+              const parentId = r.parentId || r.post_id || '';
+              const canRemovePost = (targetType === 'post' || r.type === 'report_post') && targetId;
+              return (
+                <div key={r.id} className="bg-[#040814] border border-slate-800 p-4 flex justify-between items-start gap-3">
+                  <div className="space-y-1">
+                    <div className="text-xs font-bold text-amber-300">
+                      {r.reason || r.type || 'ŞİKAYET'} {targetType ? `(${targetType.toUpperCase()})` : ''}
+                    </div>
+                    {(r.details || r.summary || r.targetPreview) && (
+                      <div className="text-xs text-slate-300">{r.details || r.summary || r.targetPreview}</div>
+                    )}
+                    <div className="text-[11px] text-slate-500">
+                      Hedef ID: {targetId || '-'} {parentId && parentId !== targetId ? `· Üst ID: ${parentId}` : ''}{' '}
+                      {r.contactEmail ? `· İletişim: ${r.contactEmail}` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {canRemovePost && (
+                      <button
+                        onClick={async () => {
+                          await deleteDocByPath('posts', targetId);
+                          await deleteDocByPath('reports', r.id);
+                          await logAdminAction(authUser?.email, 'REMOVE_REPORTED_POST', `post=${targetId} reason=${r.reason || r.type || ''}`);
+                        }}
+                        className="px-2.5 py-1 bg-red-950/70 border border-red-500/50 text-red-300 hover:bg-red-900/60 text-[11px] font-bold cursor-pointer"
+                      >
+                        İÇERİĞİ KALDIR &amp; KAPAT
+                      </button>
+                    )}
+                    <button
+                      onClick={async () => {
+                        await deleteDocByPath('reports', r.id);
+                        await logAdminAction(authUser?.email, 'DISMISS_REPORT', `report=${r.id}`);
+                      }}
+                      title="Raporu Kapat"
+                      className="text-red-400 hover:text-red-300 p-1 h-fit cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  onClick={() => deleteDocByPath('reports', r.id)}
-                  className="text-red-400 hover:text-red-300 p-1 h-fit cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

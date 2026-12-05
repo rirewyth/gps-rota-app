@@ -1,15 +1,26 @@
-ROTA+ Emniyetteyim & ROTA+ NEXUS — Toplu Tanıtım Maili Kullanımı
+ROTA+ Emniyetteyim & ROTA+ NEXUS — 6563 ETK Uyumlu Toplu Tanıtım Maili Kullanımı
 
-1) .env.example dosyasını .env olarak kopyalayın ve kendi Gmail adresinizi +
-   16 haneli Google "Uygulama Şifresi"ni (App Password) yazın.
-   (Google Hesabı -> Güvenlik -> 2 Adımlı Doğrulama -> Uygulama Şifreleri)
+ÖNEMLİ YASAL UYARI (6563 SAYILI ETK):
+- Ticari tanıtım e-postaları yalnızca önceden onayı (İYS izni) bulunan veya 6563 m.6/1 istisnası kapsamındaki tacir/esnaf alıcılara gönderilebilir.
+- Ret (abonelikten çıkma) bildirimi gönderen adresleri derhal unsubscribed.txt dosyasına ekleyin (en geç 3 iş günü içinde gönderim durdurulmalıdır).
 
-2) recipients.txt dosyasına tanıtım göndereceğiniz e-posta adreslerini
-   her satıra 1 adres olacak şekilde ekleyin.
+1) .env dosyasında aşağıdaki tüm alanları doldurun:
+   SMTP_USER=...
+   SMTP_PASS=...
+   FROM_NAME=ROTA+
+   IYS_CONSENT_CONFIRMED=true
+   SENDER_TITLE=Şirket Unvanınız veya Ad-Soyadınız
+   SENDER_MERSIS_OR_VKN=MERSİS veya Vergi Kimlik Numaranız
+   SENDER_ADDRESS=Açık Tebligat Adresiniz, Türkiye
+   SENDER_PHONE=+90 ...
+   UNSUBSCRIBE_EMAIL=destek@rotaplus.app
+   UNSUBSCRIBE_URL=https://acildurumapp.com/support.html
 
-3) İsterseniz template.html dosyasından tanıtım metnini düzenleyin.
+2) recipients.txt dosyasına yalnızca izinli alıcı adreslerini (her satıra 1 adres) ekleyin.
 
-4) Önce test etmek için (mail atmadan listeyi kontrol eder):
+3) Ret talebinde bulunan adresleri unsubscribed.txt dosyasına ekleyin.
+
+4) Önce test etmek için (mail atmadan kontrol eder):
    npm run dry-run
 
 5) Gerçek toplu gönderimi başlatmak için:

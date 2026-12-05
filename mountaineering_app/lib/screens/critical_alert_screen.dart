@@ -109,161 +109,196 @@ class _CriticalAlertScreenState extends State<CriticalAlertScreen> {
           ),
 
           SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 40),
-                
-                // Header
-                FadeInDown(
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: TacticalStyles.kErrorContainer,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: TacticalStyles.kError, width: 2),
-                        ),
-                        child: Text(
-                          'KRİTİK DEPREM UYARISI',
-                          style: TextStyle(fontFamily: 'Helvetica', fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'], fontFeatures: [FontFeature.tabularFigures()], 
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        widget.location.toUpperCase(),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: 'Helvetica', fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'], fontFeatures: [FontFeature.tabularFigures()], 
-                          color: TacticalStyles.kOnSurfaceVariant,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const Spacer(),
-
-                // Magnitude & Timer
-                Pulse(
-                  infinite: true,
-                  child: Container(
-                    width: 220,
-                    height: 220,
-                    decoration: BoxDecoration(
-                      color: TacticalStyles.kSurfaceLow,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: TacticalStyles.kError, width: 4),
-                      boxShadow: [
-                        BoxShadow(
-                          color: TacticalStyles.kErrorContainer.withOpacity(0.35),
-                          blurRadius: 24,
-                          spreadRadius: 6,
-                        ),
-                      ],
-                    ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: Column(
+                children: [
+                  // Header
+                  FadeInDown(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          'M ${widget.magnitude.toStringAsFixed(1)}',
-                          style: TextStyle(fontFamily: 'Helvetica', fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'], fontFeatures: [FontFeature.tabularFigures()], 
-                            color: TacticalStyles.kOnSurface,
-                            fontSize: 48,
-                            fontWeight: FontWeight.w800,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: TacticalStyles.kErrorContainer,
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: TacticalStyles.kError, width: 2),
+                          ),
+                          child: const Text(
+                            'KRİTİK DEPREM UYARISI',
+                            style: TextStyle(
+                              fontFamily: 'Helvetica',
+                              fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
+                              fontFeatures: [FontFeature.tabularFigures()],
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.5,
+                            ),
                           ),
                         ),
-                        const Divider(color: TacticalStyles.kOutlineVariant, indent: 50, endIndent: 50),
+                        const SizedBox(height: 12),
                         Text(
-                          _remainingSeconds > 0 
-                            ? '${_remainingSeconds.toInt()} sn' 
-                            : 'DALGA ULAŞTI',
-                          style: TextStyle(fontFamily: 'Helvetica', fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'], fontFeatures: [FontFeature.tabularFigures()], 
-                            color: _remainingSeconds > 0 ? TacticalStyles.kPrimaryContainer : TacticalStyles.kError,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
+                          widget.location.toUpperCase(),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Helvetica',
+                            fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
+                            fontFeatures: [FontFeature.tabularFigures()],
+                            color: TacticalStyles.kOnSurfaceVariant,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            height: 1.3,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
 
-                const Spacer(),
+                  const SizedBox(height: 18),
 
-                // Map Preview
-                Container(
-                  height: 250,
-                  margin: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: TacticalStyles.kOutlineVariant, width: 1),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: FlutterMap(
-                    options: MapOptions(
-                      initialCenter: LatLng(widget.lat, widget.lng),
-                      initialZoom: 8.0,
-                    ),
-                    children: [
-                      TileLayer(
-                        urlTemplate: 'https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoic2VyY2Fub3JhbGwiLCJhIjoiY21vdGxneTR1MDZkNjJ1czl5OG4xZGRtNSJ9.aZd3CyiISCcxlcR0hXkhhQ',
-                        userAgentPackageName: 'com.rotaplus',
+                  // Magnitude & Timer
+                  Pulse(
+                    infinite: true,
+                    child: Container(
+                      width: 186,
+                      height: 186,
+                      decoration: BoxDecoration(
+                        color: TacticalStyles.kSurfaceLow,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: TacticalStyles.kError, width: 4),
+                        boxShadow: [
+                          BoxShadow(
+                            color: TacticalStyles.kErrorContainer.withOpacity(0.35),
+                            blurRadius: 24,
+                            spreadRadius: 6,
+                          ),
+                        ],
                       ),
-                      MarkerLayer(
-                        markers: [
-                          Marker(
-                            point: LatLng(widget.lat, widget.lng),
-                            width: 80,
-                            height: 80,
-                            child: Pulse(
-                              infinite: true,
-                              child: const Icon(
-                                Icons.stars,
-                                color: TacticalStyles.kErrorContainer,
-                                size: 40,
-                              ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'M ${widget.magnitude.toStringAsFixed(1)}',
+                            style: const TextStyle(
+                              fontFamily: 'Helvetica',
+                              fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
+                              fontFeatures: [FontFeature.tabularFigures()],
+                              color: TacticalStyles.kOnSurface,
+                              fontSize: 42,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const Divider(color: TacticalStyles.kOutlineVariant, indent: 42, endIndent: 42),
+                          Text(
+                            _remainingSeconds > 0
+                                ? '${_remainingSeconds.ceil()} sn'
+                                : 'DALGA ULAŞTI',
+                            style: TextStyle(
+                              fontFamily: 'Helvetica',
+                              fontFamilyFallback: const ['Helvetica Neue', 'Arial', 'sans-serif'],
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                              color: _remainingSeconds > 0
+                                  ? TacticalStyles.kPrimaryContainer
+                                  : TacticalStyles.kError,
+                              fontSize: _remainingSeconds > 0 ? 24 : 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _remainingSeconds > 0 ? 'S-DALGASI VARIŞ' : 'ÇÖK • KAPAN • TUTUN',
+                            style: const TextStyle(
+                              color: TacticalStyles.kOnSurfaceVariant,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1,
                             ),
                           ),
                         ],
                       ),
-                      CircleLayer(
-                        circles: [
-                          CircleMarker(
-                            point: LatLng(widget.lat, widget.lng),
-                            radius: 50000, // 50km visual hint
-                            useRadiusInMeter: true,
-                            color: TacticalStyles.kErrorContainer.withOpacity(0.2),
-                            borderColor: TacticalStyles.kErrorContainer,
-                            borderStrokeWidth: 2,
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // Map Preview (CARTO Dark Matter + Esri fallback — 403 hatası yok)
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: TacticalStyles.kSurfaceLowest,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: TacticalStyles.kOutlineVariant, width: 1),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: FlutterMap(
+                        options: MapOptions(
+                          initialCenter: LatLng(widget.lat, widget.lng),
+                          initialZoom: 8.0,
+                        ),
+                        children: [
+                          TileLayer(
+                            urlTemplate: 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+                            fallbackUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                            userAgentPackageName: 'com.rotaplus.emniyetteyim',
+                          ),
+                          CircleLayer(
+                            circles: [
+                              CircleMarker(
+                                point: LatLng(widget.lat, widget.lng),
+                                radius: 50000,
+                                useRadiusInMeter: true,
+                                color: TacticalStyles.kErrorContainer.withOpacity(0.22),
+                                borderColor: TacticalStyles.kError,
+                                borderStrokeWidth: 2,
+                              ),
+                            ],
+                          ),
+                          MarkerLayer(
+                            markers: [
+                              Marker(
+                                point: LatLng(widget.lat, widget.lng),
+                                width: 64,
+                                height: 64,
+                                child: Pulse(
+                                  infinite: true,
+                                  child: const Icon(
+                                    Icons.stars,
+                                    color: TacticalStyles.kError,
+                                    size: 36,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
 
-                const SizedBox(height: 40),
+                  const SizedBox(height: 18),
 
-                // Action Buttons
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
+                  // Action Buttons
+                  Column(
                     children: [
-                      if (_showSafetyCheck) 
+                      if (_showSafetyCheck)
                         FadeInUp(
                           child: Column(
                             children: [
-                              Text(
+                              const Text(
                                 'DURUMUNUZ NEDİR?',
-                                style: TextStyle(fontFamily: 'Helvetica', fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'], fontFeatures: [FontFeature.tabularFigures()], color: TacticalStyles.kOnSurface, fontWeight: FontWeight.bold, fontSize: 18),
+                                style: TextStyle(
+                                  fontFamily: 'Helvetica',
+                                  fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  color: TacticalStyles.kOnSurface,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 12),
                               Row(
                                 children: [
                                   Expanded(
@@ -274,7 +309,7 @@ class _CriticalAlertScreenState extends State<CriticalAlertScreen> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: TacticalStyles.kTertiaryContainer,
                                         foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(vertical: 16),
+                                        padding: const EdgeInsets.symmetric(vertical: 14),
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                       ),
                                     ),
@@ -288,7 +323,7 @@ class _CriticalAlertScreenState extends State<CriticalAlertScreen> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: TacticalStyles.kPrimaryContainer,
                                         foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(vertical: 16),
+                                        padding: const EdgeInsets.symmetric(vertical: 14),
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                       ),
                                     ),
@@ -307,7 +342,7 @@ class _CriticalAlertScreenState extends State<CriticalAlertScreen> {
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: TacticalStyles.kOnSurface,
                                 side: const BorderSide(color: TacticalStyles.kOutlineVariant),
-                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                padding: const EdgeInsets.symmetric(vertical: 15),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
                               child: const Text('KAPAT'),
@@ -321,7 +356,7 @@ class _CriticalAlertScreenState extends State<CriticalAlertScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: TacticalStyles.kErrorContainer,
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  padding: const EdgeInsets.symmetric(vertical: 15),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 ),
                                 child: const Text('ALARMI DURDUR'),
@@ -331,9 +366,8 @@ class _CriticalAlertScreenState extends State<CriticalAlertScreen> {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 40),
-              ],
+                ],
+              ),
             ),
           ),
         ],

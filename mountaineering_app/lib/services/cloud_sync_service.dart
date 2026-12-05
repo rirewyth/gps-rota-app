@@ -72,7 +72,7 @@ class CloudSyncService {
           'kayit_tarihi': FieldValue.serverTimestamp(),
           'is_premium': false,
           'is_admin': false,
-          'email_visible': true,
+          'email_visible': false,
           'kan_grubu': '',
           'tibbi_bilgi': '',
           'acil_kisi': '',
@@ -386,37 +386,43 @@ class CloudSyncService {
     }
   }
 
-  /// Hesabı hem Auth hem Firestore'dan anında siler
-  static Future<void> deleteAccountImmediately() async {
+  /// Hesabı hem Auth hem Firestore'dan (alt koleksiyonlar + gönderiler + yerel SQLite dahil) kalıcı olarak siler
+  static Future<void> deleteAccountImmediately({String? password}) async {
     final user = auth.currentUser;
     if (user == null) return;
 
     final uid = user.uid;
-    
+    final userEmail = user.email;
+
     try {
+      if (password != null && password.isNotEmpty && userEmail != null) {
+        final credential = EmailAuthProvider.credential(email: userEmail, password: password);
+        await user.reauthenticateWithCredential(credential);
+      }
+
+      final firestore = FirebaseFirestore.instance;
+
       // 1. Önce takipçi ve takip edilen listelerindeki sayaçları güncelle (Veri bütünlüğü için)
-      final userDoc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      final userDoc = await firestore.collection('users').doc(uid).get();
       if (userDoc.exists) {
         final data = userDoc.data()!;
         final followers = data['followers'] as List? ?? [];
         final following = data['following'] as List? ?? [];
 
-        final batch = FirebaseFirestore.instance.batch();
+        final batch = firestore.batch();
 
-        // Takip ettiğim kişilerin takipçi sayısını düşür ve beni onların takipçi listesinden çıkar
         for (var fUid in following) {
           if (fUid is String && fUid.isNotEmpty) {
-            batch.update(FirebaseFirestore.instance.collection('users').doc(fUid), {
+            batch.update(firestore.collection('users').doc(fUid), {
               'followers': FieldValue.arrayRemove([uid]),
               'followers_count': FieldValue.increment(-1),
             });
           }
         }
 
-        // Beni takip eden kişilerin takip ettikleri sayısını düşür ve beni onların takip listesinden çıkar
         for (var fUid in followers) {
           if (fUid is String && fUid.isNotEmpty) {
-            batch.update(FirebaseFirestore.instance.collection('users').doc(fUid), {
+            batch.update(firestore.collection('users').doc(fUid), {
               'following': FieldValue.arrayRemove([uid]),
               'following_count': FieldValue.increment(-1),
             });
@@ -426,14 +432,37 @@ class CloudSyncService {
         await batch.commit();
       }
 
-      // 2. Firestore verilerini temizle
-      await FirebaseFirestore.instance.collection('users').doc(uid).delete();
-      
-      // 3. Auth kullanıcısını sil
-      await user.delete();
-      
-      // 4. Yerel oturumu temizle
+      // 2. Kullanıcının alt koleksiyonlarını temizle (location_history, routes, messages)
+      for (final subCol in ['location_history', 'routes', 'messages']) {
+        try {
+          final snap = await firestore.collection('users').doc(uid).collection(subCol).get();
+          for (final doc in snap.docs) {
+            await doc.reference.delete();
+          }
+        } catch (_) {}
+      }
+
+      // 3. Kullanıcının sosyal gönderilerini ve rehberlik başvurusunu sil
+      try {
+        final postsSnap = await firestore.collection('posts').where('userId', isEqualTo: uid).get();
+        for (final doc in postsSnap.docs) {
+          await doc.reference.delete();
+        }
+      } catch (_) {}
+
+      try {
+        await firestore.collection('guide_applications').doc(uid).delete();
+      } catch (_) {}
+
+      // 4. Ana kullanıcı profilini sil
+      await firestore.collection('users').doc(uid).delete();
+
+      // 5. Yerel SQLite ve oturum verilerini temizle
+      await DatabaseHelper.instance.yerelKullaniciVerileriniTemizle(userEmail);
       await StorageHelper.clearSession();
+
+      // 6. Auth kullanıcısını sil
+      await user.delete();
     } catch (e) {
       log("Delete Account Error: $e");
       rethrow;

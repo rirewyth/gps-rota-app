@@ -1,0 +1,3 @@
+# 6563 sayılı ETK Ret (Opt-Out) Listesi
+# Ticari ileti almak istemediğini bildiren tüm e-posta adreslerini her satıra 1 adres olarak ekleyin.
+# send-bulk-mail.mjs bu listedeki adreslere ASLA gönderim yapmaz.

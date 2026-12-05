@@ -22,6 +22,7 @@ import 'admin_panel_screen.dart';
 import '../services/ad_service.dart';
 import '../services/tactical_styles.dart';
 import '../widgets/create_post_sheet.dart';
+import '../widgets/report_content_sheet.dart';
 
 const List<String> _kAdminEmails = ['sercanoral65@gmail.com', 'admin@rota.plus', 'keser.bora@yandex.com', 'bekirborakeser@gmail.com', 'Bekirborakeser@gmail.com', 'demo@gmail.com'];
 
@@ -518,6 +519,20 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ),
         ),
         actions: [
+          if (widget.targetUserId != null && widget.targetUserId != FirebaseAuth.instance.currentUser?.uid)
+            IconButton(
+              tooltip: 'Profili Şikayet Et',
+              icon: const Icon(Icons.flag_outlined, color: Colors.orangeAccent),
+              onPressed: () {
+                ReportContentSheet.show(
+                  context,
+                  targetType: 'profile',
+                  targetId: widget.targetUserId!,
+                  reportedUserId: widget.targetUserId!,
+                  targetPreview: _userName,
+                );
+              },
+            ),
           if (widget.targetUserId == null) ...[
             if (_kAdminEmails.contains(FirebaseAuth.instance.currentUser?.email))
               IconButton(

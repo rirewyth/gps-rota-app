@@ -8,6 +8,7 @@ import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import '../storage_helper.dart';
 import 'onboarding_screen.dart';
 import 'app_intro_screen.dart';
+import 'legal_screen.dart';
 import '../services/ad_service.dart';
 import '../services/tactical_styles.dart';
 
@@ -44,22 +45,165 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   }
 
   Future<void> _initAndNavigate() async {
-    // Biraz bekle, ekran çizilsin (ATT'nin çıkması için gerekiyor)
-    await Future.delayed(const Duration(milliseconds: 1000));
-    
-    // 1. Önce ATT iste (sadece iOS)
-    if (Platform.isIOS) {
+    await Future.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    bool kvkkAck = prefs.getBool('kvkk_notice_acknowledged_v1') ?? false;
+    bool personalizedAds = prefs.getBool('ad_personalization_consent_v1') ?? false;
+
+    // KVKK m.10 & m.9: İlk kullanımdan ve reklam SDK'sından önce aydınlatma ve reklam tercihi göster
+    if (!kvkkAck && mounted) {
+      personalizedAds = await _showPreUseKvkkDialog();
+      await prefs.setBool('kvkk_notice_acknowledged_v1', true);
+      await prefs.setBool('ad_personalization_consent_v1', personalizedAds);
+    }
+
+    // 1. iOS ATT yalnızca kullanıcı kişiselleştirilmiş reklama onay verdiyse istenir
+    bool finalPersonalized = personalizedAds;
+    if (Platform.isIOS && personalizedAds) {
       try {
         final status = await AppTrackingTransparency.requestTrackingAuthorization();
+        finalPersonalized = status == TrackingStatus.authorized;
         debugPrint('ATT Status: $status');
       } catch (e) {
+        finalPersonalized = false;
         debugPrint('ATT Error: $e');
       }
     }
-    // 2. Ardından AdService başlat
-    AdService().init();
+
+    // 2. Ardından AdService başlat (onay yoksa kişiselleştirilmemiş reklam modu)
+    AdService().init(personalizedAds: finalPersonalized);
+
     // 3. Son olarak navigasyona devam et
     await _navigateToNext();
+  }
+
+  Future<bool> _showPreUseKvkkDialog() async {
+    bool allowPersonalized = false;
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            backgroundColor: TacticalStyles.kSurfaceLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: TacticalStyles.kOutlineVariant),
+            ),
+            title: const Text(
+              'Gizlilik ve Reklam Tercihi',
+              style: TextStyle(
+                color: TacticalStyles.kOnSurface,
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'ROTA+, navigasyon, ekip koordinasyonu ve acil durum hizmetleri için hesap, konum, cihaz/bildirim ve (onaylarsanız) sağlık/medikal bilgilerinizi işler; teknik altyapı kapsamında veriler yurt dışındaki bulut ve harita sağlayıcılarına (Firebase/Google, Apple, Mapbox vb.) aktarılabilir.',
+                    style: TextStyle(
+                      color: TacticalStyles.kOnSurfaceVariant,
+                      fontSize: 12.5,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.push(
+                          ctx,
+                          MaterialPageRoute(builder: (_) => const LegalScreen(type: LegalType.privacy)),
+                        ),
+                        child: const Text(
+                          'Gizlilik ve Aydınlatma Metni',
+                          style: TextStyle(
+                            color: TacticalStyles.kPrimaryContainer,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => Navigator.push(
+                          ctx,
+                          MaterialPageRoute(builder: (_) => const LegalScreen(type: LegalType.terms)),
+                        ),
+                        child: const Text(
+                          'Kullanım Koşulları',
+                          style: TextStyle(
+                            color: TacticalStyles.kPrimaryContainer,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: TacticalStyles.kSurfaceLowest,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: TacticalStyles.kOutlineVariant),
+                    ),
+                    child: SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      activeColor: TacticalStyles.kTertiary,
+                      title: const Text(
+                        'Kişiselleştirilmiş Reklam İzni (İsteğe Bağlı)',
+                        style: TextStyle(
+                          color: TacticalStyles.kOnSurface,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Kapalı bırakırsanız Google AdMob yalnızca kişiselleştirilmemiş reklam gösterir.',
+                        style: TextStyle(color: TacticalStyles.kOnSurfaceVariant, fontSize: 11),
+                      ),
+                      value: allowPersonalized,
+                      onChanged: (v) => setDlgState(() => allowPersonalized = v),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: TacticalStyles.kPrimaryContainer,
+                    foregroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  onPressed: () => Navigator.pop(ctx, allowPersonalized),
+                  child: const Text(
+                    'Aydınlatma Metnini Okudum, Devam Et',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return result ?? false;
   }
 
   Future<void> _navigateToNext() async {

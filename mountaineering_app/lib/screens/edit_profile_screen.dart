@@ -460,7 +460,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Hesabınız 30 gün içinde tamamen silinecektir. Bu süre zarfında giriş yaparsanız silme işlemi iptal edilir.',
+                'Hesabınız, bulut profiliniz, konum/rota geçmişiniz, gönderileriniz ve yerel kayıtlarınız kalıcı olarak silinecektir. Bu işlem geri alınamaz.',
                 style: TextStyle(fontFamily: 'Helvetica', fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'], fontFeatures: [FontFeature.tabularFigures()], color: Colors.white70, fontSize: 13),
               ),
               const SizedBox(height: 20),
@@ -495,10 +495,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                 setDialogState(() => isDeleting = true);
                 try {
-                  await CloudSyncService.scheduleAccountDeletion(pass);
+                  await CloudSyncService.deleteAccountImmediately(password: pass);
                   if (ctx.mounted) {
                     Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const LoginScreen(reactivationMessage: 'Hesabınız 30 gün içinde silinmek üzere işaretlendi.')),
+                      MaterialPageRoute(builder: (_) => const LoginScreen(reactivationMessage: 'Hesabınız ve ilişkili verileriniz kalıcı olarak silindi.')),
                       (route) => false,
                     );
                   }

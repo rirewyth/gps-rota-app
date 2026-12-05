@@ -14,6 +14,10 @@ class AdService {
 
   RewardedAd? _rewardedAd;
   bool _isAdLoading = false;
+  bool _initialized = false;
+  bool _personalizedAdsAllowed = false;
+
+  AdRequest _buildAdRequest() => AdRequest(nonPersonalizedAds: !_personalizedAdsAllowed);
 
   // Real Ad Unit IDs
   static const String _rewardedAdUnitIdAndroid = 'ca-app-pub-3676572486266282/9344128856';
@@ -55,8 +59,12 @@ class AdService {
     return '';
   }
 
-  Future<void> init() async {
-    await MobileAds.instance.initialize();
+  Future<void> init({bool personalizedAds = false}) async {
+    _personalizedAdsAllowed = personalizedAds;
+    if (!_initialized) {
+      await MobileAds.instance.initialize();
+      _initialized = true;
+    }
     loadRewardedAd(); // Ön yükleme yap
   }
 
@@ -65,7 +73,7 @@ class AdService {
     return BannerAd(
       adUnitId: bannerAdUnitId,
       size: AdSize.banner,
-      request: const AdRequest(),
+      request: _buildAdRequest(),
       listener: BannerAdListener(
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
@@ -83,7 +91,7 @@ class AdService {
     return AdWidget(
       ad: NativeAd(
         adUnitId: nativeAdUnitId,
-        request: const AdRequest(),
+        request: _buildAdRequest(),
         nativeTemplateStyle: NativeTemplateStyle(
           templateType: TemplateType.medium,
           mainBackgroundColor: Colors.black,
@@ -130,7 +138,7 @@ class AdService {
 
     RewardedAd.load(
       adUnitId: rewardedAdUnitId,
-      request: const AdRequest(),
+      request: _buildAdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _rewardedAd = ad;

@@ -1,0 +1,190 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // TEMEL YARDIMCI FONKSİYONLAR
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ADMIN KONTROLÜ (demo@gmail.com ve admin@rota.plus güvenlik gereği kaldırıldı)
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email != null &&
+          request.auth.token.email.lower() in [
+            'sercanoral65@gmail.com',
+            'keser.bora@yandex.com',
+            'bekirborakeser@gmail.com'
+          ]) ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.is_admin == true
+      );
+    }
+
+    // Kullanıcı profilleri (KVKK m.12: Herkese açık okuma kapatıldı, yetki yükseltme engellendi)
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) &&
+        !(request.resource.data.keys().hasAny(['is_admin']) && request.resource.data.is_admin == true);
+      allow update: if isAdmin() ||
+        (isOwner(userId) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['is_admin'])) ||
+        (isSignedIn() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followers_count']));
+      allow delete: if isOwner(userId) || isAdmin();
+
+      match /routes/{routeId} {
+        allow read: if isSignedIn();
+        allow write: if isOwner(userId) || isAdmin();
+      }
+
+      match /{subcollection}/{docId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // SOS Alarmları (Kimliksiz erişim kapatıldı)
+    match /sos_alerts/{docId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    // Koleksiyon Grubu İzni
+    match /{path=**}/messages/{messageId} {
+      allow read: if isSignedIn() && (resource == null || isAdmin());
+    }
+
+    // Gönderiler ve Yorumlar
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Mesajlaşma Odaları (DM)
+    match /chats/{chatId} {
+      allow read, write: if isSignedIn();
+      match /messages/{messageId} {
+        allow read, create, update: if isSignedIn();
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Bildirimler
+    match /notifications/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isSignedIn();
+      match /items/{itemId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isSignedIn();
+        allow update, delete: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Ekip odaları
+    match /teams/{teamId} {
+      allow read, write: if isSignedIn();
+      match /messages/{msgId} { allow read, write: if isSignedIn(); }
+      match /members/{memberId} { allow read, write: if isSignedIn(); }
+    }
+
+    // Duyurular
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Rehber Başvuruları ve Sertifikalar
+    match /guide_applications/{docId} {
+      allow read, write: if isOwner(docId) || isAdmin();
+    }
+
+    // 5651 / 5846 Şikayet ve Telif Bildirimleri
+    match /reports/{reportId} {
+      allow create: if isSignedIn() && request.resource.data.reporter == request.auth.uid;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 5651 / 5846 Moderasyon İşlem Kayıtları (Değiştirilemez denetim izi)
+    match /moderation_logs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Afet & Olay İhbarları (Ad, telefon, açık adres, IP içerir — yalnızca Admin okur/yönetir)
+    match /disaster_reports/{reportId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Engellenen IP Adresleri (Tekil kontrol: girişli kullanıcı; tüm liste/yazma: yalnızca Admin)
+    match /banned_ips/{ipId} {
+      allow get: if isSignedIn();
+      allow list, write: if isAdmin();
+    }
+
+    // Admin İşlem Kayıtları (Audit Log)
+    match /admin_logs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Güvenli Toplanma & Yardım Noktaları (Kişisel veri içermez)
+    match /safe_zones/{zoneId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Tehlikeli / Yasaklı Bölgeler (Kişisel veri içermez)
+    match /hazard_zones/{zoneId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Destek & Hata Bildirimleri
+    match /support_tickets/{ticketId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // NEXUS Harita Pinleri
+    match /nexus_pins/{pinId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Yangınlar
+    match /fires/{fireId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Kitle Kaynaklı Deprem Erken Uyarı Ağı (P-Dalgası sensör tetiklemeleri ve canlı uyarılar)
+    match /seismic_triggers/{triggerId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /live_eew_alerts/{alertId} {
+      allow read, create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    // Tanımlı olmayan her yol varsayılan olarak kapalı
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
