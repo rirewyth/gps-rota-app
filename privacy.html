@@ -50,7 +50,7 @@ footer{border-top:1px solid #1a1a1a;padding:32px 24px;text-align:center;color:#5
 
 <div class="tag">KVKK m.10 · GİZLİLİK · 6502 · 5651 · 5846</div>
 <h1 id="privacy">Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
-<p class="sub">Son güncelleme: 05 Aralık 2026 · Sürüm 4.0 (Mobil Uygulama &amp; Web)</p>
+<p class="sub">Son güncelleme: 06 Aralık 2026 · Sürüm 4.1 (Mobil Uygulama &amp; Web)</p>
 
 <div class="toc">
   <a href="#veri-sorumlusu">Veri Sorumlusu</a>
@@ -92,10 +92,12 @@ footer{border-top:1px solid #1a1a1a;padding:32px 24px;text-align:center;color:#5
   <strong style="color:#FF6B00">Açık Rıza Şartı (KVKK m.6/3-a):</strong> Kan grubu, kronik rahatsızlık/alerji/tıbbi notlar, boy, kilo ve yaş bilgileri yalnızca acil durum medikal künyesi ve saha güvenliği amacıyla, <strong>açık rızanız alınarak</strong> işlenir. Açık rıza kutusunu işaretlememeniz halinde bu veriler buluta kaydedilmez ve uygulamayı temel özellikleriyle kullanmaya devam edebilirsiniz.
 </div>
 
-<h3>2.3 Konum Verisi ve Arka Plan Erişimi</h3>
+<h3>2.3 Konum Verisi ve Aktif Oturum Ön Plan Konum Hizmeti</h3>
 <div class="box">
-  <strong>İzin Türü:</strong> ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION &amp; ACCESS_BACKGROUND_LOCATION (iOS: WhenInUse / Always)<br>
-  <strong>Neden Gerekli:</strong> Doğa yürüyüşü/tırmanış sırasında ekran kapalı olsa dahi rota kaydının sürmesi, canlı ekip haritası, SOS konum paylaşımı ve deprem erken uyarı mesafe hesabı için.<br>
+  <strong>İzin Türü (Android):</strong> ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION ve yalnızca kullanıcı tarafından başlatılan aktif oturumlarda kalıcı bildirimle çalışan Ön Plan Konum Hizmeti (FOREGROUND_SERVICE_LOCATION). Android sürümünde <strong>ACCESS_BACKGROUND_LOCATION izni talep edilmez</strong> ve uygulama kapalıyken GPS konum verisi toplanmaz.<br>
+  <strong>İzin Türü (iOS):</strong> WhenInUse (Uygulama Kullanılırken) ve kullanıcı tercihine bağlı isteğe bağlı Always (Her Zaman).<br>
+  <strong>Neden Gerekli:</strong> Yalnızca kullanıcının başlattığı aktif oturumlarda kalıcı bildirim eşliğinde canlı rota kaydı, ekip radarı konum paylaşımı ve acil durum (SOS) konum iletimi için; ayrıca ön planda alınan son önbellekli konum üzerinden deprem/hava erken uyarı mesafe hesabı için kullanılır.<br>
+  <strong>Reklam Dışı Kullanım Taahhüdü:</strong> Konum verileriniz hiçbir koşulda reklam (Google AdMob) veya reklam hedeflemesi amacıyla kullanılmaz ve reklam ağlarıyla paylaşılmaz.<br>
   <strong>Hukuki Sebep:</strong> Sözleşmenin ifası (KVKK m.5/2-c) ve açık cihaz izinleri.
 </div>
 
@@ -124,7 +126,8 @@ footer{border-top:1px solid #1a1a1a;padding:32px 24px;text-align:center;color:#5
 <h3>2.7 Reklam ve Pazarlama Verileri (Google AdMob)</h3>
 <div class="box">
   <strong>Ücretsiz Sürüm Reklamları:</strong> Ücretsiz sürümde Google AdMob aracılığıyla reklam gösterilir. Bu kapsamda cihaz/reklam kimliği (iOS IDFA yalnızca ATT izninizle / Android AAID), IP adresi ve reklam etkileşim verileri Google'a iletilebilir.<br>
-  <strong>Kontrol Sizde (KVKK m.5/1):</strong> Uygulamanın ilk açılışındaki KVKK &amp; Gizlilik ekranında kişiselleştirilmiş reklam izni varsayılan olarak <strong>kapalıdır</strong>. Onay vermezseniz yalnızca kişiselleştirilmemiş (`nonPersonalizedAds`) reklam istekleri gönderilir; Premium abonelikte reklamlar tamamen kaldırılır.
+  <strong>Kontrol Sizde (KVKK m.5/1):</strong> Uygulamanın ilk açılışındaki KVKK &amp; Gizlilik ekranında kişiselleştirilmiş reklam izni varsayılan olarak <strong>kapalıdır</strong>. Onay vermezseniz yalnızca kişiselleştirilmemiş (`nonPersonalizedAds`) reklam istekleri gönderilir; Premium abonelikte reklamlar tamamen kaldırılır.<br>
+  <strong>Konum Verisi Kullanılmaz:</strong> GPS ve kesin konum verileriniz hiçbir koşulda Google AdMob reklam gösterimi veya reklam hedeflemesi için kullanılmaz.
 </div>
 
 <h2 id="saklama">3. Veri Saklama Süreleri ve Veri Güvenliği (KVKK m.12)</h2>
@@ -212,7 +215,7 @@ footer{border-top:1px solid #1a1a1a;padding:32px 24px;text-align:center;color:#5
 <p>Uygulamanın gerçek kod davranışıyla birebir uyumlu veri işleme özeti:</p>
 <table>
   <tr><th>Veri Türü</th><th>Toplanıyor mu?</th><th>Şifrelendi mi?</th><th>Üçüncü Taraf / Bulut</th></tr>
-  <tr><td>Kesin Konum (Ön/Arka Plan)</td><td>✓ Evet</td><td>✓ Evet (TLS)</td><td>Firebase, Harita/Hava/Rota API'leri</td></tr>
+  <tr><td>Kesin Konum (Ön Plan &amp; Aktif Oturum Bildirimli Konum Hizmeti; Android'de kapalıyken toplanmaz)</td><td>✓ Evet (Yalnızca aktif kullanım; reklam amaçlı kullanılmaz)</td><td>✓ Evet (TLS)</td><td>Firebase, Harita/Hava/Rota API'leri (AdMob ile paylaşılmaz)</td></tr>
   <tr><td>Ad, Kullanıcı Adı, E-posta</td><td>✓ Evet</td><td>✓ Evet (TLS)</td><td>Firebase Auth / Firestore, Google/Apple Giriş</td></tr>
   <tr><td>Sağlık / Fiziksel Bilgi (Kan grubu, tıbbi not)</td><td>✓ İsteğe bağlı (KVKK m.6 açık rıza)</td><td>✓ Evet (TLS)</td><td>Firebase Firestore + Cihaz SQLite</td></tr>
   <tr><td>Fotoğraflar (Gönderi, profil, ihbar, delil, sertifika)</td><td>✓ Evet (Kullanıcı yüklediğinde)</td><td>✓ Evet (TLS)</td><td>Firebase Firestore</td></tr>
