@@ -72,25 +72,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final usernameCheck = await FirebaseFirestore.instance
-          .collection('users')
-          .where('username', isEqualTo: username)
-          .get();
-
-      if (usernameCheck.docs.isNotEmpty) {
-        if (!mounted) return;
-        setState(() {
-          _isLoading = false;
-          _errorMessage = '@$username KULLANIMDA';
-        });
-        return;
-      }
-
       final userCred = await CloudSyncService.signUp(email, sifre, ad);
 
       if (!mounted) return;
 
       if (userCred?.user != null) {
+        final uid = userCred!.user!.uid;
+
+        // Oturum açıldıktan sonra kullanıcı adı benzersizlik kontrolü (isSignedIn() kuralı ile uyumlu)
+        final usernameCheck = await FirebaseFirestore.instance
+            .collection('users')
+            .where('username', isEqualTo: username)
+            .get();
+
+        final takenByOther = usernameCheck.docs.any((d) => d.id != uid);
+        if (takenByOther) {
+          try {
+            await FirebaseFirestore.instance.collection('users').doc(uid).delete();
+            await userCred.user!.delete();
+          } catch (_) {}
+          if (!mounted) return;
+          setState(() {
+            _isLoading = false;
+            _errorMessage = '@$username KULLANIMDA';
+          });
+          return;
+        }
+
         await StorageHelper.setUserLoggedIn(true, userName: ad, userEmail: email.toLowerCase());
         final yerelKullanici = await DatabaseHelper.instance.kullaniciBul(email);
         if (yerelKullanici != null) {
@@ -98,7 +106,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         }
         await StorageHelper.setPremium(false);
 
-        await FirebaseFirestore.instance.collection('users').doc(userCred!.user!.uid).set({
+        await FirebaseFirestore.instance.collection('users').doc(uid).set({
           'username': username,
           'affiliationType': _affiliationType,
           'affiliationName': _affiliationType == 'Bireysel' ? '' : _affiliationNameController.text.trim(),

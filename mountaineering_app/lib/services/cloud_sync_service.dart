@@ -52,6 +52,15 @@ class CloudSyncService {
     }
 
     if (cred != null && cred.user != null) {
+      // Firebase Auth displayName alanını kayıt sırasında hemen doldur
+      try {
+        if (ad.trim().isNotEmpty) {
+          await cred.user!.updateDisplayName(ad.trim());
+        }
+      } catch (e) {
+        log("updateDisplayName error during signup: $e");
+      }
+
       // 3. Yerel SQLite kayit (Yedek/Offline - ASIL GEREKLI ASAMA - Once bunu yapalim ki hata olsa bile kayit edilsin)
       try {
         await DatabaseHelper.instance.kullaniciKaydet(

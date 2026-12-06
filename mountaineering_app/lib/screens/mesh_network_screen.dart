@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:vibration/vibration.dart';
 import '../storage_helper.dart';
 import '../services/tactical_styles.dart';
+import '../utils/location_permission_helper.dart';
 
 class MeshNetworkScreen extends StatefulWidget {
   const MeshNetworkScreen({Key? key}) : super(key: key);
@@ -50,12 +51,14 @@ class _MeshNetworkScreenState extends State<MeshNetworkScreen> {
   void initState() {
     super.initState();
     _loadName();
-    _requestPermissionsAndInit();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _requestPermissionsAndInit();
+    });
   }
 
   Future<void> _loadName() async {
     final name = await StorageHelper.getUserName();
-    if (name != null) setState(() => _myName = name);
+    if (name != null && mounted) setState(() => _myName = name);
   }
 
   Future<void> _requestPermissionsAndInit() async {
@@ -64,15 +67,26 @@ class _MeshNetworkScreenState extends State<MeshNetworkScreen> {
       Permission.bluetoothConnect,
       Permission.bluetoothAdvertise,
       Permission.nearbyWifiDevices,
-      Permission.location,
     ].request();
 
-    final allGranted = statuses.values.every((s) => s.isGranted || s.isLimited);
+    if (!mounted) return;
+    final locPerm = await LocationPermissionHelper
+        .checkAndRequestLocationPermission(context);
+    final locGranted = locPerm == LocationPermission.whileInUse ||
+        locPerm == LocationPermission.always;
+    final btGranted = statuses.values.every((s) => s.isGranted || s.isLimited);
+    final allGranted = btGranted && locGranted;
     if (mounted) setState(() => _permissionsGranted = allGranted);
 
     if (allGranted) {
       try {
-        final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.medium);
+        final pos = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium,
+        );
+        LocationPermissionHelper.cacheLastKnownLocation(
+          pos.latitude,
+          pos.longitude,
+        );
         if (mounted) setState(() => _currentPosition = pos);
         // Otomatik olarak her iki modu da başlat (Mesh konsepti)
         _startAdvertising();

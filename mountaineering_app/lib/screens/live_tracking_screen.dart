@@ -11,6 +11,8 @@ import '../utils/location_permission_helper.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../services/cloud_sync_service.dart';
+import '../services/background_monitor_service.dart';
+import '../storage_helper.dart';
 import '../services/premium_service.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'notification_screen.dart';
@@ -140,9 +142,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     if (_deadMansSwitchEnabled) {
       _inactivityCheckTimer?.cancel();
       _inactivityCheckTimer = null;
+      StorageHelper.setInactivitySensor(false);
+      BackgroundMonitorService.stopService();
       setState(() => _deadMansSwitchEnabled = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hareketsizlik Koruması (Auto-SOS) kapatıldı.')),
+        const SnackBar(content: Text('Hareketsizlik Koruması (Auto-SOS) ve arka plan çalışma kapatıldı.')),
       );
       return;
     }
@@ -209,7 +213,15 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  void _activateDeadMansSwitch(int minutes) {
+  Future<void> _activateDeadMansSwitch(int minutes) async {
+    final approved = await BackgroundMonitorService.showBackgroundConsentDialog(context);
+    if (!approved || !mounted) return;
+    if (Platform.isIOS) {
+      await LocationPermissionHelper.requestIosBackgroundLocationPermission(context);
+    }
+    await StorageHelper.setInactivitySensor(true);
+    await BackgroundMonitorService.initializeService();
+    if (!mounted) return;
     _inactivityCheckTimer?.cancel();
     setState(() {
       _inactivityLimitMinutes = minutes;
@@ -350,7 +362,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     super.initState();
     _mapController = fm.MapController();
     _initTts();
-    _initGps();
+    _initGps(requestPermission: false);
     if (mounted) _loadAktifRota();
     _checkPremium();
     if (widget.autoStart) {
@@ -443,41 +455,65 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   
-  Future<void> _initGps() async {
+  Future<bool> _initGps({bool requestPermission = false}) async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) return;
-    LocationPermission permission = await LocationPermissionHelper.checkAndRequestLocationPermission(context);
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) return;
-    
-    final pos = await Geolocator.getCurrentPosition();
-    if (mounted) {
-      setState(() => _currentPosition = pos);
-      if (_isLocationLocked) {
-        if (_isPremiumUser && _mapReady && _mapboxMap != null) {
-          try {
-            _mapboxMap?.setCamera(mbx.CameraOptions(
-              center: mbx.Point(coordinates: mbx.Position(pos.longitude, pos.latitude)),
-              zoom: 16.0,
-            ));
-            _updateMapboxAnnotations();
-          } catch (_) {}
-        } else if (!_isPremiumUser && _mapController != null) {
-          try {
-            _mapController?.move(ll.LatLng(pos.latitude, pos.longitude), 16.0);
-          } catch (_) {}
+    if (!serviceEnabled) return false;
+
+    LocationPermission permission;
+    if (requestPermission) {
+      if (!mounted) return false;
+      permission = await LocationPermissionHelper
+          .checkAndRequestLocationPermission(context);
+    } else {
+      permission = await Geolocator.checkPermission();
+    }
+
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      return false;
+    }
+
+    if (_positionStream != null) {
+      return true;
+    }
+
+    try {
+      final pos = await Geolocator.getCurrentPosition();
+      LocationPermissionHelper.cacheLastKnownLocation(
+        pos.latitude,
+        pos.longitude,
+      );
+      if (mounted) {
+        setState(() => _currentPosition = pos);
+        if (_isLocationLocked) {
+          if (_isPremiumUser && _mapReady && _mapboxMap != null) {
+            try {
+              _mapboxMap?.setCamera(mbx.CameraOptions(
+                center: mbx.Point(coordinates: mbx.Position(pos.longitude, pos.latitude)),
+                zoom: 16.0,
+              ));
+              _updateMapboxAnnotations();
+            } catch (_) {}
+          } else if (!_isPremiumUser && _mapController != null) {
+            try {
+              _mapController?.move(ll.LatLng(pos.latitude, pos.longitude), 16.0);
+            } catch (_) {}
+          }
         }
       }
-    }
-    
+    } catch (_) {}
+
+    if (!mounted) return false;
+
     _positionStream = Geolocator.getPositionStream(
       locationSettings: Platform.isIOS
           ? AppleSettings(
               accuracy: LocationAccuracy.bestForNavigation,
               distanceFilter: 5,
-              pauseLocationUpdatesAutomatically: false,
-              showBackgroundLocationIndicator: true,
+              pauseLocationUpdatesAutomatically: !_deadMansSwitchEnabled,
+              showBackgroundLocationIndicator: _deadMansSwitchEnabled,
               activityType: ActivityType.fitness,
-              allowBackgroundLocationUpdates: true,
+              allowBackgroundLocationUpdates: _deadMansSwitchEnabled,
             )
           : AndroidSettings(
               accuracy: LocationAccuracy.bestForNavigation,
@@ -485,13 +521,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               intervalDuration: const Duration(seconds: 5),
               foregroundNotificationConfig: const ForegroundNotificationConfig(
                 notificationTitle: "Rota+ Canlı Takip",
-                notificationText: "Konumunuz arka planda kaydediliyor ve paylaşılıyor.",
+                notificationText: "Aktif rota kaydı ve canlı konum paylaşımı çalışıyor.",
                 notificationIcon: AndroidResource(name: 'ic_notification'),
                 enableWakeLock: true,
                 setOngoing: true,
               ),
             ),
     ).listen((pos) async {
+      LocationPermissionHelper.cacheLastKnownLocation(
+        pos.latitude,
+        pos.longitude,
+      );
       if (!mounted) return;
 
       // ── 1. UI GÜNCELLEMESI (setState senkron, hızlı) ──────────────────────
@@ -635,6 +675,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         } catch (_) {}
       }
     });
+    return true;
   }
 
   void _onMapCreated(mbx.MapboxMap mapboxMap) async {
@@ -714,6 +755,19 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
   
   void _startTracking() async {
+    final gpsReady = await _initGps(requestPermission: true);
+    if (!gpsReady || !mounted) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Canlı takip başlatmak için konum izni gereklidir.'),
+            backgroundColor: Colors.orangeAccent,
+          ),
+        );
+      }
+      return;
+    }
+
     setState(() {
       _isTracking = true;
       _secondsElapsed = 0;
@@ -1340,7 +1394,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                               : TacticalStyles.kTextPrimary, 
                           size: 20
                         ),
-                        onPressed: () {
+                        onPressed: () async {
+                          if (_positionStream == null) {
+                            final ready = await _initGps(requestPermission: true);
+                            if (!ready || !mounted) return;
+                          }
                           setState(() {
                             _isLocationLocked = !_isLocationLocked;
                           });

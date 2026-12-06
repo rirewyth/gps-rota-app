@@ -106,9 +106,33 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     _pulseAnim = Tween<double>(begin: 0.95, end: 1.05).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
     
     final user = FirebaseAuth.instance.currentUser;
-    if (user != null && user.displayName != null) {
-      _adSoyadCtrl.text = user.displayName!;
+    if (user != null && user.displayName != null && user.displayName!.trim().isNotEmpty) {
+      _adSoyadCtrl.text = user.displayName!.trim();
+    } else {
+      _prefillUserName();
     }
+  }
+
+  Future<void> _prefillUserName() async {
+    try {
+      final savedName = (await StorageHelper.getUserName())?.trim();
+      if (savedName != null && savedName.isNotEmpty && savedName.toLowerCase() != 'anonim') {
+        if (mounted && _adSoyadCtrl.text.trim().isEmpty) {
+          setState(() => _adSoyadCtrl.text = savedName);
+        }
+        return;
+      }
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+        final fsName = (doc.data()?['name'] ?? doc.data()?['ad'])?.toString().trim();
+        if (fsName != null && fsName.isNotEmpty && fsName.toLowerCase() != 'anonim') {
+          if (mounted && _adSoyadCtrl.text.trim().isEmpty) {
+            setState(() => _adSoyadCtrl.text = fsName);
+          }
+        }
+      }
+    } catch (_) {}
   }
 
   @override
@@ -137,8 +161,27 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Future<void> _finish() async {
-    final enteredName = _adSoyadCtrl.text.trim();
+    String enteredName = _adSoyadCtrl.text.trim();
     if (enteredName.isEmpty || enteredName.toLowerCase() == 'anonim') {
+      // Kayıt ekranından gelen ismi otomatik yedekten al
+      final user = FirebaseAuth.instance.currentUser;
+      final fallbackDisplay = user?.displayName?.trim() ?? '';
+      final fallbackLocal = (await StorageHelper.getUserName())?.trim() ?? '';
+      if (fallbackDisplay.isNotEmpty && fallbackDisplay.toLowerCase() != 'anonim') {
+        enteredName = fallbackDisplay;
+      } else if (fallbackLocal.isNotEmpty && fallbackLocal.toLowerCase() != 'anonim') {
+        enteredName = fallbackLocal;
+      }
+    }
+
+    if (enteredName.isEmpty || enteredName.toLowerCase() == 'anonim') {
+      if (!mounted) return;
+      // Kullanıcıyı son ekranda kilitleme; doğrudan isim alanının olduğu 2. sayfaya götür
+      _pageCtrl.animateToPage(
+        1,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOut,
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Lütfen kendi adınızı ve soyadınızı girin.'),

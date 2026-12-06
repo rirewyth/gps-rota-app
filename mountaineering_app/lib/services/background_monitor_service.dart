@@ -38,8 +38,14 @@ class BackgroundMonitorService {
   static const String _taskName = 'rotaplus_monitor';
   static const String _taskTag  = 'rotaplus_bg';
 
+  /// Ön planda alınan son geçerli GPS koordinatları için SharedPreferences anahtarları.
+  static const String cachedLastLatKey = 'cached_last_lat';
+  static const String cachedLastLngKey = 'cached_last_lng';
+
   static final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
+
+  static bool _isInitialized = false;
 
   // iOS-only timer
   static Timer? _iosTimer;
@@ -49,6 +55,8 @@ class BackgroundMonitorService {
   // ── Başlatma ───────────────────────────────────────────────────────────────
 
   static Future<void> initializeService() async {
+    if (_isInitialized) return;
+
     await _initNotifications();
 
     if (Platform.isAndroid) {
@@ -56,6 +64,17 @@ class BackgroundMonitorService {
     } else {
       await _initIOS();
     }
+
+    _isInitialized = true;
+  }
+
+  /// Android 13+ bildirim iznini yalnızca onboarding/giriş sonrasında istemek için kullanılır.
+  static Future<void> requestNotificationPermission() async {
+    if (!Platform.isAndroid) return;
+    final androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    await androidPlugin?.requestNotificationsPermission();
   }
 
   static Future<void> _initNotifications() async {
@@ -67,12 +86,11 @@ class BackgroundMonitorService {
     );
     await _notifications.initialize(initSettings);
 
-    // Android bildirim kanalları ve Android 13+ izin talebi
+    // Android bildirim kanalları (izin penceresi açmadan yalnızca kanalları oluşturur)
     if (Platform.isAndroid) {
       final androidPlugin = _notifications
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>();
-      await androidPlugin?.requestNotificationsPermission();
       await androidPlugin?.createNotificationChannel(
         const AndroidNotificationChannel(
           'rota_plus_fcm_channel',
@@ -126,17 +144,82 @@ class BackgroundMonitorService {
   }
 
   static Future<void> stopService() async {
+    _isInitialized = false;
     _iosTimer?.cancel();
     _iosTimer = null;
     if (Platform.isAndroid) {
-      await Workmanager().cancelByTag(_taskTag);
+      try {
+        await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
+        await Workmanager().cancelByTag(_taskTag);
+        await Workmanager().cancelAll();
+      } catch (e) {
+        debugPrint('BackgroundMonitorService stop error: $e');
+      }
     }
+  }
+
+  /// Hareketsizlik sensörü açılırken kullanıcıdan açık arka planda çalışma onayı ister.
+  static Future<bool> showBackgroundConsentDialog(BuildContext context) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF141414),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.sensors_rounded, color: Color(0xFFFF6B00)),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Arka Planda Çalışma Onayı',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'Hareketsizlik sensörü (Acil SOS koruması) aktifken uygulamanın arka planda çalışmaya devam etmesi gerekir.\n\n'
+          'Bu sensör kapalıyken uygulama görev yöneticisinden kapatıldığında tamamen durur ve arka planda çalışmaz.\n\n'
+          'Hareketsizlik sensörü aktifken uygulamanın arka planda çalışmasını onaylıyor musunuz?',
+          style: TextStyle(color: Colors.white70, height: 1.5, fontSize: 13.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Vazgeç', style: TextStyle(color: Colors.white60)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF6B00),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              'Onaylıyorum',
+              style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+    return result == true;
   }
 
   // ── Ortak kontrol mantığı (hem Android Workmanager hem iOS Timer çağırır) ─
 
   static Future<void> _runCheck() async {
     try {
+      // Yalnızca hareketsizlik sensörü aktif ve kullanıcı onaylıysa arka planda çalış
+      final inactivityActive = await StorageHelper.getInactivitySensor();
+      if (!inactivityActive) {
+        await stopService();
+        return;
+      }
       // 1. Bildirim Polling (Aynı bildirimin tekrar tekrar düşmesini önlemek için kalıcı ID takibi)
       final String? uid = await StorageHelper.getUserUid();
       if (uid != null && uid.isNotEmpty) {
@@ -219,21 +302,16 @@ class BackgroundMonitorService {
       }
 
       // 2. Erken Uyarı Sistemi
+      // Arka plan Workmanager görevinde asla GPS/konum servisi çağrılmaz;
+      // yalnızca ön planda önbelleğe alınan son koordinatlar okunur.
       final enabled = await StorageHelper.getEarlyWarningEnabled();
       if (!enabled) return;
 
-      Position? pos;
-      try {
-        pos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.lowest,
-            timeLimit: Duration(seconds: 5),
-          ),
-        ).timeout(const Duration(seconds: 6));
-      } catch (_) {
-        pos = await Geolocator.getLastKnownPosition();
-      }
-      if (pos == null) return;
+      final locationPrefs = await SharedPreferences.getInstance();
+      await locationPrefs.reload();
+      final double? cachedLat = locationPrefs.getDouble(cachedLastLatKey);
+      final double? cachedLng = locationPrefs.getDouble(cachedLastLngKey);
+      if (cachedLat == null || cachedLng == null) return;
 
       // Hava Durumu (30 dakikada bir kontrol, ayni uyari 6 saatte en fazla 1 kez)
       try {
@@ -241,7 +319,7 @@ class BackgroundMonitorService {
             DateTime.now().difference(_lastWeatherCheck!).inMinutes >= 30) {
           _lastWeatherCheck = DateTime.now();
           final data = await WeatherService.getFullWeatherData(
-              pos.latitude, pos.longitude);
+              cachedLat, cachedLng);
           if (data != null) {
             final prefs = await SharedPreferences.getInstance();
             final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -296,7 +374,7 @@ class BackgroundMonitorService {
             final maxDist = await StorageHelper.getEqMaxDist();
             if (latest.mag >= minMag) {
               final dist = Geolocator.distanceBetween(
-                      pos.latitude, pos.longitude, latest.lat, latest.lng) /
+                      cachedLat, cachedLng, latest.lat, latest.lng) /
                   1000;
               final ageSec = latest.originTimeUtc != null
                   ? DateTime.now().toUtc().difference(latest.originTimeUtc!).inSeconds

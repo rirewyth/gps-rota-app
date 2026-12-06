@@ -186,7 +186,7 @@ class StorageHelper {
 
   static Future<bool> getInactivitySensor() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_inactivitySensorKey) ?? true;
+    return prefs.getBool(_inactivitySensorKey) ?? false;
   }
 
   static Future<void> setInactivitySensor(bool val) async {

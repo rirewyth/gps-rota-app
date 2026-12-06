@@ -12,9 +12,11 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mbx;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../utils/app_state.dart';
+import '../utils/location_permission_helper.dart';
 import '../services/cloud_sync_service.dart';
 import '../storage_helper.dart';
 import '../services/background_sms_service.dart';
+import '../services/background_monitor_service.dart';
 import '../database_helper.dart';
 import '../data/mountain_database.dart';
 import '../services/tactical_styles.dart';
@@ -93,7 +95,7 @@ class _HomeDashboardState extends State<HomeDashboard>
   int _inactivitySeconds = 0;
   Timer? _inactivityCheckTimer;
   bool _showInactivityWarning = false;
-  bool _inactivitySensorEnabled = true;
+  bool _inactivitySensorEnabled = false;
   Timer? _weatherTimer;
 
   bool _isOffRoute = false;
@@ -445,54 +447,86 @@ class _HomeDashboardState extends State<HomeDashboard>
 
   void _checkAndRequestPermissions() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      bool isIOS = Theme.of(context).platform == TargetPlatform.iOS;
-      bool smsGranted = isIOS ? true : await Permission.sms.isGranted;
-      bool locGranted = await Permission.location.isGranted;
-      
-      if (smsGranted && locGranted) return;
+      if (!mounted) return;
+      final bool isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+      final bool smsGranted = isIOS ? true : await Permission.sms.isGranted;
+      final bool locGranted = await LocationPermissionHelper.hasLocationPermission();
 
+      if (locGranted && _positionStream == null && mounted) {
+        _startGps(lowPower: _extremePowerSaving);
+      }
+
+      if (smsGranted && locGranted) return;
       if (!mounted) return;
 
-      showDialog(
+      final bool isEn = AppState.localeNotifier.value.languageCode == 'en';
+      final bool? agreed = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          backgroundColor: kCardBg,
-          title: const Text('İZİN GEREKSİNİMLERİ', style: TextStyle(color: kOrange, fontWeight: FontWeight.bold)),
-          content: const SingleChildScrollView(
-            child: Text(
-              'Rota+ uygulamasının temel acil durum (SOS) işlevlerini yerine getirebilmesi için aşağıdaki izinlere ihtiyacı vardır:\n\n'
-              '• SMS İzni: Acil bir durumda (SOS butonuna bastığınızda) veya uzun süreli hareketsizlik tespit edildiğinde konumunuzu güvendiğiniz kişilere otomatik olarak arka planda SMS gönderebilmek için.\n\n'
-              '• Konum İzni: Acil durumlarda tam yerinizi tespit etmek ve arama kurtarma ekiplerine (veya belirlediğiniz kişilere) doğru konum iletmek için.\n\n'
-              '• Acil Medikal Künye: Acil durum kişisinin altında bulunan acil medikal künye kısmına tıklayıp güncelde kullandığınız ilaçları ve sizlerle ilgili önemli olan sağlık verilerinizi buraya girmeyi unutmayınız!\n\n'
-              'Lütfen sonraki adımlarda bu izinlere onay verin.',
-              style: TextStyle(color: Colors.white70),
+        builder: (ctx) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop && ctx.mounted) {
+              Navigator.pop(ctx, false);
+            }
+          },
+          child: AlertDialog(
+            backgroundColor: kCardBg,
+            title: Text(
+              isEn ? 'PERMISSION REQUIREMENTS' : 'İZİN GEREKSİNİMLERİ',
+              style: const TextStyle(color: kOrange, fontWeight: FontWeight.bold),
             ),
+            content: SingleChildScrollView(
+              child: Text(
+                isEn
+                    ? 'ROTA+ needs the following permissions for its core safety and emergency (SOS) features:\n\n'
+                        '• Location Permission: To determine your position during active route tracking, team radar sharing, and emergency (SOS) alerts while using the app. Location data is never used for advertising.\n\n'
+                        '• SMS Permission (Android): To send your location via SMS to your trusted emergency contacts when you trigger SOS or inactivity alerts.\n\n'
+                        '• Emergency Medical ID: Remember to enter your current medications and critical health details in the Medical ID section.\n\n'
+                        'You can choose "Agree and Continue" to grant permissions now, or "Not Now" to continue using the app without them.'
+                    : 'Rota+ uygulamasının temel güvenlik ve acil durum (SOS) işlevlerini yerine getirebilmesi için aşağıdaki izinlere ihtiyacı vardır:\n\n'
+                        '• Konum İzni: Uygulamayı kullanırken canlı takip, ekip radarı ve acil durumlarda (SOS) tam yerinizi tespit edip paylaşabilmek için. Konum verileri reklam amacıyla kullanılmaz.\n\n'
+                        '• SMS İzni: Acil bir durumda (SOS butonuna bastığınızda) veya hareketsizlik uyarısında konumunuzu güvendiğiniz kişilere SMS ile iletebilmek için.\n\n'
+                        '• Acil Medikal Künye: Acil durum kişisinin altında bulunan acil medikal künye kısmına tıklayıp kullandığınız ilaçları ve önemli sağlık verilerinizi girmeyi unutmayınız.\n\n'
+                        'İzinleri vermek için "Kabul Et ve Devam Et" seçeneğine, daha sonra karar vermek için "Şimdi Değil" seçeneğine dokunabilirsiniz.',
+                style: const TextStyle(color: Colors.white70, height: 1.45),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  isEn ? 'Not Now' : 'Şimdi Değil',
+                  style: const TextStyle(color: Colors.white60),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  isEn ? 'Agree and Continue' : 'Kabul Et ve Devam Et',
+                  style: const TextStyle(color: kGreen, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () async {
-                Navigator.pop(context);
-                bool isIOS = Theme.of(context).platform == TargetPlatform.iOS;
-                
-                List<Permission> permsToRequest = [
-                  Permission.location,
-                  Permission.notification,
-                  Permission.microphone,
-                  Permission.speech,
-                ];
-                if (!isIOS) {
-                  permsToRequest.add(Permission.sms);
-                }
-                
-                await permsToRequest.request();
-                // Removed the blocking _showMandatoryPermissionsDialog entirely
-              },
-              child: const Text('Devam Et', style: TextStyle(color: kGreen, fontWeight: FontWeight.bold)),
-            ),
-          ],
         ),
       );
+
+      if (agreed != true || !mounted) return;
+
+      final List<Permission> permsToRequest = [
+        Permission.location,
+        Permission.notification,
+        Permission.microphone,
+        Permission.speech,
+        if (!isIOS) Permission.sms,
+      ];
+
+      await permsToRequest.request();
+
+      if (mounted && await LocationPermissionHelper.hasLocationPermission()) {
+        await _startGps(lowPower: _extremePowerSaving);
+      }
     });
   }
 
@@ -645,7 +679,11 @@ class _HomeDashboardState extends State<HomeDashboard>
     );
   }
 
-  void _startGps({bool lowPower = false}) {
+  Future<void> _startGps({bool lowPower = false}) async {
+    final bool hasPermission =
+        await LocationPermissionHelper.hasLocationPermission();
+    if (!hasPermission || !mounted) return;
+
     _positionStream?.cancel();
     _positionStream = Geolocator.getPositionStream(
       locationSettings: Platform.isIOS
@@ -654,7 +692,8 @@ class _HomeDashboardState extends State<HomeDashboard>
                   ? LocationAccuracy.medium
                   : LocationAccuracy.bestForNavigation,
               distanceFilter: lowPower ? 50 : 5,
-              allowBackgroundLocationUpdates: true,
+              allowBackgroundLocationUpdates: _inactivitySensorEnabled,
+              showBackgroundLocationIndicator: _inactivitySensorEnabled,
             )
           : AndroidSettings(
               accuracy: lowPower
@@ -664,12 +703,16 @@ class _HomeDashboardState extends State<HomeDashboard>
               intervalDuration: Duration(seconds: lowPower ? 30 : 5),
               foregroundNotificationConfig: const ForegroundNotificationConfig(
                 notificationTitle: "Rota+ Güvenlik Takibi",
-                notificationText: "Radar ve Güvenlik servisleri arka planda çalışıyor.",
+                notificationText: "Aktif radar ve güvenlik takibi çalışıyor.",
                 notificationIcon: AndroidResource(name: 'ic_notification'),
-          enableWakeLock: true,
-        ),
-      ),
+                enableWakeLock: true,
+              ),
+            ),
     ).listen((pos) {
+      LocationPermissionHelper.cacheLastKnownLocation(
+        pos.latitude,
+        pos.longitude,
+      );
       if (mounted) {
         setState(() {
           if (_currentPosition != null) {
@@ -817,7 +860,19 @@ class _HomeDashboardState extends State<HomeDashboard>
 
   void _toggleInactivitySensor() async {
       final newVal = !_inactivitySensorEnabled;
-      await StorageHelper.setInactivitySensor(newVal);
+      if (newVal) {
+          final approved = await BackgroundMonitorService.showBackgroundConsentDialog(context);
+          if (!approved || !mounted) return;
+          if (Platform.isIOS) {
+              await LocationPermissionHelper.requestIosBackgroundLocationPermission(context);
+          }
+          await StorageHelper.setInactivitySensor(true);
+          await BackgroundMonitorService.initializeService();
+      } else {
+          await StorageHelper.setInactivitySensor(false);
+          await BackgroundMonitorService.stopService();
+      }
+      if (!mounted) return;
       setState(() {
           _inactivitySensorEnabled = newVal;
           if (!newVal) {
@@ -825,7 +880,12 @@ class _HomeDashboardState extends State<HomeDashboard>
               _showInactivityWarning = false;
           }
       });
-      _notify(newVal ? 'HAREKETSİZLİK SENSÖRÜ AKTİF' : 'HAREKETSİZLİK SENSÖRÜ DEVRE DIŞI');
+      if (Platform.isIOS && await LocationPermissionHelper.hasLocationPermission()) {
+          await _startGps(lowPower: _extremePowerSaving);
+      }
+      _notify(newVal
+          ? 'HAREKETSİZLİK SENSÖRÜ VE ARKA PLAN KORUMASI AKTİF'
+          : 'HAREKETSİZLİK SENSÖRÜ DEVRE DIŞI (ARKA PLAN DURDURULDU)');
   }
 
   Future<void> _savePhone() async {

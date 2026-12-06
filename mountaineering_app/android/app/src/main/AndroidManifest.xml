@@ -3,6 +3,8 @@
     <!-- Konum İzinleri -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Google Play Politikası: Üçüncü parti eklentilerin gizlice BACKGROUND_LOCATION eklemesini kesin olarak engelle -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="com.android.vending.BILLING" />
 
@@ -14,8 +16,6 @@
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -39,9 +39,6 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
-
-    <!-- Arka plan konum (Radar) -->
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <!-- SMS İzinleri (SOS Bildirimi) -->
     <uses-permission android:name="android.permission.SEND_SMS" />
@@ -96,23 +93,12 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="rota_plus_fcm_channel" />
 
-        <!-- Geolocator Arka Plan Servisi -->
+        <!-- Geolocator Aktif Oturum Ön Plan Servisi (Görev yöneticisinden kapatılınca durur) -->
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
             android:foregroundServiceType="location"
-            android:stopWithTask="false"
+            android:stopWithTask="true"
             android:exported="false" />
-
-        <!-- Flutter Background Service -->
-        <service
-            android:name="id.flutter.flutter_background_service.BackgroundService"
-            android:foregroundServiceType="specialUse"
-            android:exported="false"
-            tools:replace="android:exported">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Earthquake and tactical tracking" />
-        </service>
 
     </application>
     <queries>

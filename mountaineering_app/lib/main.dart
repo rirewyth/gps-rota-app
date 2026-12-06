@@ -29,6 +29,7 @@ import 'services/premium_service.dart';
 import 'services/night_ops_service.dart';
 import 'package:mountaineering_app/services/earthquake_service.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'services/ad_service.dart';
 import 'services/background_monitor_service.dart';
 import 'services/tactical_styles.dart';
@@ -114,16 +115,11 @@ void main() async {
       return [];
     });
     
-    // Setup FCM
+    // Setup FCM listeners (permission request is deferred until after onboarding/login in MainAppScreen)
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
     try {
       FirebaseMessaging messaging = FirebaseMessaging.instance;
-      await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      
+
       // Handle foreground messages
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         if (message.notification != null) {
@@ -163,9 +159,6 @@ void main() async {
     // Initialize Google Play Billing
     PremiumService.init();
 
-    // Initialize Background Service (Moved after core init, with separate error handling)
-    _startBackgroundServices();
-    
     debugPrint("Startup Logic Finished.");
   } catch (e) {
     debugPrint("CRITICAL STARTUP ERROR: $e");
@@ -187,17 +180,6 @@ void main() async {
   }, (error, stackTrace) {
     debugPrint("runZonedGuarded Caught Error: $error");
   });
-}
-
-Future<void> _startBackgroundServices() async {
-  try {
-    // iOS'ta flutter_background_service KULLANILMAZ (SIGSEGV çökme riski).
-    // Her iki platformda da kendi Timer tabanlı güvenli servisimiz çalışır.
-    await Future.delayed(const Duration(seconds: 3));
-    await BackgroundMonitorService.initializeService();
-  } catch (e) {
-    debugPrint("Background Service Init Error (Bypassed): $e");
-  }
 }
 
 class MountaineeringApp extends StatelessWidget {
@@ -311,7 +293,7 @@ class MainAppScreen extends StatefulWidget {
   State<MainAppScreen> createState() => _MainAppScreenState();
 }
 
-class _MainAppScreenState extends State<MainAppScreen> {
+class _MainAppScreenState extends State<MainAppScreen> with WidgetsBindingObserver {
   late int _currentIndex;
   late List<Widget> _screens;
 
@@ -321,6 +303,7 @@ class _MainAppScreenState extends State<MainAppScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _currentIndex = widget.initialIndex;
     _screens = [
       const HomeDashboard(),
@@ -349,13 +332,106 @@ class _MainAppScreenState extends State<MainAppScreen> {
        },
      );
      _listenNotifications();
+    _initPostLoginServices();
     _checkEarthquakeMonitoring();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Görev yöneticisinden kapatıldığında hareketsizlik sensörü aktif değilse her şeyi durdur
+    if (state == AppLifecycleState.detached) {
+      StorageHelper.getInactivitySensor().then((enabled) {
+        if (!enabled) {
+          BackgroundMonitorService.stopService();
+          try {
+            EarthquakeService().stopMonitoring();
+          } catch (_) {}
+        }
+      });
+    }
+  }
+
+  Future<void> _initPostLoginServices() async {
+    try {
+      final inactivityEnabled = await StorageHelper.getInactivitySensor();
+      if (inactivityEnabled) {
+        await BackgroundMonitorService.initializeService();
+      } else {
+        await BackgroundMonitorService.stopService();
+      }
+    } catch (e) {
+      debugPrint("Background Service Init Error (Bypassed): $e");
+    }
+
+    try {
+      final locPerm = await Geolocator.checkPermission();
+      final hasLocation = locPerm == LocationPermission.whileInUse ||
+          locPerm == LocationPermission.always;
+      final hasSmsOrIos = Platform.isIOS || await Permission.sms.isGranted;
+
+      // Only request notification permission directly when HomeDashboard's
+      // first-login permission disclosure dialog will not be shown; otherwise
+      // HomeDashboard requests Permission.notification after explicit user consent.
+      if (!hasLocation || !hasSmsOrIos) return;
+
+      final settings =
+          await FirebaseMessaging.instance.getNotificationSettings();
+      if (settings.authorizationStatus != AuthorizationStatus.notDetermined) {
+        return;
+      }
+
+      await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+    } catch (e) {
+      debugPrint("FCM Permission Request Error: $e");
+      try {
+        await BackgroundMonitorService.requestNotificationPermission();
+      } catch (inner) {
+        debugPrint("Local Notification Permission Error: $inner");
+      }
+    }
   }
 
   Future<void> _checkEarthquakeMonitoring() async {
     final enabled = await StorageHelper.getEarlyWarningEnabled();
-    if (enabled) {
-      final pos = await Geolocator.getCurrentPosition();
+    if (!enabled) return;
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return;
+
+      final permission = await Geolocator.checkPermission();
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        return;
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(
+        BackgroundMonitorService.cachedLastLatKey,
+        pos.latitude,
+      );
+      await prefs.setDouble(
+        BackgroundMonitorService.cachedLastLngKey,
+        pos.longitude,
+      );
+
       EarthquakeService().startMonitoring(
         currentPos: pos,
         onWarning: (mag, seconds, loc, lat, lng) {
@@ -368,6 +444,8 @@ class _MainAppScreenState extends State<MainAppScreen> {
           });
         },
       );
+    } catch (e) {
+      debugPrint('Earthquake monitoring startup skipped: $e');
     }
   }
 

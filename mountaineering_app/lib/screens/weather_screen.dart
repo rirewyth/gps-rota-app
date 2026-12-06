@@ -5,6 +5,7 @@ import '../screens/premium_screen.dart';
 import '../services/barometer_service.dart';
 import '../services/tactical_styles.dart';
 import '../storage_helper.dart';
+import '../utils/location_permission_helper.dart';
 
 const kBackground = TacticalStyles.kSurface;
 const kCardBg = TacticalStyles.kSurfaceContainer;
@@ -82,9 +83,10 @@ class _WeatherScreenState extends State<WeatherScreen> with TickerProviderStateM
       }
       if (lat == null || lng == null) {
         bool svc = await Geolocator.isLocationServiceEnabled();
-        var perm = await Geolocator.checkPermission();
-        if (perm == LocationPermission.denied) {
-          perm = await Geolocator.requestPermission();
+        LocationPermission perm = LocationPermission.denied;
+        if (svc && mounted) {
+          perm = await LocationPermissionHelper
+              .checkAndRequestLocationPermission(context);
         }
 
         if (!svc || perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
@@ -106,6 +108,10 @@ class _WeatherScreenState extends State<WeatherScreen> with TickerProviderStateM
             _searchAltitude = 39.0;
             _locationName = 'İstanbul (Varsayılan)';
           } else {
+            LocationPermissionHelper.cacheLastKnownLocation(
+              _pos!.latitude,
+              _pos!.longitude,
+            );
             lat = _pos!.latitude;
             lng = _pos!.longitude;
             _searchAltitude = _pos!.altitude;

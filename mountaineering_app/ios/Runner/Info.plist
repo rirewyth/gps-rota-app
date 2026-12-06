@@ -58,13 +58,11 @@
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Tırmanış rotanızı takip etmek için konuma ihtiyacımız var.</string>
 		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-		<string>Arka planda rotanızı kaydetmek ve acil durumlarda kullanmak için bu izin şarttır.</string>
+		<string>Yalnızca Hareketsizlik Sensörü (Acil SOS koruması) tarafınızdan onaylanıp aktif edildiğinde arka planda acil durum konum koruması sağlamak için kullanılır.</string>
 		<!-- Arka Plan Modları -->
 		<key>UIBackgroundModes</key>
 		<array>
 			<string>location</string>
-			<string>fetch</string>
-			<string>processing</string>
 			<string>audio</string>
 			<string>remote-notification</string>
 		</array>
@@ -92,7 +90,7 @@
 		<string>Acil durum ve fırtına uyarısı için barometre / basınç verilerine erişim gereklidir.</string>
 		<!-- Background Location Fallback for older iOS versions -->
 		<key>NSLocationAlwaysUsageDescription</key>
-		<string>Arka planda rotanızı kaydetmek ve acil durumlarda kullanmak için bu izin şarttır.</string>
+		<string>Yalnızca Hareketsizlik Sensörü (Acil SOS koruması) tarafınızdan onaylanıp aktif edildiğinde arka planda acil durum konum koruması sağlamak için kullanılır.</string>
 		<!-- Bluetooth and P2P Mesh Network Permissions -->
 		<key>NSBluetoothAlwaysUsageDescription</key>
 		<string>Çevrimdışı acil durum mesajlaşması (Mesh Network) için Bluetooth erişimi gereklidir.</string>

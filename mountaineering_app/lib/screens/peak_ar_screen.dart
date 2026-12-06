@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models/peak_model.dart';
 import '../services/overpass_service.dart';
 import '../services/tactical_styles.dart';
+import '../utils/location_permission_helper.dart';
 
 class PeakARScreen extends StatefulWidget {
   const PeakARScreen({Key? key}) : super(key: key);
@@ -66,21 +67,27 @@ class _PeakARScreenState extends State<PeakARScreen> {
 
     // 2. Konum Al ve Dağları Çek
     try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      
-      if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-        _currentPosition = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-        
+      if (!mounted) return;
+      final LocationPermission permission = await LocationPermissionHelper
+          .checkAndRequestLocationPermission(context);
+
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
+        _currentPosition = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+        );
+        LocationPermissionHelper.cacheLastKnownLocation(
+          _currentPosition!.latitude,
+          _currentPosition!.longitude,
+        );
+
         // Dağları çek
         final peaks = await OverpassService.getNearbyPeaks(
-          _currentPosition!.latitude, 
+          _currentPosition!.latitude,
           _currentPosition!.longitude,
           radius: 40000, // 40km
         );
-        
+
         if (mounted) {
           setState(() {
             _peaks = peaks;
@@ -88,11 +95,11 @@ class _PeakARScreenState extends State<PeakARScreen> {
           });
         }
       } else {
-        setState(() => _isLoading = false);
+        if (mounted) setState(() => _isLoading = false);
       }
     } catch (e) {
       debugPrint("Konum/Dağ çekme hatası: $e");
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
 
     // 3. Pusula Dinle

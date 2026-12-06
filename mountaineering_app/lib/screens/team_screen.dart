@@ -59,7 +59,7 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
   
   StreamSubscription<Position>? _syncStream;
   DateTime? _lastSyncTime;
-  late Stream<Position> _radarLocationStream;
+  Stream<Position>? _radarLocationStream;
   
   final _audioRecorder = AudioRecorder();
   final _audioPlayer = AudioPlayer();
@@ -96,30 +96,53 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
 
     _tabController = TabController(length: 4, vsync: this);
     _tabController.addListener(() {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      setState(() {});
+      if (!_tabController.indexIsChanging &&
+          (_tabController.index == 2 || _tabController.index == 3) &&
+          (_syncStream == null || _radarLocationStream == null)) {
+        _startLocationSync(requestPermission: true);
+      }
     });
     _myUid = FirebaseAuth.instance.currentUser?.uid;
     _loadTeam();
-    _startLocationSync();
-    _radarLocationStream = Geolocator.getPositionStream(
-      locationSettings: Platform.isIOS
-          ? AppleSettings(
-              accuracy: LocationAccuracy.bestForNavigation,
-              allowBackgroundLocationUpdates: true,
-            )
-          : const LocationSettings(accuracy: LocationAccuracy.bestForNavigation),
-    ).asBroadcastStream();
+    _startLocationSync(requestPermission: false);
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
   }
   
-  Future<void> _startLocationSync() async {
+  Future<void> _startLocationSync({bool requestPermission = false}) async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) return;
-    LocationPermission permission = await LocationPermissionHelper.checkAndRequestLocationPermission(context);
+
+    LocationPermission permission;
+    if (requestPermission) {
+      if (!mounted) return;
+      permission = await LocationPermissionHelper.checkAndRequestLocationPermission(context);
+    } else {
+      permission = await Geolocator.checkPermission();
+    }
     if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) return;
+
+    if (_radarLocationStream == null) {
+      final stream = Geolocator.getPositionStream(
+        locationSettings: Platform.isIOS
+            ? AppleSettings(
+                accuracy: LocationAccuracy.bestForNavigation,
+                allowBackgroundLocationUpdates: false,
+              )
+            : const LocationSettings(accuracy: LocationAccuracy.bestForNavigation),
+      ).asBroadcastStream();
+      if (mounted) {
+        setState(() => _radarLocationStream = stream);
+      } else {
+        _radarLocationStream = stream;
+      }
+    }
+
+    if (_syncStream != null) return;
 
     try {
       final last = await Geolocator.getLastKnownPosition();
@@ -134,6 +157,10 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
         }
       }
       final current = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.medium);
+      LocationPermissionHelper.cacheLastKnownLocation(
+        current.latitude,
+        current.longitude,
+      );
       if (mounted) {
         final loc = LatLng(current.latitude, current.longitude);
         setState(() => _myLatLng = loc);
@@ -146,15 +173,21 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
       }
     } catch (_) {}
 
+    if (!mounted) return;
+
     _syncStream = Geolocator.getPositionStream(
       locationSettings: Platform.isIOS
           ? AppleSettings(
               accuracy: LocationAccuracy.medium,
               distanceFilter: 10,
-              allowBackgroundLocationUpdates: true,
+              allowBackgroundLocationUpdates: false,
             )
           : const LocationSettings(accuracy: LocationAccuracy.medium, distanceFilter: 10),
     ).listen((pos) {
+      LocationPermissionHelper.cacheLastKnownLocation(
+        pos.latitude,
+        pos.longitude,
+      );
       if (!mounted) return;
       final loc = LatLng(pos.latitude, pos.longitude);
       setState(() => _myLatLng = loc);
@@ -888,7 +921,13 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
 
       Position? position;
       try {
-        position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+        if (await LocationPermissionHelper.hasLocationPermission()) {
+          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+          LocationPermissionHelper.cacheLastKnownLocation(
+            position.latitude,
+            position.longitude,
+          );
+        }
       } catch (e) {
         debugPrint("Delil için konum alınamadı: $e");
       }
@@ -2062,19 +2101,23 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
     if (_teamId == null || _teamId!.trim().isEmpty) return;
     try {
       LatLng? loc = _myLatLng;
-      if (loc == null) {
+      if (loc == null && mounted) {
         try {
-          final last = await Geolocator.getLastKnownPosition();
-          if (last != null) {
-            loc = LatLng(last.latitude, last.longitude);
-          } else {
-            final curr = await Geolocator.getCurrentPosition(
-              locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
-            ).timeout(const Duration(seconds: 4));
-            loc = LatLng(curr.latitude, curr.longitude);
-          }
-          if (mounted && loc != null) {
-            setState(() => _myLatLng = loc);
+          final perm = await LocationPermissionHelper.checkAndRequestLocationPermission(context);
+          if (perm == LocationPermission.whileInUse || perm == LocationPermission.always) {
+            final last = await Geolocator.getLastKnownPosition();
+            if (last != null) {
+              loc = LatLng(last.latitude, last.longitude);
+            } else {
+              final curr = await Geolocator.getCurrentPosition(
+                locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+              ).timeout(const Duration(seconds: 4));
+              LocationPermissionHelper.cacheLastKnownLocation(curr.latitude, curr.longitude);
+              loc = LatLng(curr.latitude, curr.longitude);
+            }
+            if (mounted) {
+              setState(() => _myLatLng = loc);
+            }
           }
         } catch (_) {}
       }
@@ -3256,6 +3299,33 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
               builder: (ctx, compassSnap) {
                 double heading = compassSnap.data?.heading ?? 0;
 
+                if (_radarLocationStream == null) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.location_off, color: kTOrange, size: 48),
+                        const SizedBox(height: 16),
+                        const Text(
+                          "Ekip radarını kullanmak için konum izni gereklidir.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(backgroundColor: kTOrange),
+                          onPressed: () => _startLocationSync(requestPermission: true),
+                          icon: const Icon(Icons.my_location, color: Colors.black),
+                          label: const Text(
+                            "KONUM İZNİNİ AÇ",
+                            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
                 return StreamBuilder<Position>(
                   stream: _radarLocationStream,
                   builder: (ctx, posSnap) {
@@ -3591,7 +3661,19 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
                       ));
                       
                       // Mevcut konumumu bul
+                      if (!mounted) return;
+                      final perm = await LocationPermissionHelper.checkAndRequestLocationPermission(context);
+                      if (perm != LocationPermission.whileInUse && perm != LocationPermission.always) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                            content: Text('Rota hesaplamak için konum izni gereklidir.'),
+                            backgroundColor: Colors.orangeAccent,
+                          ));
+                        }
+                        return;
+                      }
                       final myPos = await Geolocator.getCurrentPosition();
+                      LocationPermissionHelper.cacheLastKnownLocation(myPos.latitude, myPos.longitude);
                       final routeInfo = await RoutingService.getRoute([
                         LatLng(myPos.latitude, myPos.longitude),
                         LatLng(lat, lng),

@@ -12,6 +12,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import '../storage_helper.dart';
 import '../services/tactical_styles.dart';
+import '../utils/location_permission_helper.dart';
 
 enum AvalancheMode {
   transceiver, // Verici / Kazazede Modu (Düşük Enerjili Duyulabilir Ses + BLE)
@@ -59,7 +60,9 @@ class _AvalancheModuleScreenState extends State<AvalancheModuleScreen> with Sing
   void initState() {
     super.initState();
     _loadUser();
-    _initPermissions();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _initPermissions();
+    });
     _initAudio();
   }
 
@@ -108,12 +111,23 @@ class _AvalancheModuleScreenState extends State<AvalancheModuleScreen> with Sing
       Permission.bluetoothAdvertise,
       Permission.bluetoothConnect,
       Permission.nearbyWifiDevices,
-      Permission.location,
     ].request();
+
+    if (!mounted) return;
+    final locPerm = await LocationPermissionHelper
+        .checkAndRequestLocationPermission(context);
+    if (locPerm != LocationPermission.whileInUse &&
+        locPerm != LocationPermission.always) {
+      return;
+    }
 
     try {
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      );
+      LocationPermissionHelper.cacheLastKnownLocation(
+        pos.latitude,
+        pos.longitude,
       );
       if (mounted) setState(() => _currentPos = pos);
     } catch (_) {}
@@ -205,24 +219,30 @@ class _AvalancheModuleScreenState extends State<AvalancheModuleScreen> with Sing
 
     // Canli GPS konum akisi ile yaklasma/uzaklasma mesafesini otomatik guncelle
     _receiverPosSub?.cancel();
-    _receiverPosSub = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.bestForNavigation,
-        distanceFilter: 1,
-      ),
-    ).listen((pos) {
-      if (!mounted || !_isActive || _currentMode != AvalancheMode.receiver) return;
-      _currentPos = pos;
-      if (_beaconLat != null && _beaconLng != null) {
-        final dist = Geolocator.distanceBetween(
+    if (await LocationPermissionHelper.hasLocationPermission() && mounted) {
+      _receiverPosSub = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          distanceFilter: 1,
+        ),
+      ).listen((pos) {
+        LocationPermissionHelper.cacheLastKnownLocation(
           pos.latitude,
           pos.longitude,
-          _beaconLat!,
-          _beaconLng!,
-        ).clamp(0.5, 100.0);
-        setState(() => _estimatedDistance = dist);
-      }
-    }, onError: (_) {});
+        );
+        if (!mounted || !_isActive || _currentMode != AvalancheMode.receiver) return;
+        _currentPos = pos;
+        if (_beaconLat != null && _beaconLng != null) {
+          final dist = Geolocator.distanceBetween(
+            pos.latitude,
+            pos.longitude,
+            _beaconLat!,
+            _beaconLng!,
+          ).clamp(0.5, 100.0);
+          setState(() => _estimatedDistance = dist);
+        }
+      }, onError: (_) {});
+    }
 
     // Dedektör ötüşü başlat
     _startProximityBeeping();

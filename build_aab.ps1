@@ -1,4 +1,4 @@
-# ROTA+ EMNİYETTEYİM (v1.2.0 Build 145) - Google Play Store AAB Derleme Betiği
+﻿# ROTA+ EMNİYETTEYİM (v1.2.5 Build 152) - Google Play Store AAB Derleme Betiği
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location "$scriptDir\mountaineering_app"
 
@@ -7,7 +7,7 @@ $env:PATH = "C:\gps-rota-app-main\flutter\bin;$env:JAVA_HOME\bin;" + $env:PATH
 
 Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "ROTA+ EMNİYETTEYİM - GOOGLE PLAY AAB DERLEME" -ForegroundColor Cyan
-Write-Host "Sürüm: 1.2.0 | Build: 145" -ForegroundColor Yellow
+Write-Host "Sürüm: 1.2.5 | Build: 152" -ForegroundColor Yellow
 Write-Host "=========================================" -ForegroundColor Cyan
 
 Write-Host "Paketler güncelleniyor (flutter pub get)..."
@@ -26,7 +26,7 @@ if (-not (Test-Path $aabPath)) {
 }
 
 if (Test-Path $aabPath) {
-    $dest = "$scriptDir\RotaPlus_v1.2.0_release.aab"
+    $dest = "$scriptDir\RotaPlus_v1.2.5_release.aab"
     Copy-Item $aabPath $dest -Force
     Write-Host "=========================================" -ForegroundColor Green
     Write-Host "BAŞARILI: Google Play Store AAB oluşturuldu!" -ForegroundColor Green

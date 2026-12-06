@@ -65,7 +65,7 @@ class LegalScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Son Güncelleme: 05 Aralık 2026',
+              'Son Güncelleme: 06 Aralık 2026',
               style: TextStyle(
                 fontFamily: 'Helvetica',
                 fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
@@ -132,11 +132,11 @@ Uygulamanın sunduğu özelliklere bağlı olarak aşağıdaki veriler toplanır
 - Kimlik ve Hesap Verileri: Ad-soyad, kullanıcı adı (@handle), e-posta adresi, kimlik doğrulama belirteçleri (Firebase Auth, Google Sign-In, Sign in with Apple), kulüp/dernek üyelik bilgisi.
 - İletişim ve Acil Durum Verileri: Kullanıcının girdiği acil durum irtibat kişisi adı ve telefon numarası, afet ihbarında girilen telefon numarası ve açık adres (il/ilçe/mahalle/sokak).
 - Özel Nitelikli Sağlık ve Fiziksel Veriler (Yalnızca Açık Rızanızla - KVKK m.6): Kan grubu, kronik hastalık/alerji/tıbbi notlar, boy, kilo ve yaş bilgileri. Bu alanlar isteğe bağlıdır; açık rıza vermemeniz halinde buluta kaydedilmez.
-- Konum Verileri: Ön planda ve izin vermeniz halinde arka planda hassas GPS enlem/boylam, irtifa, hız, canlı ekip konumu ve kaydedilen rota geçmişi.
+- Konum Verileri: Hassas GPS enlem/boylam, irtifa, hız, canlı ekip konumu ve kaydedilen rota geçmişi. Android cihazlarda yalnızca ön plan konum izni (ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION) ile kullanıcının başlattığı canlı rota kaydı, ekip radarı veya acil durum (SOS) oturumları aktifken kalıcı bildirim eşliğinde çalışan Ön Plan Konum Hizmeti (FOREGROUND_SERVICE_LOCATION) kullanılır; Android'de arka plan konum izni (ACCESS_BACKGROUND_LOCATION) talep edilmez ve uygulama kapalıyken GPS konum verisi toplanmaz (iOS'ta kullanıcı tercihine bağlı isteğe bağlı "Her Zaman" izni sunulabilir). Erken uyarı mesafe kontrollerinde yalnızca ön planda önbelleğe alınmış son konum kullanılır. Konum verileri hiçbir koşulda reklam (Google AdMob) veya reklam hedeflemesi amacıyla kullanılmaz.
 - Kullanıcı İçerikleri ve Medya (Bulutta Saklanır): Sosyal akış gönderileri ve fotoğrafları, yorumlar, profil fotoğrafı, rehberlik sertifikası görseli, afet ihbar fotoğrafları, 1-1 sohbet mesajları, ekip sohbeti fotoğraf delilleri ve ekip bas-konuş (PTT/walkie-talkie) ses kayıtları. (AR Pusula kamera önizlemesi cihaz içinde anlık işlenir ve kaydedilmez; ancak yukarıda sayılan yüklenen fotoğraf ve ekip ses kayıtları Cloud Firestore üzerinde saklanır.)
 - İşlem Güvenliği ve Cihaz Verileri: Afet ihbarı sırasında asılsız ihbarı önlemek amacıyla alınan genel IP adresi, FCM bildirim jetonu, cihaz modeli/işletim sistemi ve pil seviyesi.
 - Abonelik ve İşlem Verileri: Google Play / App Store üzerinden yapılan Premium abonelik ürün kimliği, bitiş tarihi ve aktiflik durumu (kart bilgileriniz tarafımızca görülmez ve saklanmaz).
-- Reklam ve Pazarlama Verileri: Ücretsiz sürümde Google AdMob reklamlarının gösterimi amacıyla cihaz/reklam kimliği (iOS IDFA - yalnızca ATT izniyle / Android AAID), IP adresi ve reklam etkileşim verileri. Kişiselleştirilmiş reklam tercihini ilk açılışta reddedebilirsiniz; bu durumda yalnızca kişiselleştirilmemiş reklam istekleri gönderilir.
+- Reklam ve Pazarlama Verileri: Ücretsiz sürümde Google AdMob reklamlarının gösterimi amacıyla cihaz/reklam kimliği (iOS IDFA - yalnızca ATT izniyle / Android AAID), IP adresi ve reklam etkileşim verileri. Kişiselleştirilmiş reklam tercihini ilk açılışta reddedebilirsiniz; bu durumda yalnızca kişiselleştirilmemiş reklam istekleri gönderilir. Konum verileriniz hiçbir koşulda reklam gösterimi veya reklam hedeflemesi amacıyla kullanılmaz.
 
 3. İŞLEME AMAÇLARI VE HUKUKİ SEBEPLER (KVKK m.5 ve m.6)
 - Üyelik, kimlik doğrulama, ekip koordinasyonu, rota kaydı, bildirim ve abonelik sunumu: Sözleşmenin kurulması ve ifası (KVKK m.5/2-c).

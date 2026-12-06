@@ -24,9 +24,29 @@ service cloud.firestore {
       );
     }
 
-    // Kullanıcı profilleri (KVKK m.12: Herkese açık okuma kapatıldı, yetki yükseltme engellendi)
+    function isWorkspaceMember() {
+      return isSignedIn() && (
+        isAdmin() ||
+        exists(/databases/$(database)/documents/workspace_members/$(request.auth.uid))
+      );
+    }
+
+    function canAccessWorkspaceProject(projectId) {
+      return isAdmin() || (
+        isWorkspaceMember() && (
+          get(/databases/$(database)/documents/workspace_members/$(request.auth.uid)).data.role == 'super_admin' ||
+          get(/databases/$(database)/documents/workspace_members/$(request.auth.uid)).data.allowedProjectIds.size() == 0 ||
+          projectId in get(/databases/$(database)/documents/workspace_members/$(request.auth.uid)).data.allowedProjectIds
+        )
+      );
+    }
+
+    // Kullanıcı profilleri
+    // NOT: Mevcut yüklü mobil uygulamalarda (v1.2.4 ve öncesi) kayıt ekranı oturum açmadan önce
+    // kullanıcı adı benzersizlik kontrolü yaptığı için geçici olarak read açıktır.
+    // Tüm kullanıcılar yeni sürüme geçince tekrar `if isSignedIn();` yapılmalıdır.
     match /users/{userId} {
-      allow read: if isSignedIn();
+      allow read: if true;
       allow create: if isOwner(userId) &&
         !(request.resource.data.keys().hasAny(['is_admin']) && request.resource.data.is_admin == true);
       allow update: if isAdmin() ||
@@ -180,6 +200,78 @@ service cloud.firestore {
     match /live_eew_alerts/{alertId} {
       allow read, create, update: if isSignedIn();
       allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // ROTA+ WORKSPACE (Proje Yönetimi, RBAC, Görevler, Toplantılar, Denetim)
+    // =========================================================================
+    match /workspace_members/{memberId} {
+      allow read: if isWorkspaceMember() || isOwner(memberId);
+      allow create: if isAdmin() || (
+        isOwner(memberId) &&
+        !(request.resource.data.role in ['super_admin', 'admin'])
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /workspace_projects/{projectId} {
+      allow read: if isWorkspaceMember() && canAccessWorkspaceProject(projectId);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /workspace_tasks/{taskId} {
+      allow read: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow create: if isWorkspaceMember() && canAccessWorkspaceProject(request.resource.data.projectId);
+      allow update: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow delete: if isAdmin();
+    }
+
+    match /workspace_bugs/{bugId} {
+      allow read: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow create: if isWorkspaceMember() && canAccessWorkspaceProject(request.resource.data.projectId);
+      allow update: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow delete: if isAdmin();
+    }
+
+    match /workspace_features/{featureId} {
+      allow read: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow create: if isWorkspaceMember() && canAccessWorkspaceProject(request.resource.data.projectId);
+      allow update: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow delete: if isAdmin();
+    }
+
+    match /workspace_meetings/{meetingId} {
+      allow read: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow create: if isWorkspaceMember() && canAccessWorkspaceProject(request.resource.data.projectId);
+      allow update: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow delete: if isAdmin();
+    }
+
+    match /workspace_roadmap/{itemId} {
+      allow read: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /workspace_releases/{releaseId} {
+      allow read: if isWorkspaceMember() && canAccessWorkspaceProject(resource.data.projectId);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /workspace_invitations/{inviteId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.status == 'Bekliyor' &&
+        request.resource.data.status == 'Kabul Edildi'
+      );
+    }
+
+    // Değiştirilemez Workspace Denetim Günlüğü (Audit Log)
+    match /workspace_audit_logs/{logId} {
+      allow read: if isAdmin() || isWorkspaceMember();
+      allow create: if isWorkspaceMember();
+      allow update, delete: if false;
     }
 
     // Tanımlı olmayan her yol varsayılan olarak kapalı

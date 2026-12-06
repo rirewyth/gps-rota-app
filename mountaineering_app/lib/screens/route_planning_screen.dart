@@ -82,7 +82,7 @@ class _RoutePlanningScreenState extends State<RoutePlanningScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _konumGetir();
+    _konumGetir(requestPermission: false);
     _rotaListesiYukle();
     DatabaseHelper.rotaUpdateNotifier.addListener(_onRotaUpdate);
   }
@@ -98,22 +98,32 @@ class _RoutePlanningScreenState extends State<RoutePlanningScreen>
     super.dispose();
   }
 
-  Future<void> _konumGetir() async {
-    setState(() => _konumYukleniyor = true);
+  Future<void> _konumGetir({bool requestPermission = false}) async {
+    if (mounted) setState(() => _konumYukleniyor = true);
     try {
       bool gpsAcik = await Geolocator.isLocationServiceEnabled();
       if (!gpsAcik) {
-        setState(() => _konumYukleniyor = false);
+        if (mounted) setState(() => _konumYukleniyor = false);
         return;
       }
-      LocationPermission izin = await LocationPermissionHelper.checkAndRequestLocationPermission(context);
+      LocationPermission izin;
+      if (requestPermission) {
+        if (!mounted) return;
+        izin = await LocationPermissionHelper.checkAndRequestLocationPermission(context);
+      } else {
+        izin = await Geolocator.checkPermission();
+      }
       if (izin == LocationPermission.denied || izin == LocationPermission.deniedForever) {
-        setState(() => _konumYukleniyor = false);
+        if (mounted) setState(() => _konumYukleniyor = false);
         return;
       }
       final pos = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.medium,
         timeLimit: const Duration(seconds: 15),
+      );
+      LocationPermissionHelper.cacheLastKnownLocation(
+        pos.latitude,
+        pos.longitude,
       );
       if (mounted) {
         setState(() {
@@ -250,7 +260,11 @@ class _RoutePlanningScreenState extends State<RoutePlanningScreen>
     Navigator.pop(context);
   }
 
-  void _mevcutKonumuKullan() {
+  Future<void> _mevcutKonumuKullan() async {
+    if (_mevcutKonum == null) {
+      await _konumGetir(requestPermission: true);
+    }
+    if (!mounted) return;
     if (_mevcutKonum == null) {
       _notify('GPS konumu henüz alınamadı!', hata: true);
       return;
@@ -1578,7 +1592,7 @@ class _RoutePlanningScreenState extends State<RoutePlanningScreen>
                       if (_mevcutKonum != null) {
                         try { _mapController.move(_mevcutKonum!, 13); } catch (_) {}
                       } else {
-                        _konumGetir();
+                        _konumGetir(requestPermission: true);
                       }
                     }, renk: kOrange),
                   ],
