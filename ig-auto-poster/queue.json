@@ -67,11 +67,14 @@
   },
   {
     "id": "rota-series-03",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-03.jpg",
     "caption": "Zirveye odaklan. Gerisini bize bırak.\n\nTopografik harita, barometrik meteoroloji uyarıları ve GPX rota kaydı ile her adımı planla. Ekibinle rotanı paylaş, güvenle geri dön.\n\nGoogle Play ve App Store'da:\nhttps://acildurumapp.com\n\n#RotaPlus #DoğaYürüyüşü #Dağcılık #OutdoorTürkiye #Navigasyon",
-    "scheduledAt": "2026-12-06T12:30:00+03:00"
+    "scheduledAt": "2026-12-06T12:30:00+03:00",
+    "postedAt": "2026-12-06T18:03:45.176Z",
+    "igMediaId": "18125766808941729",
+    "error": null
   },
   {
     "id": "rota-reel-04",
