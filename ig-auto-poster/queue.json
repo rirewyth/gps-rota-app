@@ -78,11 +78,14 @@
   },
   {
     "id": "rota-reel-04",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "REELS",
     "videoUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-reel-04.mp4",
     "caption": "Yoğun siste bile ekibinden kopma.\n\n360° taktik radar ile ekip arkadaşlarının yönünü, mesafesini, irtifasını ve pil durumunu anlık takip et.\n\nROTA+ ile ekibini kur:\nhttps://acildurumapp.com\n\n#RotaPlus #EkipTakibi #Dağcılık #Trekking #DoğaSporları",
-    "scheduledAt": "2026-12-06T20:00:00+03:00"
+    "scheduledAt": "2026-12-06T20:00:00+03:00",
+    "postedAt": "2026-12-06T23:10:59.230Z",
+    "igMediaId": "17896700205618504",
+    "error": null
   },
   {
     "id": "rota-series-04",
