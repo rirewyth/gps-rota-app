@@ -89,11 +89,14 @@
   },
   {
     "id": "rota-series-04",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-04.jpg",
     "caption": "Mesafe ve yön tek ekranda.\n\nGörüş mesafesi düştüğünde 360° taktik radar ile ekip arkadaşlarının uzaklığını, irtifa farkını ve pil durumunu anlık gör. Birlikte yürüyen ekip, birlikte döner.\n\nROTA+ ile ekibini kur:\nhttps://acildurumapp.com\n\n#RotaPlus #EkipTakibi #Dağcılık #Trekking #DoğaSporları",
-    "scheduledAt": "2026-12-07T12:30:00+03:00"
+    "scheduledAt": "2026-12-07T12:30:00+03:00",
+    "postedAt": "2026-12-07T23:07:15.105Z",
+    "igMediaId": "17921107995260751",
+    "error": null
   },
   {
     "id": "rota-reel-05",
