@@ -142,5 +142,51 @@
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-07.jpg",
     "caption": "Uzun parkurda kesintisiz güç.\n\nRüzgar filtreli VOX sese duyarlı telsiz ve ultra güç tasarrufu moduyla pilini koru, arka planda rota kaydını sürdür ve ekiple iletişimde kal.\n\nROTA+ — Her koşulda yanında.\nhttps://acildurumapp.com\n\n#RotaPlus #Telsiz #DoğaYürüyüşü #Trekking #Dağcılık",
     "scheduledAt": "2026-12-10T12:30:00+03:00"
+  },
+  {
+    "id": "rota-pinned-03-harita-ekip",
+    "mediaType": "CAROUSEL",
+    "mediaUrls": [
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c3-01.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c3-02.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c3-03.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c3-04.jpg"
+    ],
+    "caption": "Sinyal zayıflamadan önce 3 dakikada hazır ol.\n\nDoğa yürüyüşüne, kampa ya da kulüp tırmanışına çıkmadan önce ROTA+ ile şu 3 adımı tamamlaman yeterli:\n\n1. Gideceğin bölgenin çevrimdışı haritasını telefonuna indir ve rotanı incele.\n2. Ekip odası kurarak yürüyüş arkadaşlarınla aynı haritada kal.\n3. Acil durum kişini ve acil kimlik kartını önceden kaydet.\n\nHazırlık yola çıkmadan önce başlar. ROTA+'yı App Store ve Google Play üzerinden indirmek için profildeki bağlantıya dokun.\n\n#ROTAPlus #DoğaSporları #ÇevrimdışıHarita #Dağcılık #SahaGüvenliği",
+    "status": "posted",
+    "postedAt": "2026-12-07T11:37:47.510Z",
+    "igMediaId": "18042095771850082",
+    "error": null
+  },
+  {
+    "id": "rota-pinned-02-ilk-60-saniye",
+    "mediaType": "CAROUSEL",
+    "mediaUrls": [
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c2-01.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c2-02.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c2-03.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c2-04.jpg"
+    ],
+    "caption": "Acil bir anda en değerli şey zaman ve net bilgidir.\n\nROTA+ içindeki güvenlik araçlarını zor bir anı beklemeden bugün kurabilirsin:\n• Hızlı SOS: Önceden tanımladığın yakınlarına anlık GPS koordinatını ilet.\n• Onaylı Hareketsizlik Sensörü: Yalnızca senin iznin ve onayınla devrede kalır; uzun süre hareket algılanmazsa önce seni uyarır.\n• Acil Kimlik Kartı, Siren & Flaş ve çevrimdışı hazırlık rehberi her an cebinde.\n\nNot: ROTA+ bir hazırlık ve iletişim desteğidir; 112 ve AFAD'ın yerine geçmez. Acil durumlarda mümkün olan ilk anda resmi hatlara ulaş.\n\nİndirme bağlantıları profildeki linkte.\n\n#ROTAPlus #AfetHazırlığı #AcilDurum #SahaGüvenliği #DoğaYürüyüşü",
+    "status": "posted",
+    "postedAt": "2026-12-07T11:38:20.427Z",
+    "igMediaId": "18357576085270411",
+    "error": null
+  },
+  {
+    "id": "rota-pinned-01-nedir",
+    "mediaType": "CAROUSEL",
+    "mediaUrls": [
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c1-01.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c1-02.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c1-03.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c1-04.jpg",
+      "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/pinned/c1-05.jpg"
+    ],
+    "caption": "ROTA+ nedir, sahada ne işe yarar?\n\nDoğa sporları, kamp, yürüyüş ve afet hazırlığı için ihtiyaç duyacağın temel araçları tek uygulamada topladık:\n• Çevrimdışı harita ve rota planlama\n• Tek dokunuşla SOS ve koordinat paylaşımı\n• Kulüp ve yürüyüş grupları için canlı ekip odaları\n• Kullanıcı onaylı hareketsizlik sensörü, acil kimlik kartı, siren ve flaş\n\nROTA+ acil durum hazırlığını kolaylaştıran bir yardımcı uygulamadır; resmi kurtarma ekiplerinin ve 112'nin yerine geçmez.\n\niOS ve Android'de ücretsiz indirip kendi hazırlık profilini hemen oluşturabilirsin — bağlantı biyografide.\n\n#ROTAPlus #DoğaSporları #AfetHazırlığı #GPSHarita #Dağcılık",
+    "status": "posted",
+    "postedAt": "2026-12-07T11:39:02.599Z",
+    "igMediaId": "18085219490340754",
+    "error": null
   }
 ]
