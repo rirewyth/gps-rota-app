@@ -111,11 +111,14 @@
   },
   {
     "id": "rota-series-05",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-05.jpg",
     "caption": "İnternet yok. Bilgi yanında.\n\nSoğuk ve donma şiddeti modülünden dağda kaybolma ve deprem protokollerine kadar adım adım hayatta kalma rehberi tamamen çevrimdışı olarak cebinde.\n\nROTA+ — Doğru bilgi, en güçlü ekipmandır.\nhttps://acildurumapp.com\n\n#RotaPlus #İlkYardım #HayattaKalma #AfetHazırlığı #Outdoor",
-    "scheduledAt": "2026-12-08T12:30:00+03:00"
+    "scheduledAt": "2026-12-08T12:30:00+03:00",
+    "postedAt": "2026-12-08T21:29:37.862Z",
+    "igMediaId": "18081747452760541",
+    "error": null
   },
   {
     "id": "rota-reel-06",
