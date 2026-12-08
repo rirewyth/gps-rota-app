@@ -9,7 +9,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:animate_do/animate_do.dart';
@@ -668,14 +667,14 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
               ),
               labelColor: TacticalStyles.kSurfaceLowest,
               unselectedLabelColor: TacticalStyles.kOnSurfaceVariant,
-              labelStyle: GoogleFonts.jetBrainsMono(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
+              labelStyle: TacticalStyles.labelCaps(
+                size: 10,
+                weight: FontWeight.w700,
                 letterSpacing: 0.6,
               ),
-              unselectedLabelStyle: GoogleFonts.jetBrainsMono(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
+              unselectedLabelStyle: TacticalStyles.labelCaps(
+                size: 10,
+                weight: FontWeight.w600,
                 letterSpacing: 0.6,
               ),
               labelPadding: EdgeInsets.zero,
@@ -4111,12 +4110,11 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
                 children: [
                   Text(
                     '$count',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: TacticalStyles.headline(
                       color: TacticalStyles.kOnSurface,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
-                      height: 1.0,
-                    ),
+                      weight: FontWeight.w700,
+                      size: 18,
+                    ).copyWith(height: 1.0),
                   ),
                   Text(
                     '/$total',

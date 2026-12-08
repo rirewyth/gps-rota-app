@@ -53,7 +53,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     if (body.isNotEmpty) {
       final plugin = FlutterLocalNotificationsPlugin();
       const initAndroid = AndroidInitializationSettings('ic_notification');
-      await plugin.initialize(const InitializationSettings(android: initAndroid));
+      const initDarwin = DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      );
+      await plugin.initialize(const InitializationSettings(android: initAndroid, iOS: initDarwin));
       await plugin.show(
         message.hashCode,
         title,
@@ -65,6 +70,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
             importance: Importance.max,
             priority: Priority.high,
           ),
+          iOS: DarwinNotificationDetails(),
         ),
       );
     }
@@ -116,8 +122,8 @@ void main() async {
     });
     
     // Setup FCM listeners (permission request is deferred until after onboarding/login in MainAppScreen)
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
     try {
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
       FirebaseMessaging messaging = FirebaseMessaging.instance;
 
       // Handle foreground messages
@@ -130,7 +136,10 @@ void main() async {
             importance: Importance.max,
             priority: Priority.high,
           );
-          const NotificationDetails platformChannelSpecifics = NotificationDetails(android: androidPlatformChannelSpecifics);
+          const NotificationDetails platformChannelSpecifics = NotificationDetails(
+            android: androidPlatformChannelSpecifics,
+            iOS: DarwinNotificationDetails(),
+          );
           flutterLocalNotificationsPlugin.show(
             message.hashCode,
             message.notification?.title,
@@ -313,24 +322,35 @@ class _MainAppScreenState extends State<MainAppScreen> with WidgetsBindingObserv
       const TeamScreen(),
       const ProfileScreen(),
     ];
-     const AndroidInitializationSettings initAndroid = AndroidInitializationSettings('ic_notification');
-     const InitializationSettings initSettings = InitializationSettings(android: initAndroid);
-     _flutterLocalNotificationsPlugin.initialize(
-       initSettings,
-       onDidReceiveNotificationResponse: (response) {
-         final payload = response.payload;
-         if (payload != null && payload.startsWith('critical_alert')) {
-           final parts = payload.split('|');
-           navigatorKey.currentState?.pushNamed('/critical_alert', arguments: {
-             'mag': double.parse(parts[1]),
-             'seconds': double.parse(parts[2]),
-             'location': parts[3],
-             'lat': double.parse(parts[4]),
-             'lng': double.parse(parts[5]),
-           });
-         }
-       },
-     );
+    const AndroidInitializationSettings initAndroid = AndroidInitializationSettings('ic_notification');
+    const DarwinInitializationSettings initDarwin = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
+    const InitializationSettings initSettings = InitializationSettings(
+      android: initAndroid,
+      iOS: initDarwin,
+    );
+    _flutterLocalNotificationsPlugin.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: (response) {
+        final payload = response.payload;
+        if (payload != null && payload.startsWith('critical_alert')) {
+          final parts = payload.split('|');
+          navigatorKey.currentState?.pushNamed('/critical_alert', arguments: {
+            'mag': double.parse(parts[1]),
+            'seconds': double.parse(parts[2]),
+            'location': parts[3],
+            'lat': double.parse(parts[4]),
+            'lng': double.parse(parts[5]),
+          });
+        }
+      },
+    ).catchError((e) {
+      debugPrint('Local notifications init skipped: $e');
+      return false;
+    });
      _listenNotifications();
     _initPostLoginServices();
     _checkEarthquakeMonitoring();
@@ -543,7 +563,10 @@ class _MainAppScreenState extends State<MainAppScreen> with WidgetsBindingObserv
       ticker: 'ticker',
       icon: 'ic_notification', // Use tactical monochromatic icon for notifications
     );
-    const NotificationDetails platformDetails = NotificationDetails(android: androidDetails);
+    const NotificationDetails platformDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: DarwinNotificationDetails(),
+    );
     await _flutterLocalNotificationsPlugin.show(
       id ?? ('$title|$body'.hashCode & 0x7fffffff),
       title,

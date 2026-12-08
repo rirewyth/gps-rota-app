@@ -2,7 +2,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import '../storage_helper.dart';
@@ -73,7 +72,11 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     }
 
     // 2. Ardından AdService başlat (onay yoksa kişiselleştirilmemiş reklam modu)
-    AdService().init(personalizedAds: finalPersonalized);
+    try {
+      AdService().init(personalizedAds: finalPersonalized);
+    } catch (e) {
+      debugPrint('AdService init skipped: $e');
+    }
 
     // 3. Son olarak navigasyona devam et
     await _navigateToNext();

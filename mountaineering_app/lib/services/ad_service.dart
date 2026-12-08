@@ -17,7 +17,10 @@ class AdService {
   bool _initialized = false;
   bool _personalizedAdsAllowed = false;
 
-  AdRequest _buildAdRequest() => AdRequest(nonPersonalizedAds: !_personalizedAdsAllowed);
+  AdRequest buildAdRequest() => AdRequest(nonPersonalizedAds: !_personalizedAdsAllowed);
+
+  // Backward-compatible alias inside class
+  AdRequest _buildAdRequest() => buildAdRequest();
 
   // Real Ad Unit IDs
   static const String _rewardedAdUnitIdAndroid = 'ca-app-pub-3676572486266282/9344128856';
@@ -61,11 +64,15 @@ class AdService {
 
   Future<void> init({bool personalizedAds = false}) async {
     _personalizedAdsAllowed = personalizedAds;
-    if (!_initialized) {
-      await MobileAds.instance.initialize();
-      _initialized = true;
+    try {
+      if (!_initialized) {
+        await MobileAds.instance.initialize();
+        _initialized = true;
+      }
+      loadRewardedAd(); // Ön yükleme yap
+    } catch (e) {
+      debugPrint('AdService init error (ignored): $e');
     }
-    loadRewardedAd(); // Ön yükleme yap
   }
 
   // --- Banner Ad ---

@@ -11,6 +11,7 @@ import 'package:latlong2/latlong.dart' as ll;
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mbx;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_state.dart';
 import '../utils/location_permission_helper.dart';
 import '../services/cloud_sync_service.dart';
@@ -361,15 +362,19 @@ class _HomeDashboardState extends State<HomeDashboard>
   }
 
   void _loadBannerAd() async {
-    final isPrem = await AdService.checkPremiumStatus();
-    if (mounted) setState(() => _isPremium = isPrem);
-    if (!isPrem) {
-      if (mounted) {
+    try {
+      final isPrem = await AdService.checkPremiumStatus();
+      if (mounted) setState(() => _isPremium = isPrem);
+      if (!isPrem && mounted) {
+        final prefs = await SharedPreferences.getInstance();
+        final personalized = prefs.getBool('ad_personalization_consent_v1') ?? false;
+        await AdService().init(personalizedAds: personalized);
+        if (!mounted) return;
         setState(() {
           _bannerAd = BannerAd(
             adUnitId: AdService().bannerAdUnitId,
             size: AdSize.banner,
-            request: const AdRequest(),
+            request: AdService().buildAdRequest(),
             listener: BannerAdListener(
               onAdLoaded: (ad) {
                 if (mounted) setState(() => _isBannerAdLoaded = true);
@@ -382,6 +387,8 @@ class _HomeDashboardState extends State<HomeDashboard>
           )..load();
         });
       }
+    } catch (e) {
+      debugPrint('Banner ad load skipped: $e');
     }
   }
 

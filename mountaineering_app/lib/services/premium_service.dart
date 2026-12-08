@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import '../screens/premium_screen.dart';
+import 'tactical_styles.dart';
 
 class PremiumService {
   static const String _premiumKey = 'is_premium';
@@ -278,7 +278,7 @@ class PremiumService {
             const SizedBox(height: 16),
             Text(
               'PRO ERİŞİM GEREKLİ',
-              style: GoogleFonts.shareTechMono(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold, letterSpacing: 1),
+              style: TacticalStyles.headline(color: Colors.white, size: 20, weight: FontWeight.bold, letterSpacing: 1),
             ),
           ],
         ),

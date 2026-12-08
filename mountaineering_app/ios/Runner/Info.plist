@@ -66,10 +66,6 @@
 			<string>audio</string>
 			<string>remote-notification</string>
 		</array>
-		<key>BGTaskSchedulerPermittedIdentifiers</key>
-		<array>
-			<string>dev.flutter.background.refresh</string>
-		</array>
 		<!-- AdMob App ID (Real) -->
 		<key>GADApplicationIdentifier</key>
 		<string>ca-app-pub-3676572486266282~8319289356</string>
@@ -123,6 +119,17 @@
 			<dict>
 				<key>SKAdNetworkIdentifier</key>
 				<string>cstr6suwn9.skadnetwork</string>
+			</dict>
+		</array>
+		<key>CFBundleURLTypes</key>
+		<array>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>com.googleusercontent.apps.537544685736-6gi7ef78t1nba6n2hmj0hq2e5efbk0h8</string>
+				</array>
 			</dict>
 		</array>
 		<key>UIStatusBarHidden</key>

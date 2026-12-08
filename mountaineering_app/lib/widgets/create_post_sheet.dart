@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/ad_service.dart';
 import '../services/tactical_styles.dart';
 
@@ -119,7 +118,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                 children: [
                   const Icon(Icons.add_box_outlined, color: kOrange, size: 22),
                   const SizedBox(width: 8),
-                  Text('Yeni Gönderi', style: GoogleFonts.plusJakartaSans(color: TacticalStyles.kOnSurface, fontSize: 19, fontWeight: FontWeight.w700)),
+                  Text('Yeni Gönderi', style: TacticalStyles.headline(color: TacticalStyles.kOnSurface, size: 19, weight: FontWeight.w700)),
                   const Spacer(),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -128,7 +127,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: kOrange.withOpacity(0.35)),
                     ),
-                    child: Text('Fotoğraf isteğe bağlı', style: GoogleFonts.inter(color: kOrange, fontSize: 11, fontWeight: FontWeight.w600)),
+                    child: Text('Fotoğraf isteğe bağlı', style: TacticalStyles.body(color: kOrange, size: 11, weight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -160,9 +159,9 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                               child: const Icon(Icons.add_a_photo_outlined, color: kOrange, size: 28),
                             ),
                             const SizedBox(height: 10),
-                            Text('Fotoğraf Seç', style: GoogleFonts.plusJakartaSans(color: TacticalStyles.kOnSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+                            Text('Fotoğraf Seç', style: TacticalStyles.headline(color: TacticalStyles.kOnSurface, weight: FontWeight.w700, size: 14)),
                             const SizedBox(height: 4),
-                            Text('Galeriden seç', style: GoogleFonts.inter(color: TacticalStyles.kOnSurfaceVariant, fontSize: 12)),
+                            Text('Galeriden seç', style: TacticalStyles.body(color: TacticalStyles.kOnSurfaceVariant, size: 12)),
                           ],
                         )
                       : Stack(
@@ -196,10 +195,10 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                 ),
                 child: TextField(
                   controller: _postDescController,
-                  style: GoogleFonts.inter(color: TacticalStyles.kOnSurface, fontSize: 15),
+                  style: TacticalStyles.body(color: TacticalStyles.kOnSurface, size: 15),
                   decoration: InputDecoration(
                     hintText: 'Ne paylaşmak istiyorsunuz?',
-                    hintStyle: GoogleFonts.inter(color: TacticalStyles.kOutline),
+                    hintStyle: TacticalStyles.body(color: TacticalStyles.kOutline),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.all(16),
                   ),
@@ -227,7 +226,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                           children: [
                             const Icon(Icons.send_rounded, color: Colors.white, size: 20),
                             const SizedBox(width: 8),
-                            Text('Paylaş', style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
+                            Text('Paylaş', style: TacticalStyles.headline(color: Colors.white, weight: FontWeight.w700, size: 16)),
                           ],
                         ),
                 ),
