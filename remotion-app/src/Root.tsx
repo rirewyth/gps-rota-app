@@ -1,4 +1,5 @@
 import "./index.css";
+import React from "react";
 import { Composition, Folder } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { Logo } from "./HelloWorld/Logo";
@@ -21,6 +22,11 @@ import { RotaPlusUltimate } from "./RotaPlusUltimate";
 import ultimateData from "./ultimate_metadata.json";
 import { RotaPlusSosReel } from "./RotaPlusSosReel";
 import { RotaPlusReelStory } from "./RotaPlusReelStory";
+import {
+  ProReelId,
+  RotaPlusProReel,
+  getProReelDurationFrames,
+} from "./RotaPlusProReel";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -149,6 +155,20 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ episode: 2 }}
+      />
+      <Composition
+        id="RotaPlusProReel"
+        component={RotaPlusProReel as React.FC<Record<string, unknown>>}
+        durationInFrames={900}
+        calculateMetadata={({ props }) => ({
+          durationInFrames: getProReelDurationFrames(
+            (props?.episodeId as ProReelId) ?? "showcase01"
+          ),
+        })}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ episodeId: "showcase01" as const }}
       />
     </>
   );

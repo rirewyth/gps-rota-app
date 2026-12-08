@@ -138,7 +138,7 @@
     "status": "pending",
     "mediaType": "REELS",
     "videoUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-reel-07.mp4",
-    "caption": "Pilin az, yolun uzun olduğunda.\n\nRüzgar filtreli VOX sese duyarlı telsiz ve ultra güç tasarrufu moduyla ekibinle iletişimde kal.\n\nROTA+ — Her koşulda yanında:\nhttps://acildurumapp.com\n\n#RotaPlus #Telsiz #DoğaYürüyüşü #Trekking #Dağcılık",
+    "caption": "Uzun parkurda ekibinle aynı ekranda kal.\n\nSesli telsiz, ekip odaları ve şebekesiz erişebileceğin çevrimdışı ilk yardım & dağcılık rehberi ROTA+'da tek merkezde.\n\nROTA+ ile her koşulda hazırlıklı ol:\nhttps://acildurumapp.com\n\n#RotaPlus #Telsiz #DoğaYürüyüşü #Trekking #Dağcılık",
     "scheduledAt": "2026-12-09T20:00:00+03:00"
   },
   {
@@ -194,5 +194,13 @@
     "postedAt": "2026-12-07T11:39:02.599Z",
     "igMediaId": "18085219490340754",
     "error": null
+  },
+  {
+    "id": "rota-showcase-reel-01",
+    "status": "pending",
+    "mediaType": "REELS",
+    "videoUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-showcase-reel-01.mp4",
+    "caption": "Doğaya ya da yola çıkmadan önce hazırlığın tek merkezde olsun.\n\nROTA+ ile bölgenin çevrimdışı haritasını indir; rakım, barometrik basınç ve rotanı tek ekrandan izle. Zor bir anda tek dokunuşla GPS koordinatını acil kişilerine ilet, onaylı hareketsizlik sensörünü ve afet araçlarını önceden hazırla.\n\nNot: ROTA+ bir hazırlık ve iletişim desteğidir; 112 ve AFAD'ın yerine geçmez.\n\nApp Store ve Google Play'de ücretsiz indir:\nhttps://acildurumapp.com\n\n#RotaPlus #Dağcılık #AfetHazırlığı #ÇevrimdışıHarita #Trekking",
+    "scheduledAt": "2026-12-08T17:10:00+03:00"
   }
 ]

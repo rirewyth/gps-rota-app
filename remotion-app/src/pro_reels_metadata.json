@@ -1,0 +1,68 @@
+{
+  "showcase01": {
+    "s1": {
+      "text": "Doğaya ya da yola çıkmadan önce, hazırlığın tek merkezde olsun.",
+      "durationSec": 4.8,
+      "file": "rotaplus/pro_reels/showcase01_s1.mp3"
+    },
+    "s2": {
+      "text": "Rota Plus ile bölgenin çevrimdışı haritasını indir; rakım, basınç ve rotanı tek ekrandan takip et.",
+      "durationSec": 7.08,
+      "file": "rotaplus/pro_reels/showcase01_s2.mp3"
+    },
+    "s3": {
+      "text": "Zor bir anda tek dokunuşla GPS koordinatını acil kişilerine ilet; onaylı hareketsizlik sensörünü ve afet araçlarını önceden hazırla.",
+      "durationSec": 8.832,
+      "file": "rotaplus/pro_reels/showcase01_s3.mp3"
+    },
+    "s4": {
+      "text": "Hazırlık yola çıkmadan başlar. Rota Plus'ı App Store ve Google Play'den indir.",
+      "durationSec": 6.888,
+      "file": "rotaplus/pro_reels/showcase01_s4.mp3"
+    }
+  },
+  "ep06": {
+    "s1": {
+      "text": "Acil bir anda saniyeler değerlidir; kritik bilgilerin önceden hazır olsun.",
+      "durationSec": 5.352,
+      "file": "rotaplus/pro_reels/ep06_s1.mp3"
+    },
+    "s2": {
+      "text": "Acil kimlik kartına kan grubunu, alerjilerini ve kullandığın ilaçları kaydet.",
+      "durationSec": 5.616,
+      "file": "rotaplus/pro_reels/ep06_s2.mp3"
+    },
+    "s3": {
+      "text": "Hızlı SOS ve Güvendeyim araçlarıyla kayıtlı kişilerine güncel koordinatını ilet.",
+      "durationSec": 5.472,
+      "file": "rotaplus/pro_reels/ep06_s3.mp3"
+    },
+    "s4": {
+      "text": "Küçük bir hazırlık büyük fark yaratır. Profilini Rota Plus'ta hemen güncelle.",
+      "durationSec": 6.384,
+      "file": "rotaplus/pro_reels/ep06_s4.mp3"
+    }
+  },
+  "ep07": {
+    "s1": {
+      "text": "Uzun bir parkurda veya ekip yürüyüşünde bağlantıyı korumak her zaman kritik.",
+      "durationSec": 5.376,
+      "file": "rotaplus/pro_reels/ep07_s1.mp3"
+    },
+    "s2": {
+      "text": "Sesli telsiz ve ekip odalarıyla yürüyüş grubunla aynı ekranda kal.",
+      "durationSec": 4.848,
+      "file": "rotaplus/pro_reels/ep07_s2.mp3"
+    },
+    "s3": {
+      "text": "Çevrimdışı ilk yardım ve dağcılık rehberiyle doğru adımlara şebeke olmadan da eriş.",
+      "durationSec": 5.76,
+      "file": "rotaplus/pro_reels/ep07_s3.mp3"
+    },
+    "s4": {
+      "text": "Her koşulda hazırlıklı ol. Rota Plus'ı App Store ve Google Play'den indir.",
+      "durationSec": 6.504,
+      "file": "rotaplus/pro_reels/ep07_s4.mp3"
+    }
+  }
+}
