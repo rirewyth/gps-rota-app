@@ -1,22 +1,24 @@
 import UIKit
 import Flutter
 import MessageUI
-import flutter_local_notifications
 
-@UIApplicationMain
-@objc class AppDelegate: FlutterAppDelegate, MFMessageComposeViewControllerDelegate {
-  
+@main
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, MFMessageComposeViewControllerDelegate {
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-    if let messenger = (window?.rootViewController as? FlutterViewController)?.binaryMessenger
-        ?? self.registrar(forPlugin: "RotaSmsChannel")?.messenger() {
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RotaSmsChannel") {
       let smsChannel = FlutterMethodChannel(
         name: "com.rotaplus.emniyetteyim/sms",
-        binaryMessenger: messenger
+        binaryMessenger: registrar.messenger()
       )
 
       smsChannel.setMethodCallHandler({
@@ -34,8 +36,6 @@ import flutter_local_notifications
         }
       })
     }
-
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
   
   private var flutterResult: FlutterResult?
