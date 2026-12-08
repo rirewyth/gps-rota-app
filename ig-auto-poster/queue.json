@@ -100,11 +100,14 @@
   },
   {
     "id": "rota-reel-05",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "REELS",
     "videoUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-reel-05.mp4",
     "caption": "İnternet yok. Şebeke yok. Ama doğru bilgi yanında.\n\nDonma, hipotermi, dağda kaybolma ve deprem protokolleri tamamen çevrimdışı olarak cebinde.\n\nROTA+ — Doğru bilgi en güçlü ekipmandır:\nhttps://acildurumapp.com\n\n#RotaPlus #İlkYardım #HayattaKalma #AfetHazırlığı #Outdoor",
-    "scheduledAt": "2026-12-07T20:00:00+03:00"
+    "scheduledAt": "2026-12-07T20:00:00+03:00",
+    "postedAt": "2026-12-08T05:36:30.942Z",
+    "igMediaId": "18120655429999686",
+    "error": null
   },
   {
     "id": "rota-series-05",
