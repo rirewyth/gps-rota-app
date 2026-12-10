@@ -133,11 +133,14 @@
   },
   {
     "id": "rota-series-06",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-06.jpg",
     "caption": "Sağlık bilgin tek dokunuşta.\n\nAcil medikal künyene kan grubunu, alerjilerini ve güncel kullandığın ilaçları önceden ekle. Müdahale anında küçük bir hazırlık büyük fark yaratır.\n\nROTA+ profilini hemen güncelle:\nhttps://acildurumapp.com\n\n#RotaPlus #AcilSağlık #Güvenlik #Dağcılık #AfetHazırlığı",
-    "scheduledAt": "2026-12-09T12:30:00+03:00"
+    "scheduledAt": "2026-12-09T12:30:00+03:00",
+    "postedAt": "2026-12-10T00:16:22.124Z",
+    "igMediaId": "17904911520678805",
+    "error": null
   },
   {
     "id": "rota-reel-07",
