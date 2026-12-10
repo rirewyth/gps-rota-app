@@ -144,11 +144,14 @@
   },
   {
     "id": "rota-reel-07",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "REELS",
     "videoUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-reel-07.mp4",
     "caption": "Uzun parkurda ekibinle aynı ekranda kal.\n\nSesli telsiz, ekip odaları ve şebekesiz erişebileceğin çevrimdışı ilk yardım & dağcılık rehberi ROTA+'da tek merkezde.\n\nROTA+ ile her koşulda hazırlıklı ol:\nhttps://acildurumapp.com\n\n#RotaPlus #Telsiz #DoğaYürüyüşü #Trekking #Dağcılık",
-    "scheduledAt": "2026-12-09T20:00:00+03:00"
+    "scheduledAt": "2026-12-09T20:00:00+03:00",
+    "postedAt": "2026-12-10T06:43:41.794Z",
+    "igMediaId": "18122106896019123",
+    "error": null
   },
   {
     "id": "rota-series-07",
