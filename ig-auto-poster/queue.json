@@ -155,11 +155,14 @@
   },
   {
     "id": "rota-series-07",
-    "status": "pending",
+    "status": "posted",
     "mediaType": "IMAGE",
     "imageUrl": "https://raw.githubusercontent.com/rirewyth/gps-rota-app/main/ig-auto-poster/media/rota-series-07.jpg",
     "caption": "Uzun parkurda kesintisiz güç.\n\nRüzgar filtreli VOX sese duyarlı telsiz ve ultra güç tasarrufu moduyla pilini koru, arka planda rota kaydını sürdür ve ekiple iletişimde kal.\n\nROTA+ — Her koşulda yanında.\nhttps://acildurumapp.com\n\n#RotaPlus #Telsiz #DoğaYürüyüşü #Trekking #Dağcılık",
-    "scheduledAt": "2026-12-10T12:30:00+03:00"
+    "scheduledAt": "2026-12-10T12:30:00+03:00",
+    "postedAt": "2026-12-11T02:48:19.248Z",
+    "igMediaId": "17891220789652714",
+    "error": null
   },
   {
     "id": "rota-pinned-03-harita-ekip",
