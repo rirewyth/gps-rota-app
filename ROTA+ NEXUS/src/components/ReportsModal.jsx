@@ -26,9 +26,12 @@ export default function ReportsModal({
   onClose = () => {},
   reports = [],
   users = [],
-  onCenterReport = () => {}
+  onCenterReport = () => {},
+  authUser = null,
+  onOpenAdminLogin = () => {}
 }) {
   const [authNeeded, setAuthNeeded] = useState(!isNexusAuthenticated());
+  const showAuthPrompt = authNeeded || !authUser || authUser.isAnonymous;
   const [errMsg, setErrMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [dispatchingReportId, setDispatchingReportId] = useState(null);
@@ -171,17 +174,25 @@ export default function ReportsModal({
         </div>
 
         <div className="p-5 overflow-y-auto space-y-3 flex-1">
-          {authNeeded && (
-            <div className="p-3 bg-amber-950/40 border border-amber-500/50 flex items-center justify-between gap-3">
+          {showAuthPrompt && (
+            <div className="p-3 bg-amber-950/40 border border-amber-500/50 flex flex-wrap items-center justify-between gap-3">
               <span className="text-[11px] font-mono text-amber-200">
-                İhbarları görüntülemek ve durum güncellemek için Admin hesabınızla oturum açın:
+                İhbarları görüntülemek ve yönetmek için yetkili Admin hesabıyla (Google veya E-posta/Şifre) oturum açın:
               </span>
-              <button
-                onClick={handleGoogleAuth}
-                className="bg-white hover:bg-slate-200 text-black font-bold text-[11px] font-mono px-3 py-1.5 shrink-0 cursor-pointer"
-              >
-                GOOGLE İLE GİRİŞ YAP
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={onOpenAdminLogin}
+                  className="bg-[#00E5FF]/20 hover:bg-[#00E5FF]/30 border border-[#00E5FF] text-[#00E5FF] font-bold text-[11px] font-mono px-3 py-1.5 cursor-pointer"
+                >
+                  E-POSTA / ŞİFRE İLE GİRİŞ
+                </button>
+                <button
+                  onClick={handleGoogleAuth}
+                  className="bg-white hover:bg-slate-200 text-black font-bold text-[11px] font-mono px-3 py-1.5 cursor-pointer"
+                >
+                  GOOGLE İLE GİRİŞ YAP
+                </button>
+              </div>
             </div>
           )}
 

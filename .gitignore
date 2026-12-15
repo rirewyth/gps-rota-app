@@ -30,3 +30,9 @@ website/
 **/*.mp4
 **/*.so
 **/*.jar
+
+# Secrets & local Firebase credentials
+**/service-account.json
+**/.env
+**/.env.*
+!**/.env.example

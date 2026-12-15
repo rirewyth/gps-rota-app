@@ -13,11 +13,14 @@ import TeamMessageModal from './components/TeamMessageModal';
 import ReportsModal from './components/ReportsModal';
 import PinModal from './components/PinModal';
 import NexusRadioModal from './components/NexusRadioModal';
+import AdminLoginModal from './components/AdminLoginModal';
 import {
   subscribeToFirebaseUsers,
   subscribeToFirebaseReports,
   subscribeToNexusPins,
-  subscribeToTeams
+  subscribeToTeams,
+  subscribeToAuthState,
+  isNexusAdminUser
 } from './firebase';
 import { soundFx } from './audio';
 import { 
@@ -43,6 +46,8 @@ export default function App() {
   const [nexusPins, setNexusPins] = useState([]);
   const [isRadioModalOpen, setIsRadioModalOpen] = useState(false);
   const [firebaseTeams, setFirebaseTeams] = useState([]);
+  const [authUser, setAuthUser] = useState(null);
+  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(true); // Default muted so no screaming on load
   const [dbStatus, setDbStatus] = useState({ status: 'CONNECTING', message: 'Firebase veritabanı bağlanıyor...' });
   const [logs, setLogs] = useState([
@@ -121,9 +126,22 @@ export default function App() {
   }, [addLog, isMuted]);
 
   useEffect(() => {
-    const unsubReports = subscribeToFirebaseReports((list) => {
-      setReports(list);
+    const unsubAuth = subscribeToAuthState((user) => {
+      setAuthUser(user);
     });
+    return () => unsubAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!authUser) return;
+    let unsubReports = () => {};
+    if (isNexusAdminUser(authUser)) {
+      unsubReports = subscribeToFirebaseReports((list) => {
+        setReports(list);
+      });
+    } else {
+      setReports([]);
+    }
     const unsubPins = subscribeToNexusPins((list) => {
       setNexusPins(list);
     });
@@ -135,7 +153,7 @@ export default function App() {
       unsubPins();
       unsubTeams();
     };
-  }, []);
+  }, [authUser?.uid, authUser?.isAnonymous]);
 
   // Compute users with local test overrides
   const users = useMemo(() => {
@@ -430,6 +448,8 @@ export default function App() {
         pinsCount={nexusPins.length}
         onOpenRadio={() => setIsRadioModalOpen(true)}
         dispatchedTeamsCount={teams.length}
+        authUser={authUser}
+        onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
       />
 
       {/* MAIN VIEWPORT LAYOUT: DOCKED LEFT + CENTER (MAP + REPLAY + LOGS) + DOCKED RIGHT */}
@@ -585,6 +605,15 @@ export default function App() {
         reports={reports}
         users={users}
         onCenterReport={(coords) => setTargetCoords({ coords, zoom: 15, timestamp: Date.now() })}
+        authUser={authUser}
+        onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
+      />
+
+      {/* ADMİN / KOMUTA GİRİŞ MODALI */}
+      <AdminLoginModal
+        isOpen={isAdminLoginOpen}
+        onClose={() => setIsAdminLoginOpen(false)}
+        authUser={authUser}
       />
 
       {/* NEXUS PİN EKLEME MODALI */}

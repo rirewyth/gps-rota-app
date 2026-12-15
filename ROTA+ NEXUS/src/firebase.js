@@ -1,5 +1,13 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, signInAnonymously, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import {
+  getAuth,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut
+} from 'firebase/auth';
 import { 
   getFirestore, 
   collection, 
@@ -227,8 +235,26 @@ export function subscribeToFirebaseUsers(onUsersUpdate, onStatusChange, onIncomi
   };
 }
 
+export const ADMIN_EMAILS = [
+  'sercanoral65@gmail.com',
+  'keser.bora@yandex.com',
+  'bekirborakeser@gmail.com',
+];
+
 export function isNexusAuthenticated() {
-  return Boolean(auth.currentUser);
+  return Boolean(auth.currentUser && !auth.currentUser.isAnonymous);
+}
+
+export function isNexusAdminUser(user = auth.currentUser) {
+  if (!user || user.isAnonymous) return false;
+  const email = (user.email || '').toLowerCase();
+  return ADMIN_EMAILS.includes(email);
+}
+
+export function subscribeToAuthState(callback) {
+  return onAuthStateChanged(auth, (user) => {
+    callback(user || null);
+  });
 }
 
 export async function signInNexusCommander(email, password) {
@@ -240,6 +266,13 @@ export async function signInNexusWithGoogle() {
   const provider = new GoogleAuthProvider();
   const cred = await signInWithPopup(auth, provider);
   return cred.user;
+}
+
+export async function signOutNexus() {
+  await signOut(auth);
+  try {
+    await signInAnonymously(auth);
+  } catch (_) {}
 }
 
 /**
@@ -420,14 +453,20 @@ export async function verifyAndPinReport(report) {
 
 export function subscribeToNexusPins(onPinsUpdate) {
   let active = true;
-  const unsub = onSnapshot(collection(db, 'nexus_pins'), (snap) => {
-    if (!active) return;
-    const pins = snap.docs
-      .map((d) => ({ id: d.id, ...d.data(), tsSec: getTimestampSeconds(d.data().timestamp) }))
-      .filter((p) => typeof p.lat === 'number' && typeof p.lng === 'number')
-      .sort((a, b) => b.tsSec - a.tsSec);
-    onPinsUpdate(pins);
-  });
+  const unsub = onSnapshot(
+    collection(db, 'nexus_pins'),
+    (snap) => {
+      if (!active) return;
+      const pins = snap.docs
+        .map((d) => ({ id: d.id, ...d.data(), tsSec: getTimestampSeconds(d.data().timestamp) }))
+        .filter((p) => typeof p.lat === 'number' && typeof p.lng === 'number')
+        .sort((a, b) => b.tsSec - a.tsSec);
+      onPinsUpdate(pins);
+    },
+    (err) => {
+      console.warn('Pins listener note:', err.message);
+    }
+  );
   return () => {
     active = false;
     unsub();
@@ -459,15 +498,21 @@ export async function deleteNexusPin(pinId) {
 
 export function subscribeToTeams(onTeamsUpdate) {
   let active = true;
-  const unsub = onSnapshot(collection(db, 'teams'), (snap) => {
-    if (!active) return;
-    const teams = snap.docs.map((d) => ({
-      id: d.id,
-      name: d.data().name || d.data().teamName || d.id,
-      ...d.data(),
-    }));
-    onTeamsUpdate(teams);
-  });
+  const unsub = onSnapshot(
+    collection(db, 'teams'),
+    (snap) => {
+      if (!active) return;
+      const teams = snap.docs.map((d) => ({
+        id: d.id,
+        name: d.data().name || d.data().teamName || d.id,
+        ...d.data(),
+      }));
+      onTeamsUpdate(teams);
+    },
+    (err) => {
+      console.warn('Teams listener note:', err.message);
+    }
+  );
   return () => {
     active = false;
     unsub();
