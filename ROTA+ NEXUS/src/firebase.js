@@ -236,6 +236,9 @@ export const ADMIN_EMAILS = [
   'bekirborakeser@gmail.com',
 ];
 
+// Firebase Admin olmadan Nexus'a tam erişebilecek operatör e-postaları
+export const NEXUS_OPERATOR_EMAILS = [];
+
 export function isNexusAuthenticated() {
   return Boolean(auth.currentUser && !auth.currentUser.isAnonymous);
 }
@@ -246,15 +249,33 @@ export function isNexusAdminUser(user = auth.currentUser) {
   return ADMIN_EMAILS.includes(email);
 }
 
-export async function verifyNexusAdminAccess(user) {
-  if (!user || user.isAnonymous) return false;
-  if (isNexusAdminUser(user)) return true;
+export async function verifyNexusAccess(user) {
+  if (!user || user.isAnonymous) return { allowed: false, isAdmin: false };
+  const email = (user.email || '').toLowerCase();
+  if (ADMIN_EMAILS.includes(email)) return { allowed: true, isAdmin: true };
+
+  let isAdminFlag = false;
+  let hasOperatorFlag = NEXUS_OPERATOR_EMAILS.map((e) => e.toLowerCase()).includes(email);
+
   try {
-    const snap = await getDoc(doc(db, 'users', user.uid));
-    return Boolean(snap.exists() && snap.data()?.is_admin === true);
-  } catch {
-    return false;
-  }
+    const userSnap = await getDoc(doc(db, 'users', user.uid));
+    if (userSnap.exists()) {
+      const d = userSnap.data();
+      if (d?.is_admin === true) isAdminFlag = true;
+      if (d?.nexus_access === true) hasOperatorFlag = true;
+    }
+  } catch (_) {}
+
+  if (isAdminFlag) return { allowed: true, isAdmin: true };
+
+  try {
+    const wsSnap = await getDoc(doc(db, 'workspace_members', user.uid));
+    if (wsSnap.exists() && wsSnap.data()?.status !== 'Pasif') {
+      hasOperatorFlag = true;
+    }
+  } catch (_) {}
+
+  return { allowed: hasOperatorFlag, isAdmin: false };
 }
 
 export function subscribeToAuthState(callback) {
@@ -263,23 +284,23 @@ export function subscribeToAuthState(callback) {
       if (user?.isAnonymous) {
         try { await signOut(auth); } catch (_) {}
       }
-      callback(null, false);
+      callback(null, { allowed: false, isAdmin: false });
       return;
     }
-    const allowed = await verifyNexusAdminAccess(user);
-    if (!allowed) {
+    const access = await verifyNexusAccess(user);
+    if (!access.allowed) {
       try { await signOut(auth); } catch (_) {}
-      callback(null, false);
+      callback(null, { allowed: false, isAdmin: false });
       return;
     }
-    callback(user, true);
+    callback(user, access);
   });
 }
 
 export async function signInNexusCommander(email, password) {
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-  const allowed = await verifyNexusAdminAccess(cred.user);
-  if (!allowed) {
+  const access = await verifyNexusAccess(cred.user);
+  if (!access.allowed) {
     await signOut(auth);
     throw new Error('Yetkisiz hesap. Komuta erişimi yok.');
   }
@@ -289,8 +310,8 @@ export async function signInNexusCommander(email, password) {
 export async function signInNexusWithGoogle() {
   const provider = new GoogleAuthProvider();
   const cred = await signInWithPopup(auth, provider);
-  const allowed = await verifyNexusAdminAccess(cred.user);
-  if (!allowed) {
+  const access = await verifyNexusAccess(cred.user);
+  if (!access.allowed) {
     await signOut(auth);
     throw new Error('Yetkisiz hesap. Komuta erişimi yok.');
   }

@@ -12,6 +12,7 @@ export default function AdminLoginModal({
   isGate = false,
   onClose = () => {},
   authUser = null,
+  isFirebaseAdmin = false,
 }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -97,8 +98,12 @@ export default function AdminLoginModal({
             <div className="p-3.5 bg-[#02050D] border border-emerald-500/40 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-mono text-slate-400 uppercase">AKTİF OTURUM</span>
-                <span className="px-2 py-0.5 text-[10px] font-mono font-bold border bg-emerald-950/70 border-emerald-400 text-emerald-300">
-                  YETKİLİ
+                <span className={`px-2 py-0.5 text-[10px] font-mono font-bold border ${
+                  isFirebaseAdmin
+                    ? 'bg-emerald-950/70 border-emerald-400 text-emerald-300'
+                    : 'bg-cyan-950/70 border-cyan-400 text-cyan-300'
+                }`}>
+                  {isFirebaseAdmin ? 'ADMİN' : 'OPERATÖR'}
                 </span>
               </div>
               <div className="text-xs font-mono font-bold text-white break-all">

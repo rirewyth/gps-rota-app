@@ -47,6 +47,7 @@ export default function App() {
   const [firebaseTeams, setFirebaseTeams] = useState([]);
   const [authUser, setAuthUser] = useState(null);
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [isFirebaseAdmin, setIsFirebaseAdmin] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(true); // Default muted so no screaming on load
@@ -95,11 +96,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsubAuth = subscribeToAuthState((user, allowed) => {
+    const unsubAuth = subscribeToAuthState((user, access) => {
       setAuthUser(user);
-      setIsAuthorized(Boolean(allowed));
+      setIsAuthorized(Boolean(access?.allowed));
+      setIsFirebaseAdmin(Boolean(access?.isAdmin));
       setAuthReady(true);
-      if (!allowed) {
+      if (!access?.allowed) {
         setRawUsers([]);
         setReports([]);
         setNexusPins([]);
@@ -139,9 +141,14 @@ export default function App() {
       }
     );
 
-    const unsubReports = subscribeToFirebaseReports((list) => {
-      setReports(list);
-    });
+    let unsubReports = () => {};
+    if (isFirebaseAdmin) {
+      unsubReports = subscribeToFirebaseReports((list) => {
+        setReports(list);
+      });
+    } else {
+      setReports([]);
+    }
     const unsubPins = subscribeToNexusPins((list) => {
       setNexusPins(list);
     });
@@ -155,7 +162,7 @@ export default function App() {
       unsubPins();
       unsubTeams();
     };
-  }, [isAuthorized, addLog, isMuted]);
+  }, [isAuthorized, isFirebaseAdmin, addLog, isMuted]);
 
   // Compute users with local test overrides
   const users = useMemo(() => {
@@ -468,6 +475,7 @@ export default function App() {
         onOpenRadio={() => setIsRadioModalOpen(true)}
         dispatchedTeamsCount={teams.length}
         authUser={authUser}
+        isFirebaseAdmin={isFirebaseAdmin}
         onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
       />
 
@@ -625,6 +633,7 @@ export default function App() {
         users={users}
         onCenterReport={(coords) => setTargetCoords({ coords, zoom: 15, timestamp: Date.now() })}
         authUser={authUser}
+        isFirebaseAdmin={isFirebaseAdmin}
         onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
       />
 
@@ -633,6 +642,7 @@ export default function App() {
         isOpen={isAdminLoginOpen}
         onClose={() => setIsAdminLoginOpen(false)}
         authUser={authUser}
+        isFirebaseAdmin={isFirebaseAdmin}
       />
 
       {/* NEXUS PİN EKLEME MODALI */}

@@ -35,6 +35,7 @@ export default function Header({
   onOpenRadio = () => {},
   dispatchedTeamsCount = 3,
   authUser = null,
+  isFirebaseAdmin = false,
   onOpenAdminLogin = () => {}
 }) {
   const [time, setTime] = useState(new Date());
@@ -183,7 +184,7 @@ export default function Header({
           title={authUser && !authUser.isAnonymous ? `Aktif Komuta: ${authUser.email || 'Admin'}` : 'Yetkili Admin Girişi (Google / E-posta)'}
         >
           <ShieldCheck className="w-3 h-3" />
-          <span>{authUser && !authUser.isAnonymous ? 'ADMİN AKTİF' : 'KOMUTA GİRİŞİ'}</span>
+          <span>{authUser && !authUser.isAnonymous ? (isFirebaseAdmin ? 'ADMİN AKTİF' : 'OPERATÖR') : 'KOMUTA GİRİŞİ'}</span>
         </button>
 
         {/* SOS STATUS BADGE */}

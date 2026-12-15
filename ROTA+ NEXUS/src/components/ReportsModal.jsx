@@ -28,6 +28,7 @@ export default function ReportsModal({
   users = [],
   onCenterReport = () => {},
   authUser = null,
+  isFirebaseAdmin = false,
   onOpenAdminLogin = () => {}
 }) {
   const [authNeeded, setAuthNeeded] = useState(!isNexusAuthenticated());
@@ -174,6 +175,12 @@ export default function ReportsModal({
         </div>
 
         <div className="p-5 overflow-y-auto space-y-3 flex-1">
+          {!showAuthPrompt && !isFirebaseAdmin && (
+            <div className="p-3 bg-cyan-950/40 border border-cyan-500/40 text-[11px] font-mono text-cyan-200">
+              Operatör hesabıyla bağlısınız. Afet İhbarları (kişisel telefon/adres kayıtları) yalnızca Firebase Admin yetkisine sahip hesaplara görüntülenir.
+            </div>
+          )}
+
           {showAuthPrompt && (
             <div className="p-3 bg-amber-950/40 border border-amber-500/50 flex flex-wrap items-center justify-between gap-3">
               <span className="text-[11px] font-mono text-amber-200">
