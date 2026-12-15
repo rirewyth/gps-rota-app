@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, ShieldCheck, LogOut, Mail, Lock, CheckCircle2, AlertTriangle } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, ShieldCheck, LogOut, Mail, Lock, CheckCircle2, AlertTriangle, Volume2, VolumeX } from 'lucide-react';
 import {
   signInNexusCommander,
   signInNexusWithGoogle,
@@ -18,8 +18,47 @@ export default function AdminLoginModal({
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
+  const [videoMuted, setVideoMuted] = useState(false);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen || !isGate) return;
+    const vid = videoRef.current;
+    if (!vid) return;
+
+    vid.volume = 0.14;
+    vid.muted = false;
+    vid.play().catch(() => {
+      // Browser blocked unmuted autoplay; start muted and unmute on first interaction
+      vid.muted = true;
+      setVideoMuted(true);
+      vid.play().catch(() => {});
+
+      const unlockAudio = () => {
+        if (!videoRef.current) return;
+        videoRef.current.volume = 0.14;
+        videoRef.current.muted = false;
+        videoRef.current.play().catch(() => {});
+        setVideoMuted(false);
+        window.removeEventListener('pointerdown', unlockAudio);
+        window.removeEventListener('keydown', unlockAudio);
+      };
+      window.addEventListener('pointerdown', unlockAudio, { once: true });
+      window.addEventListener('keydown', unlockAudio, { once: true });
+    });
+  }, [isOpen, isGate]);
 
   if (!isOpen) return null;
+
+  const toggleVideoMute = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    const nextMuted = !videoMuted;
+    vid.volume = 0.14;
+    vid.muted = nextMuted;
+    if (!nextMuted) vid.play().catch(() => {});
+    setVideoMuted(nextMuted);
+  };
 
   const isSignedInReal = Boolean(authUser && !authUser.isAnonymous);
 
@@ -70,7 +109,29 @@ export default function AdminLoginModal({
     <div className={`fixed inset-0 z-[1100] flex items-center justify-center p-4 font-tactical select-none ${
       isGate ? 'bg-[#02040A]' : 'bg-black/80 backdrop-blur-sm'
     }`}>
-      <div className="w-full max-w-md bg-[#040814] border border-[#00E5FF]/60 shadow-[0_0_45px_rgba(0,229,255,0.2)] flex flex-col">
+      {isGate && (
+        <>
+          <video
+            ref={videoRef}
+            src="./bg-login.mp4"
+            autoPlay
+            loop
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none"
+          />
+          <div className="absolute inset-0 bg-[#02040A]/55 pointer-events-none" />
+          <button
+            type="button"
+            onClick={toggleVideoMute}
+            className="fixed bottom-4 right-4 z-[1120] px-2.5 py-1.5 bg-[#040814]/85 border border-[#00E5FF]/40 text-cyan-300 hover:text-white font-mono text-[10px] font-bold flex items-center gap-1.5 cursor-pointer"
+            title="Arka plan video sesini aç/kapat"
+          >
+            {videoMuted ? <VolumeX className="w-3.5 h-3.5 text-slate-400" /> : <Volume2 className="w-3.5 h-3.5 text-[#00E5FF]" />}
+            <span>{videoMuted ? 'SES: KAPALI' : 'SES: KISIK'}</span>
+          </button>
+        </>
+      )}
+      <div className="relative z-10 w-full max-w-md bg-[#040814]/92 backdrop-blur-md border border-[#00E5FF]/60 shadow-[0_0_45px_rgba(0,229,255,0.2)] flex flex-col">
         <div className="px-5 py-3.5 border-b border-[#00E5FF]/30 bg-[#02050D] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-[#00E5FF]" />

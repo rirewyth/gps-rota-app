@@ -28,6 +28,9 @@ website/
 **/*.apk
 **/*.aab
 **/*.mp4
+!ROTA+ NEXUS/public/bg-login.mp4
+!ROTA+ NEXUS/dist/bg-login.mp4
+!nexus/bg-login.mp4
 **/*.so
 **/*.jar
 
