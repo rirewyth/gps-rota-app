@@ -19,8 +19,7 @@ import {
   subscribeToFirebaseReports,
   subscribeToNexusPins,
   subscribeToTeams,
-  subscribeToAuthState,
-  isNexusAdminUser
+  subscribeToAuthState
 } from './firebase';
 import { soundFx } from './audio';
 import { 
@@ -47,6 +46,8 @@ export default function App() {
   const [isRadioModalOpen, setIsRadioModalOpen] = useState(false);
   const [firebaseTeams, setFirebaseTeams] = useState([]);
   const [authUser, setAuthUser] = useState(null);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(true); // Default muted so no screaming on load
   const [dbStatus, setDbStatus] = useState({ status: 'CONNECTING', message: 'Firebase veritabanı bağlanıyor...' });
@@ -93,8 +94,24 @@ export default function App() {
     setLogs((prev) => [...prev.slice(-45), `[${timeStr}] ${msg}`]);
   }, []);
 
-  // 1. FIREBASE REAL-TIME SUBSCRIPTION
   useEffect(() => {
+    const unsubAuth = subscribeToAuthState((user, allowed) => {
+      setAuthUser(user);
+      setIsAuthorized(Boolean(allowed));
+      setAuthReady(true);
+      if (!allowed) {
+        setRawUsers([]);
+        setReports([]);
+        setNexusPins([]);
+        setFirebaseTeams([]);
+      }
+    });
+    return () => unsubAuth();
+  }, []);
+
+  // 1. FIREBASE REAL-TIME SUBSCRIPTION (ONLY WHEN AUTHORIZED)
+  useEffect(() => {
+    if (!isAuthorized) return;
     const unsubscribe = subscribeToFirebaseUsers(
       (realUsers) => {
         setRawUsers(realUsers);
@@ -122,38 +139,23 @@ export default function App() {
       }
     );
 
-    return () => unsubscribe();
-  }, [addLog, isMuted]);
-
-  useEffect(() => {
-    const unsubAuth = subscribeToAuthState((user) => {
-      setAuthUser(user);
+    const unsubReports = subscribeToFirebaseReports((list) => {
+      setReports(list);
     });
-    return () => unsubAuth();
-  }, []);
-
-  useEffect(() => {
-    if (!authUser) return;
-    let unsubReports = () => {};
-    if (isNexusAdminUser(authUser)) {
-      unsubReports = subscribeToFirebaseReports((list) => {
-        setReports(list);
-      });
-    } else {
-      setReports([]);
-    }
     const unsubPins = subscribeToNexusPins((list) => {
       setNexusPins(list);
     });
     const unsubTeams = subscribeToTeams((list) => {
       setFirebaseTeams(list);
     });
+
     return () => {
+      unsubscribe();
       unsubReports();
       unsubPins();
       unsubTeams();
     };
-  }, [authUser?.uid, authUser?.isAnonymous]);
+  }, [isAuthorized, addLog, isMuted]);
 
   // Compute users with local test overrides
   const users = useMemo(() => {
@@ -414,6 +416,23 @@ export default function App() {
     if (!focalCasualty || !focalCasualty.hasCoords) return null;
     return calculateSmartSearchCone(focalCasualty, smartConeParams);
   }, [focalCasualty, smartConeParams]);
+
+  if (!authReady) {
+    return (
+      <div className="w-screen h-screen bg-[#02040A] flex items-center justify-center font-mono text-xs text-cyan-400 tracking-widest select-none">
+        ROTA+ NEXUS // OTURUM KONTROL EDİLİYOR...
+      </div>
+    );
+  }
+
+  if (!isAuthorized) {
+    return (
+      <div className="relative w-screen h-screen bg-[#02040A] overflow-hidden select-none font-tactical">
+        <div className="absolute inset-0 tactical-scanline z-50 pointer-events-none" />
+        <AdminLoginModal isOpen={true} isGate={true} authUser={null} />
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-screen h-screen bg-[#02040A] overflow-hidden flex flex-col select-none font-tactical">

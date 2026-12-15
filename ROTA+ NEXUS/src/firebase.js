@@ -12,6 +12,7 @@ import {
   getFirestore, 
   collection, 
   doc,
+  getDoc,
   addDoc,
   deleteDoc,
   writeBatch,
@@ -90,12 +91,6 @@ export function subscribeToFirebaseUsers(onUsersUpdate, onStatusChange, onIncomi
   const connect = async () => {
     try {
       onStatusChange({ status: 'CONNECTING', message: 'Firebase rotaplus-cd84d bağlanılıyor...' });
-      
-      try {
-        await signInAnonymously(auth);
-      } catch (authErr) {
-        console.warn('Anonymous auth note:', authErr.message);
-      }
 
       const usersCol = collection(db, 'users');
       const unsubscribe = onSnapshot(usersCol, (snapshot) => {
@@ -251,28 +246,59 @@ export function isNexusAdminUser(user = auth.currentUser) {
   return ADMIN_EMAILS.includes(email);
 }
 
+export async function verifyNexusAdminAccess(user) {
+  if (!user || user.isAnonymous) return false;
+  if (isNexusAdminUser(user)) return true;
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    return Boolean(snap.exists() && snap.data()?.is_admin === true);
+  } catch {
+    return false;
+  }
+}
+
 export function subscribeToAuthState(callback) {
-  return onAuthStateChanged(auth, (user) => {
-    callback(user || null);
+  return onAuthStateChanged(auth, async (user) => {
+    if (!user || user.isAnonymous) {
+      if (user?.isAnonymous) {
+        try { await signOut(auth); } catch (_) {}
+      }
+      callback(null, false);
+      return;
+    }
+    const allowed = await verifyNexusAdminAccess(user);
+    if (!allowed) {
+      try { await signOut(auth); } catch (_) {}
+      callback(null, false);
+      return;
+    }
+    callback(user, true);
   });
 }
 
 export async function signInNexusCommander(email, password) {
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+  const allowed = await verifyNexusAdminAccess(cred.user);
+  if (!allowed) {
+    await signOut(auth);
+    throw new Error('Yetkisiz hesap. Komuta erişimi yok.');
+  }
   return cred.user;
 }
 
 export async function signInNexusWithGoogle() {
   const provider = new GoogleAuthProvider();
   const cred = await signInWithPopup(auth, provider);
+  const allowed = await verifyNexusAdminAccess(cred.user);
+  if (!allowed) {
+    await signOut(auth);
+    throw new Error('Yetkisiz hesap. Komuta erişimi yok.');
+  }
   return cred.user;
 }
 
 export async function signOutNexus() {
   await signOut(auth);
-  try {
-    await signInAnonymously(auth);
-  } catch (_) {}
 }
 
 /**
