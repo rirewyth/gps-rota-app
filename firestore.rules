@@ -143,10 +143,12 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Afet & Olay İhbarları (Ad, telefon, açık adres, IP içerir — yalnızca Admin okur/yönetir)
+    // Afet & Olay İhbarları (Admin veya Nexus Operatör yetkisi olanlar okur/yönetir)
     match /disaster_reports/{reportId} {
       allow create: if isSignedIn();
-      allow read, update, delete: if isAdmin();
+      allow read, update: if isAdmin() || isWorkspaceMember() ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nexus_access == true;
+      allow delete: if isAdmin();
     }
 
     // Engellenen IP Adresleri (Tekil kontrol: girişli kullanıcı; tüm liste/yazma: yalnızca Admin)

@@ -141,14 +141,9 @@ export default function App() {
       }
     );
 
-    let unsubReports = () => {};
-    if (isFirebaseAdmin) {
-      unsubReports = subscribeToFirebaseReports((list) => {
-        setReports(list);
-      });
-    } else {
-      setReports([]);
-    }
+    const unsubReports = subscribeToFirebaseReports((list) => {
+      setReports(list);
+    });
     const unsubPins = subscribeToNexusPins((list) => {
       setNexusPins(list);
     });
@@ -162,7 +157,7 @@ export default function App() {
       unsubPins();
       unsubTeams();
     };
-  }, [isAuthorized, isFirebaseAdmin, addLog, isMuted]);
+  }, [isAuthorized, addLog, isMuted]);
 
   // Compute users with local test overrides
   const users = useMemo(() => {
