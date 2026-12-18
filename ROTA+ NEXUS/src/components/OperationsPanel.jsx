@@ -198,7 +198,7 @@ export default function OperationsPanel({
                       {user.hasCoords ? `${user.lat.toFixed(2)}, ${user.lng.toFixed(2)}` : 'KONUMSUZ'}
                     </span>
                     <span className="flex items-center gap-1.5 text-slate-400">
-                      {user.altitude > 0 && <span>{user.altitude}m</span>}
+                      {user.altitude > 0 && <span>{Math.round(user.altitude)}m</span>}
                       <span className={user.battery < 25 ? 'text-red-400' : 'text-emerald-400'}>
                         %{user.battery}
                       </span>

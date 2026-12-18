@@ -27,7 +27,15 @@ import {
   calculateEtaMinutes
 } from '../utils/terrainMath';
 
+const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY || 'get_your_own_OpIi9ZULNHzrESv6T2vL';
+
 const MAP_LAYERS = {
+  MAPTILER_OUTDOOR: {
+    id: 'MAPTILER_OUTDOOR',
+    name: 'MapTiler Outdoor (Arazi)',
+    url: `https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key=${MAPTILER_KEY}`,
+    maxZoom: 20
+  },
   TOPO_ESRI: {
     id: 'TOPO_ESRI',
     name: 'ESRI Topo & Arazi',

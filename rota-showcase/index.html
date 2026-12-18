@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROTA+ Emniyetteyim — Deprem, Sel ve Doğada Güvenlik</title>
+  <meta name="description" content="ROTA+ Emniyetteyim: Deprem, sel ve doğada kaybolma durumları için çevrimdışı GPS takibi, 3D arazi risk analizi ve arka plan SOS güvenliği." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ROTA+ Emniyetteyim — Deprem, Sel ve Doğada Güvenlik" />
+  <meta property="og:description" content="Deprem, sel ve doğada kaybolma anlarında çevrimdışı GPS, 3D arazi risk simülasyonu ve arka plan SOS güvenliği." />
+  <meta property="og:image" content="/og-cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader" aria-label="Yükleniyor">
+    <div class="preloader-inner">
+      <div class="preloader-brand">ROTA<span>+</span></div>
+      <div class="preloader-bar-wrap">
+        <div class="preloader-bar" id="preloader-bar"></div>
+      </div>
+      <div class="preloader-meta">
+        <span id="preloader-status">SAHNELER HAZIRLANIYOR</span>
+        <span id="preloader-pct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimalist Sticky Navigation -->
+  <header class="site-header" id="site-header">
+    <a href="#hero-sequence" class="brand-mark" aria-label="ROTA+ Ana Sayfa">
+      ROTA<span>+</span>
+    </a>
+
+    <nav class="header-nav" aria-label="Bölümler">
+      <a href="#studio-reveal">Cihaz Demo</a>
+      <a href="#journey-track" data-journey-progress="0.25">Sistem Akışı</a>
+      <a href="#journey-track" data-journey-progress="0.50">3D Saha Planı</a>
+      <a href="#journey-track" data-journey-progress="0.74">Senaryolar</a>
+      <a href="#journey-track" data-journey-progress="0.97">SOS</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" title="Taktik ses efektlerini aç/kapat">
+        <span class="sound-dot"></span>
+        <span id="sound-label">SES: KAPALI</span>
+      </button>
+      <a href="#start-expedition" class="header-cta">Uygulamayı İndir</a>
+    </div>
+  </header>
+
+  <main id="smooth-wrapper">
+    <!-- ==========================================================
+         ACT 1: SCROLL-SCRUBBED CINEMATIC IMAGE SEQUENCE + RAIN FX
+         ========================================================== -->
+    <section id="hero-sequence" class="hero-sequence">
+      <div class="hero-sticky">
+        <canvas id="sequence-canvas" aria-label="ROTA+ doğa, afet ve SOS sekansı"></canvas>
+        <canvas id="hero-fx-canvas" aria-hidden="true"></canvas>
+
+        <!-- Floating telemetry HUD -->
+        <div class="hero-hud" id="hero-hud">
+          <div class="hud-chip">
+            <span class="hud-dot"></span>
+            <span id="hud-stage">SAHNE 01 / ZİRVE MONOLİTİ</span>
+          </div>
+          <div class="hud-coords">
+            <span id="hud-coord">40.9175° N &nbsp; 41.1583° E</span>
+            <span class="hud-sep">|</span>
+            <span id="hud-alt">İRTİFA 3.420 M</span>
+          </div>
+        </div>
+
+        <div class="scroll-cue" id="scroll-cue">
+          <span>KEŞFETMEK İÇİN KAYDIR</span>
+          <div class="scroll-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         ACT 2: STUDIO HANDOFF — INTERACTIVE CLICKABLE ROTA+ PHONE
+         ========================================================== -->
+    <section id="studio-reveal" class="studio-reveal">
+      <div class="studio-slash" aria-hidden="true"></div>
+      <div class="studio-stage">
+        <div class="studio-kicker">ROTA+ EMNİYETTEYİM • CANLI CİHAZ DENEYİMİ</div>
+        <h1 class="studio-headline" id="studio-headline">
+          <span>DEPREM, SEL VE DOĞADA</span>
+          <span class="accent-line">YALNIZ DEĞİLSİN.</span>
+        </h1>
+        <p class="studio-subcopy">
+          İndirmeden önce telefon ekranının üstünden <strong>SOS</strong>, <strong>Barometre Fırtına Testi</strong> ve <strong>Mors / Düdük</strong> modlarını doğrudan dene.
+        </p>
+
+        <div class="studio-device-wrap" id="studio-vehicle-wrap">
+          <div class="phone-interactive-badge">DOKUN VE DENE</div>
+          <img src="/assets/hero-04-phone-cutout.png" alt="ROTA+ Emniyetteyim Etkileşimli Telefon Arayüzü" class="studio-phone-img" />
+
+          <!-- Live Clickable Phone Screen Overlay -->
+          <div class="phone-live-screen" id="phone-live-screen">
+            <div class="pls-topbar">
+              <span class="pls-signal" id="pls-signal">OFFLINE HAZIR</span>
+              <button type="button" class="pls-battery-pill" id="pls-battery-btn" title="Kritik Pil (%4) Ultra Güç Modunu Dene">PİL %84</button>
+            </div>
+
+            <div class="pls-tabs" role="tablist">
+              <button type="button" class="pls-tab active" data-phone-tab="sos">SOS</button>
+              <button type="button" class="pls-tab" data-phone-tab="baro">BARO</button>
+              <button type="button" class="pls-tab" data-phone-tab="morse">DÜDÜK</button>
+              <button type="button" class="pls-tab" data-phone-tab="ar">AR</button>
+            </div>
+
+            <!-- Phone Tab: SOS -->
+            <div class="pls-pane active" id="pls-pane-sos">
+              <button type="button" class="pls-sos-btn" id="pls-sos-btn">
+                <span>SOS</span>
+                <small id="pls-sos-sub">DOKUN &amp; TEST ET</small>
+              </button>
+              <div class="pls-readout" id="pls-sos-readout">40.9175° N • 41.1583° E</div>
+            </div>
+
+            <!-- Phone Tab: Barometer -->
+            <div class="pls-pane" id="pls-pane-baro">
+              <div class="pls-baro-val" id="pls-baro-val">1013 hPa</div>
+              <div class="pls-baro-state" id="pls-baro-state">HAVA STABİL</div>
+              <button type="button" class="pls-action-btn" id="pls-baro-test">Basınç Düşüşü Testi</button>
+            </div>
+
+            <!-- Phone Tab: Whistle / Morse -->
+            <div class="pls-pane" id="pls-pane-morse">
+              <div class="pls-morse-lamp" id="pls-morse-lamp">MORS HAZIR</div>
+              <button type="button" class="pls-action-btn" id="pls-morse-btn">SOS Mors Işığı (... --- ...)</button>
+              <button type="button" class="pls-action-btn secondary" id="pls-whistle-btn">Enkaz Düdüğü Çal</button>
+            </div>
+
+            <!-- Phone Tab: AR Compass & Summit Viewfinder -->
+            <div class="pls-pane" id="pls-pane-ar">
+              <div class="pls-ar-viewport" id="pls-ar-viewport">
+                <div class="pls-ar-horizon" id="pls-ar-horizon">
+                  <span class="pls-ar-pin peak" id="pls-ar-pin-peak">KAÇKAR 3.420M</span>
+                  <span class="pls-ar-pin shelter" id="pls-ar-pin-shelter">SIĞINAK 420M</span>
+                </div>
+                <div class="pls-ar-crosshair"></div>
+                <div class="pls-ar-bearing" id="pls-ar-bearing">312° KB • EĞİM +2°</div>
+              </div>
+              <div class="pls-ar-hint">Ufku çevirmek için ekranda gezdir</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         ACT 3: HALDEN-STYLE DIAGONAL EDITORIAL STAGE (5 PANELS)
+         ========================================================== -->
+    <section id="journey-track" class="journey-track">
+      <div class="journey-pin" id="journey-pin">
+
+        <!-- PANEL 1: UZMANLIK ALANIMIZ -->
+        <article class="story-panel panel-expertise active" id="panel-1">
+          <div class="diagonal-curtain" id="curtain-1"></div>
+          <div class="panel-shell editorial-stack">
+            <div class="editorial-head">
+              <div class="eyebrow">01 / UZMANLIK ALANIMIZ</div>
+              <h2 class="mega-title">HER KOŞULDA <span>HAYATTA KALMA</span> ALTYAPISI</h2>
+            </div>
+
+            <div class="arch-columns">
+              <div class="arch-col">
+                <div class="arch-num">01</div>
+                <h3>Doğada Kaybolma</h3>
+                <p>Şebeke tamamen kesildiğinde bile cihazın dahili GPS sensörüyle enlem, boylam ve rakımı yerel SQLite belleğe yazar; geri dönüş izinizi ve en yakın sığınak yönünü çıkarır.</p>
+                <div class="arch-meta">ÇEVRİMDIŞI GPS • DÖNÜŞ İZİ</div>
+              </div>
+              <div class="arch-col">
+                <div class="arch-num">02</div>
+                <h3>Deprem &amp; Afet</h3>
+                <p>Sarsıntı anında baz istasyonları kilitlense dahi son konumu sabitler; sesli SOS, yüksek desibelli enkaz düdüğü, mors feneri ve acil durum kimlik kartını açar.</p>
+                <div class="arch-meta">DEPREM AKIŞI • ENKAZ MODU</div>
+              </div>
+              <div class="arch-col">
+                <div class="arch-num">03</div>
+                <h3>Sel &amp; Fırtına</h3>
+                <p>Telefonun barometresiyle ani atmosfer basıncı düşüşünü izleyerek yaklaşan fırtına ve taşkın riskine karşı erken uyarı verir; vadi çıkış rotalarını gösterir.</p>
+                <div class="arch-meta">BAROMETRE • ERKEN UYARI</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANEL 2: SİSTEM AKIŞI & ÇEVRİMDIŞI TEST -->
+        <article class="story-panel panel-overview" id="section-overview">
+          <div class="diagonal-curtain orange-slash" id="curtain-2"></div>
+          <div class="panel-shell panel-split">
+            <div class="split-left">
+              <div class="eyebrow">02 / SİSTEM AKIŞI</div>
+              <h2 class="panel-title">PLANLA. İZLE.<br/>UYAR. KURTAR.</h2>
+
+              <div class="process-rail">
+                <div class="process-step">
+                  <span class="proc-idx">01</span>
+                  <div>
+                    <strong>PLANLA</strong>
+                    <p>Yola çıkmadan rotanı ve gözlemcini belirle, çevrimdışı haritayı indir.</p>
+                  </div>
+                </div>
+                <div class="process-step">
+                  <span class="proc-idx">02</span>
+                  <div>
+                    <strong>İZLE</strong>
+                    <p>İnternet yokken bile konum noktalarını yerel veritabanında biriktir.</p>
+                  </div>
+                </div>
+                <div class="process-step">
+                  <span class="proc-idx">03</span>
+                  <div>
+                    <strong>UYAR</strong>
+                    <p>Barometre düşüşü, deprem akışı ve tehlikeli eğimlerde anında bildirim al.</p>
+                  </div>
+                </div>
+                <div class="process-step">
+                  <span class="proc-idx">04</span>
+                  <div>
+                    <strong>KURTAR</strong>
+                    <p>Tek tuşla arka plan SOS kuyruğunu başlat, ilk sinyalde SMS fırlat.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="split-right">
+              <div class="sim-controls-row">
+                <button type="button" class="sim-btn active" id="btn-mode-online">Şebeke Açık (4G)</button>
+                <button type="button" class="sim-btn" id="btn-mode-offline">Afet / Şebekesiz Test</button>
+                <button type="button" class="sim-btn" id="btn-mode-trail">Siste Kaybolma</button>
+              </div>
+
+              <div class="blueprint-device" id="offline-device-frame">
+                <div class="bp-head">
+                  <span>ROTA+ ÇEVRİMDIŞI MOTOR</span>
+                  <span class="signal-badge" id="signal-badge">4G • 4/4</span>
+                </div>
+                <div class="bp-body" id="bp-mode-stats">
+                  <div class="bp-row"><span>BAĞLANTI</span><strong id="net-state-label">ÇEVRİMİÇİ • SENKRONİZE</strong></div>
+                  <div class="bp-row"><span>SQLITE KAYIT</span><strong id="sqlite-state-label">AKTİF • 128 NOKTA/SAAT</strong></div>
+                  <div class="bp-row"><span>ÇIKIŞ ANALİZİ</span><strong id="vector-state-label">AÇIK ALAN / TOPLANMA NOKTASI</strong></div>
+                </div>
+                <div class="bp-trail-pane" id="bp-mode-trail" hidden>
+                  <div class="trail-toolbar">
+                    <span id="trail-sim-status">ROTA KAYDI: 4 NOKTA</span>
+                    <small>Çizerek yürü</small>
+                  </div>
+                  <canvas id="trail-sim-canvas" width="460" height="175" aria-label="Siste kaybolma ve geri dönüş izi simülatörü"></canvas>
+                  <div class="trail-actions">
+                    <button type="button" class="trail-action-btn" id="btn-trail-fog">Sisi İndir (Şebekesiz)</button>
+                    <button type="button" class="trail-action-btn primary" id="btn-trail-return">Dönüş İzini Başlat</button>
+                    <button type="button" class="trail-action-btn" id="btn-trail-reset">Sıfırla</button>
+                  </div>
+                </div>
+                <div class="bp-foot">
+                  <span>40.9175° N • 41.1583° E</span>
+                  <span id="device-mode-chip">ONLINE HARİTA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANEL 3: THREE.JS 3D TOPOGRAFİK ARAZİ + SEL/DEPREM SİMÜLATÖRÜ -->
+        <article class="story-panel panel-siteplan" id="section-siteplan">
+          <div class="diagonal-curtain" id="curtain-3"></div>
+          <div class="panel-shell panel-split">
+            <div class="split-left">
+              <div class="eyebrow">03 / 3D SAHA &amp; RİSK SİMÜLASYONU</div>
+              <h2 class="panel-title">SEL VE DEPREMİ<br/>3D ARAZİDE GÖR</h2>
+              <p class="panel-lead">
+                Gerçek zamanlı 3D topografik vadide sel yükselmesini veya deprem sarsıntı dalgasını test et; ROTA+ yüksekteki güvenli sığınak rotasını her koşulda işaretler.
+              </p>
+
+              <div class="terrain-controls">
+                <div class="sim-controls-row">
+                  <button type="button" class="sim-btn active" data-terrain-mode="lost">Doğada Kaybolma</button>
+                  <button type="button" class="sim-btn" data-terrain-mode="flood">Sel &amp; Taşkın</button>
+                  <button type="button" class="sim-btn" data-terrain-mode="earthquake">Deprem Dalgası</button>
+                </div>
+
+                <label class="flood-slider-row" id="flood-slider-wrap">
+                  <span>TAŞKIN SU SEVİYESİ: <strong id="flood-level-val">+0.0 M</strong></span>
+                  <input type="range" id="flood-slider" min="0" max="12" step="0.5" value="0" />
+                </label>
+              </div>
+
+              <div class="blueprint-metrics">
+                <div class="bm-item">
+                  <span>BAROMETRE</span>
+                  <strong>986 hPa</strong>
+                  <small>Basınç düşüşü: Fırtına/Sel uyarısı</small>
+                </div>
+                <div class="bm-item">
+                  <span>MESH RADAR</span>
+                  <strong>1.2 KM</strong>
+                  <small>3 ekip üyesi &amp; geri dönüş izi aktif</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="split-right">
+              <div class="siteplan-board dark-3d">
+                <div class="sp-topbar dark">
+                  <span>3D TOPOGRAFİK VADİ • SÜRÜKLEYİP ÇEVİR</span>
+                  <span class="sp-tag" id="terrain-status-tag">KAÇIŞ ROTASI AKTİF</span>
+                </div>
+                <div class="terrain-3d-wrap">
+                  <canvas id="terrain-3d-canvas" aria-label="Etkileşimli 3D topografik arazi haritası"></canvas>
+                </div>
+                <div class="terrain-legend">
+                  <span><i class="dot-orange"></i> Konum &amp; Kaçış Rotası</span>
+                  <span><i class="dot-cyan"></i> Yüksek Sığınak (+420m)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANEL 4: SAHA SENARYOLARI & GÜÇ -->
+        <article class="story-panel panel-scenarios" id="section-scenarios">
+          <div class="diagonal-curtain dark-split" id="curtain-4"></div>
+          <div class="panel-shell editorial-stack">
+            <div class="editorial-head">
+              <div class="eyebrow">04 / SAHA SENARYOLARI &amp; KAPASİTE</div>
+              <h2 class="mega-title light">GERÇEK RİSKLER İÇİN <span>HAZIR</span></h2>
+            </div>
+
+            <div class="photo-trio">
+              <figure class="scenario-photo">
+                <img src="/assets/hero-01-monolith.jpg" alt="Yüksek irtifa dağ rotası" />
+                <figcaption>
+                  <span>01 / DOĞADA KAYBOLMA</span>
+                  <strong>Çevrimdışı GPS &amp; Dönüş İzi</strong>
+                </figcaption>
+              </figure>
+              <figure class="scenario-photo">
+                <img src="/assets/hero-02-disaster.jpg" alt="Sel ve fırtına vadisi" />
+                <figcaption>
+                  <span>02 / SEL &amp; FIRTINA</span>
+                  <strong>Barometre Basınç Uyarısı</strong>
+                </figcaption>
+              </figure>
+              <figure class="scenario-photo">
+                <img src="/assets/hero-03-beacon-hand.jpg" alt="Yağmurda SOS radar sinyali" />
+                <figcaption>
+                  <span>03 / DEPREM &amp; ACİL DURUM</span>
+                  <strong>Sesli SOS, Düdük &amp; AR Radar</strong>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="mega-stats-row">
+              <div class="mega-stat">
+                <div class="stat-val" data-target="360" data-suffix="°">0°</div>
+                <div class="stat-label">AR ZİRVE &amp; PUSULA</div>
+              </div>
+              <div class="mega-stat">
+                <div class="stat-val" data-target="18" data-suffix="+">0+</div>
+                <div class="stat-label">AFET &amp; SAHA MODÜLÜ</div>
+              </div>
+              <div class="mega-stat">
+                <div class="stat-val" data-target="24" data-suffix="/7">0/7</div>
+                <div class="stat-label">ARKA PLAN İZLEME</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANEL 5: ARKA PLAN SOS & 1-DİŞ SİNYAL MEKANİZMASI -->
+        <article class="story-panel panel-sos" id="section-sos">
+          <div class="diagonal-curtain orange-accent" id="curtain-5"></div>
+          <div class="panel-shell panel-split">
+            <div class="split-left">
+              <div class="eyebrow">05 / ACİL DURUM PROTOKOLÜ</div>
+              <h2 class="panel-title">TEK DOKUNUŞLA<br/>ARKA PLAN SOS</h2>
+              <p class="panel-lead">
+                SOS tetiklendiğinde mevcut koordinat, son rota izi ve olası ilerleme yönleri derlenir. Şebeke yoksa mesaj kuyruğa alınır; cihaz 1 diş bile sinyal yakaladığında gözlemciye otomatik SMS iletir.
+              </p>
+
+              <button type="button" class="sos-demo-trigger" id="sos-demo-trigger">
+                <span class="sos-dot"></span>
+                <span id="sos-btn-text">SOS AKIŞINI SİMÜLE ET</span>
+              </button>
+            </div>
+
+            <div class="split-right">
+              <div class="sos-pipeline" id="sos-pipeline">
+                <div class="sos-step" data-step="1">
+                  <span class="step-badge">01</span>
+                  <div>
+                    <h4>Koordinat &amp; Yönelim Derleme</h4>
+                    <p>Enlem, boylam, rakım ve en yakın patika/sığınak tahmini eklenir.</p>
+                  </div>
+                </div>
+                <div class="sos-step" data-step="2">
+                  <span class="step-badge">02</span>
+                  <div>
+                    <h4>Şebeke Yok → Bekleyen Kuyruk (Pending SMS)</h4>
+                    <p>Arka plan servisi uyku modunda bile hücresel sinyali dinlemeye devam eder.</p>
+                  </div>
+                </div>
+                <div class="sos-step" data-step="3">
+                  <span class="step-badge">03</span>
+                  <div>
+                    <h4>1 Diş Sinyal Yakalandı → Otomatik İletim</h4>
+                    <p>Sinyal geldiği an gözlemciye çevrimdışı harita bağlantılı SMS gönderilir.</p>
+                  </div>
+                </div>
+                <div class="sos-sms-preview" id="sos-sms-preview">
+                  <div class="sms-header">
+                    <span>GÖZLEMCİ SMS ÖNİZLEMESİ</span>
+                    <span class="sms-status" id="sos-sms-status">BEKLEMEDE</span>
+                  </div>
+                  <p class="sms-body">
+                    ACİL DURUM! Konum: 40.9175° N, 41.1583° E • Rakım: 3.420m • Olası Yön: Kuzey Sırtı / Sığınak (420m)
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- BOTTOM PINNED SELF-DRAWING ELEVATION & BEACON TRACK -->
+        <div class="bottom-signal-track" id="bottom-road-track" aria-hidden="true">
+          <div class="elevation-rail">
+            <svg class="elevation-svg" viewBox="0 0 1200 58" preserveAspectRatio="none" fill="none">
+              <path d="M0 48 Q140 44, 240 24 T480 34 T720 14 T960 30 T1200 18 L1200 58 L0 58 Z" fill="rgba(255, 85, 0, 0.08)"/>
+              <path d="M0 48 Q140 44, 240 24 T480 34 T720 14 T960 30 T1200 18" stroke="rgba(130, 136, 144, 0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path id="elevation-progress-path" d="M0 48 Q140 44, 240 24 T480 34 T720 14 T960 30 T1200 18" stroke="#FF5500" stroke-width="2.5"/>
+            </svg>
+            <div class="rail-nodes">
+              <span class="rail-node active" data-node="0">01 KAYBOLMA</span>
+              <span class="rail-node" data-node="1">02 SİSTEM AKIŞI</span>
+              <span class="rail-node" data-node="2">03 3D SAHA</span>
+              <span class="rail-node" data-node="3">04 SENARYOLAR</span>
+              <span class="rail-node" data-node="4">05 SOS</span>
+            </div>
+            <div class="signal-beacon-cursor" id="traveling-vehicle">
+              <span class="beacon-core"></span>
+              <span class="beacon-halo"></span>
+            </div>
+          </div>
+
+          <div class="road-surface">
+            <div class="road-dashes" id="road-dashes"></div>
+            <div class="road-telemetry-bar">
+              <span id="road-km">SENARYO: DOĞADA KAYBOLMA</span>
+              <span id="road-elev">RAKIM: 1.840 M</span>
+              <span id="road-progress">İLERLEME: 0%</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         ACT 4: QR DOWNLOAD HUB + TEAM READINESS CALCULATOR
+         ========================================================== -->
+    <section id="start-expedition" class="closing-section">
+      <div class="closing-bg-split"></div>
+      <div class="closing-inner">
+        <div class="closing-left">
+          <div class="eyebrow light">HAZIR MISIN?</div>
+          <h2 class="closing-title">HER KOŞULDA<br/><span>GÜVENDE</span><br/>KAL.</h2>
+          <p class="closing-desc">
+            Deprem, sel ve doğada acil durum hazırlığı için ROTA+ Emniyetteyim şimdi yayında. Not: ROTA+ yardımcı bir güvenlik aracıdır; acil durumlarda resmî yardım kanalları (112 / AFAD) esastır.
+          </p>
+
+          <!-- Scannable QR Code Hub -->
+          <div class="qr-download-hub">
+            <div class="qr-box" id="qr-svg-container" aria-label="Mağaza QR kodu"></div>
+            <div class="qr-info">
+              <div class="qr-tabs">
+                <button type="button" class="qr-tab active" data-qr="ios">App Store QR</button>
+                <button type="button" class="qr-tab" data-qr="android">Google Play QR</button>
+              </div>
+              <p>Telefon kameranı okutarak doğrudan mağaza sayfasına geçebilir veya aşağıdaki bağlantılardan indirebilirsin.</p>
+              <div class="store-buttons">
+                <a href="https://apps.apple.com/app/rota-plus-emniyetteyim/id6778343329" target="_blank" rel="noopener noreferrer" class="store-btn primary">
+                  App Store'dan İndir
+                </a>
+                <a href="https://play.google.com/store/apps/details?id=com.rotaplus" target="_blank" rel="noopener noreferrer" class="store-btn secondary">
+                  Google Play'den İndir
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="closing-right">
+          <div class="contact-card">
+            <div class="card-mode-tabs">
+              <button type="button" class="card-tab active" data-card-tab="calc">Ekip Hazırlık Hesaplayıcı</button>
+              <button type="button" class="card-tab" data-card-tab="form">Kulüp &amp; Demo Talebi</button>
+            </div>
+
+            <!-- Tab 1: Team Readiness Calculator -->
+            <div class="card-pane active" id="card-pane-calc">
+              <div class="form-row-2">
+                <label>
+                  <span>Faaliyet / Senaryo</span>
+                  <select id="calc-activity">
+                    <option value="quake">Deprem &amp; Aile Hazırlığı</option>
+                    <option value="alpine">Dağcılık / Yüksek İrtifa</option>
+                    <option value="flood">Sel &amp; Kanyon Kurtarma</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Kişi Sayısı: <strong id="calc-people-val">4 Kişi</strong></span>
+                  <input type="range" id="calc-people" min="1" max="30" value="4" />
+                </label>
+              </div>
+              <label>
+                <span>Süre / Etap: <strong id="calc-days-val">3 Gün</strong></span>
+                <input type="range" id="calc-days" min="1" max="14" value="3" />
+              </label>
+
+              <div class="form-row-3">
+                <label>
+                  <span>Ad / Ekip</span>
+                  <input type="text" id="calc-name" placeholder="Emre Yılmaz" />
+                </label>
+                <label>
+                  <span>Kan Grubu</span>
+                  <select id="calc-blood">
+                    <option value="A Rh+">A Rh+</option>
+                    <option value="0 Rh+">0 Rh+</option>
+                    <option value="B Rh+">B Rh+</option>
+                    <option value="AB Rh+">AB Rh+</option>
+                    <option value="A Rh-">A Rh-</option>
+                    <option value="0 Rh-">0 Rh-</option>
+                    <option value="B Rh-">B Rh-</option>
+                    <option value="AB Rh-">AB Rh-</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Acil Kişi (ICE)</span>
+                  <input type="tel" id="calc-ice" placeholder="05XX XXX XX XX" />
+                </label>
+              </div>
+
+              <div class="calc-result-box" id="calc-result-box">
+                <div class="calc-row"><span>ÖNERİLEN ÇEVRİMDIŞI PAKET</span><strong id="calc-maps-out">2 Bölge Haritası</strong></div>
+                <div class="calc-row"><span>GÖZLEMCİ &amp; SOS KONTAĞI</span><strong id="calc-observers-out">4 Acil Durum Numarası</strong></div>
+                <div class="calc-row"><span>KRİTİK MODÜL</span><strong id="calc-module-out">Deprem Akışı + Enkaz Düdüğü</strong></div>
+              </div>
+
+              <button type="button" class="submit-btn card-download-btn" id="download-card-btn">
+                Acil Durum &amp; Ekip Kartını İndir (PNG)
+              </button>
+              <p class="form-feedback" id="card-download-feedback" hidden>Acil durum kartı (PNG) indirildi.</p>
+            </div>
+
+            <!-- Tab 2: Contact / Demo Form -->
+            <form class="card-pane" id="demo-form">
+              <div class="form-row-2">
+                <label>
+                  <span>Ad Soyad</span>
+                  <input type="text" required placeholder="Örn. Emre Yılmaz" />
+                </label>
+                <label>
+                  <span>E-posta</span>
+                  <input type="email" required placeholder="ekip@ornek.com" />
+                </label>
+              </div>
+              <label>
+                <span>Kullanım Amacı</span>
+                <select>
+                  <option>Afet &amp; Acil Durum Hazırlığı</option>
+                  <option>Arama-Kurtarma &amp; Saha Koordinasyonu</option>
+                  <option>Dağcılık Kulübü / Doğa Sporları</option>
+                </select>
+              </label>
+              <label>
+                <span>Ekip veya Kullanım Notu</span>
+                <textarea rows="3" placeholder="Ekip büyüklüğü veya ihtiyaçlarınızdan bahsedin..."></textarea>
+              </label>
+              <button type="submit" class="submit-btn" id="form-submit-btn">Ekiple İletişime Geç</button>
+              <p class="form-feedback" id="form-feedback" hidden>Talebiniz alındı. Ekibimiz en kısa sürede dönüş yapacaktır.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

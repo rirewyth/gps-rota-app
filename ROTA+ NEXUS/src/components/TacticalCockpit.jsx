@@ -38,7 +38,8 @@ import {
   getElevationProfile, 
   getTacticalMicroWeather,
   calculateSearchZoneProbability,
-  calculateSurvivalMetrics
+  calculateSurvivalMetrics,
+  calculateDaylightRemaining
 } from '../utils/terrainMath';
 
 // --- SUB-COMPONENT: SVG ELEVATION & SLOPE CROSS-SECTION CHART (FEATURE 2) ---
@@ -405,6 +406,7 @@ export default function TacticalCockpit({
   const microWeather = useMemo(() => user ? getTacticalMicroWeather(user) : null, [user]);
   const searchZone = useMemo(() => (user && signalInfo?.isLost) ? calculateSearchZoneProbability(user) : null, [user, signalInfo]);
   const survivalMetrics = useMemo(() => user ? calculateSurvivalMetrics(user, microWeather) : null, [user, microWeather]);
+  const daylightInfo = useMemo(() => (user && user.hasCoords ? calculateDaylightRemaining(user.lat, user.lng) : null), [user]);
 
   // Copy coordinates to clipboard
   const handleCopyCoords = () => {
@@ -623,11 +625,18 @@ export default function TacticalCockpit({
           <div className="tactical-box p-2">
             <div className="text-[9px] text-cyan-400 font-bold tracking-wider uppercase">ANLIK RAKIM</div>
             <div className="text-xs font-bold text-amber-300 mt-0.5 font-mono">
-              {user.altitude > 0 ? `${user.altitude} METRE` : '0 m'}
+              {user.altitude > 0 ? `${Math.round(user.altitude)} m` : '0 m'}
             </div>
           </div>
 
           <div className="tactical-box p-2">
+            <div className="text-[9px] text-cyan-400 font-bold tracking-wider uppercase">GÜN BATIMI & IŞIK</div>
+            <div className="text-xs font-bold text-amber-200 mt-0.5 font-mono truncate">
+              {daylightInfo ? `${daylightInfo.sunsetText} (${daylightInfo.remainingText})` : '--:--'}
+            </div>
+          </div>
+
+          <div className="tactical-box p-2 col-span-2">
             <div className="text-[9px] text-cyan-400 font-bold tracking-wider uppercase">BATARYA & KAN</div>
             <div className="text-xs font-bold text-emerald-400 mt-0.5 font-mono flex items-center gap-1.5">
               <span>%{user.battery}</span>
@@ -644,9 +653,6 @@ export default function TacticalCockpit({
             onUpdateConeParams={onUpdateConeParams} 
           />
         )}
-
-        {/* --- FEATURE 5: TAKTİK HAYATTA KALMA SAYACI & PİL TÜKENME HUD --- */}
-        <SurvivalCountdownHUD survival={survivalMetrics} />
 
         {/* --- FEATURE 2: 3D YÜKSEKLİK & EĞİM KESİT PROFİLİ HUD --- */}
         <ElevationProfileHUD profile={elevationProfile} />

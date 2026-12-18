@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:vibration/vibration.dart';
 import '../storage_helper.dart';
 import '../services/tactical_styles.dart';
+import '../services/ibeacon_mesh_service.dart';
 import '../utils/location_permission_helper.dart';
 
 class MeshNetworkScreen extends StatefulWidget {
@@ -46,6 +47,8 @@ class _MeshNetworkScreenState extends State<MeshNetworkScreen> {
   String _myName = 'USER';
   Position? _currentPosition;
   String? _connectingToId;
+  final IBeaconMeshService _iBeaconService = IBeaconMeshService();
+  StreamSubscription<List<IBeaconDevice>>? _iBeaconSub;
 
   @override
   void initState() {
@@ -101,6 +104,18 @@ class _MeshNetworkScreenState extends State<MeshNetworkScreen> {
 
   Future<void> _startAdvertising() async {
     if (!_permissionsGranted) return;
+    if (Platform.isIOS) {
+      final ok = await _iBeaconService.startAdvertising(
+        minor: (_myName.hashCode.abs() % 60000) + 1,
+      );
+      if (ok && mounted) {
+        setState(() {
+          _isAdvertising = true;
+          _status = 'iBeacon MESH AKTİF: Yayın Yapılıyor';
+        });
+      }
+      return;
+    }
     try {
       await Nearby().startAdvertising(
         'ROTA+_USER',
@@ -137,6 +152,29 @@ class _MeshNetworkScreenState extends State<MeshNetworkScreen> {
 
   Future<void> _startDiscovery() async {
     if (!_permissionsGranted) return;
+    if (Platform.isIOS) {
+      _iBeaconSub?.cancel();
+      _iBeaconSub = _iBeaconService.beaconsStream.listen((beacons) {
+        if (!mounted) return;
+        setState(() {
+          for (final b in beacons) {
+            final isNew = !_discoveredDevices.containsKey(b.id);
+            _discoveredDevices[b.id] = b.displayName;
+            if (isNew) {
+              _addSystemMessage('iBeacon düğüm bulundu: ${b.displayName}');
+            }
+          }
+        });
+      });
+      final ok = await _iBeaconService.startRanging();
+      if (ok && mounted) {
+        setState(() {
+          _isDiscovering = true;
+          _status = 'iBeacon MESH AKTİF: Çevre Taranıyor';
+        });
+      }
+      return;
+    }
     try {
       await Nearby().startDiscovery(
         'ROTA+_USER',

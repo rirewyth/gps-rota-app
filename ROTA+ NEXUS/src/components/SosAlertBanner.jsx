@@ -126,7 +126,7 @@ export default function SosAlertBanner({
               </div>
               <div className="flex items-center gap-1.5">
                 <Mountain className="w-3.5 h-3.5 text-amber-400" />
-                <span>{activeUser.altitude}m RAKIM</span>
+                <span>{Math.round(activeUser.altitude)}m RAKIM</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Battery className={`w-3.5 h-3.5 ${activeUser.battery < 25 ? 'text-red-400' : 'text-emerald-400'}`} />

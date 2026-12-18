@@ -494,7 +494,7 @@ class _HomeDashboardState extends State<HomeDashboard>
                     : 'Rota+ uygulamasının temel güvenlik ve acil durum (SOS) işlevlerini yerine getirebilmesi için aşağıdaki izinlere ihtiyacı vardır:\n\n'
                         '• Konum İzni: Uygulamayı kullanırken canlı takip, ekip radarı ve acil durumlarda (SOS) tam yerinizi tespit edip paylaşabilmek için. Konum verileri reklam amacıyla kullanılmaz.\n\n'
                         '• SMS İzni: Acil bir durumda (SOS butonuna bastığınızda) veya hareketsizlik uyarısında konumunuzu güvendiğiniz kişilere SMS ile iletebilmek için.\n\n'
-                        '• Acil Medikal Künye: Acil durum kişisinin altında bulunan acil medikal künye kısmına tıklayıp kullandığınız ilaçları ve önemli sağlık verilerinizi girmeyi unutmayınız.\n\n'
+                        '• Acil Medikal Künye: Acil durum kişisinin altında bulunan acil medikal künye kısmına tıklayıp güncelde kullandığınız ilaçları ve sizlerle ilgili önemli olan sağlık verilerinizi buraya girmeyi unutmayınız !\n\n'
                         'İzinleri vermek için "Kabul Et ve Devam Et" seçeneğine, daha sonra karar vermek için "Şimdi Değil" seçeneğine dokunabilirsiniz.',
                 style: const TextStyle(color: Colors.white70, height: 1.45),
               ),

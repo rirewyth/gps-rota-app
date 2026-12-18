@@ -164,7 +164,7 @@ export default function MissionBriefingModal({
                 </div>
                 <div>
                   <span className="text-slate-400">RAKIM / İRTİFA: </span>
-                  <span className="text-amber-400 font-bold">{user.altitude || 160} Metre</span>
+                  <span className="text-amber-400 font-bold">{Math.round(user.altitude || 160)} Metre</span>
                 </div>
                 <div>
                   <span className="text-slate-400">SEKTÖR: </span>

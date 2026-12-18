@@ -165,6 +165,7 @@ export default function DispatchMissionLog({
   const [activeTab, setActiveTab] = useState('log'); // 'log' | 'teams' | 'equipment' | 'storyline'
   const [newEventText, setNewEventText] = useState('');
   const [selectedTeamForEquipment, setSelectedTeamForEquipment] = useState(teams[0]?.id || 'team-1');
+  const [customEquipInput, setCustomEquipInput] = useState('');
   
   // NEW TEAM FORM STATE
   const [isAddingTeam, setIsAddingTeam] = useState(false);
@@ -262,6 +263,20 @@ export default function DispatchMissionLog({
     });
     onUpdateTeams(updated);
     soundFx.playSelect();
+  };
+
+  const handleAddCustomEquipment = (e) => {
+    e.preventDefault();
+    const trimmed = customEquipInput.trim().toUpperCase();
+    if (!trimmed) return;
+    const updated = teams.map((t) => {
+      if (t.id !== selectedTeamForEquipment) return t;
+      if (t.equipment.includes(trimmed)) return t;
+      return { ...t, equipment: [...t.equipment, trimmed] };
+    });
+    onUpdateTeams(updated);
+    setCustomEquipInput('');
+    soundFx.playSuccess();
   };
 
   const toggleTeamStatus = (teamId) => {
@@ -807,6 +822,22 @@ export default function DispatchMissionLog({
                   ))}
                 </select>
               </div>
+
+              <form onSubmit={handleAddCustomEquipment} className="flex items-center gap-2 bg-[#050D1D] p-2.5 border border-cyan-500/30">
+                <input
+                  type="text"
+                  value={customEquipInput}
+                  onChange={(e) => setCustomEquipInput(e.target.value)}
+                  placeholder="Özel ekipman / araç adı girin (ör. 4x4 KAR ARACI, JENERATÖR)..."
+                  className="flex-1 bg-black border border-slate-700 focus:border-cyan-400 text-xs text-white font-mono px-3 py-1.5 outline-none"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold font-mono uppercase transition-colors"
+                >
+                  + TİME EKLE
+                </button>
+              </form>
 
               <div className="grid grid-cols-2 gap-3">
                 {DEFAULT_EQUIPMENT_LIST.map((eq) => {

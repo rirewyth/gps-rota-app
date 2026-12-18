@@ -759,3 +759,62 @@ export function calculateSmartSearchCone(user, options = {}) {
 }
 
 
+
+/**
+ * Calculates sunset time and remaining daylight duration based on latitude & longitude.
+ */
+export function calculateDaylightRemaining(lat, lng, now = new Date()) {
+  if (typeof lat !== 'number' || typeof lng !== 'number' || Number.isNaN(lat) || Number.isNaN(lng)) {
+    return null;
+  }
+
+  const startOfYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 0));
+  const diff = now - startOfYear;
+  const dayOfYear = Math.floor(diff / 86400000);
+
+  const rad = Math.PI / 180;
+  const decl = 23.44 * rad * Math.sin(((360 / 365) * (dayOfYear - 81)) * rad);
+  const latRad = lat * rad;
+
+  const cosOmega =
+    (Math.cos(90.833 * rad) - Math.sin(latRad) * Math.sin(decl)) /
+    (Math.cos(latRad) * Math.cos(decl));
+
+  if (cosOmega <= -1) {
+    return { isPolarDay: true, isPolarNight: false, remainingText: '24s+ (Kutup Gündüzü)', sunsetText: '--:--', daylightLeftMinutes: 1440 };
+  }
+  if (cosOmega >= 1) {
+    return { isPolarDay: false, isPolarNight: true, remainingText: '0 dk (Kutup Gecesi)', sunsetText: '--:--', daylightLeftMinutes: 0 };
+  }
+
+  const omegaDeg = Math.acos(cosOmega) / rad;
+  const solarNoonUtc = 12 - lng / 15;
+  const sunsetUtcHours = solarNoonUtc + omegaDeg / 15;
+  const sunriseUtcHours = solarNoonUtc - omegaDeg / 15;
+
+  const currentUtcHours =
+    now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
+
+  let diffHours = sunsetUtcHours - currentUtcHours;
+  const isNight = currentUtcHours < sunriseUtcHours || currentUtcHours >= sunsetUtcHours;
+
+  if (diffHours < 0) diffHours = 0;
+
+  const totalMinutes = Math.max(0, Math.round(diffHours * 60));
+  const hrs = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+
+  const tzOffsetHours = -now.getTimezoneOffset() / 60;
+  const localSunset = ((sunsetUtcHours + tzOffsetHours) % 24 + 24) % 24;
+  const sH = String(Math.floor(localSunset)).padStart(2, '0');
+  const sM = String(Math.floor((localSunset - Math.floor(localSunset)) * 60)).padStart(2, '0');
+
+  return {
+    isPolarDay: false,
+    isPolarNight: false,
+    isNight,
+    sunsetText: `${sH}:${sM}`,
+    daylightLeftMinutes: totalMinutes,
+    remainingText: isNight ? 'Gün Battı' : `${hrs}s ${mins}dk`
+  };
+}
