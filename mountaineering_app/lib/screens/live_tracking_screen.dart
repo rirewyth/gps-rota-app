@@ -539,30 +539,49 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         _currentPosition = pos;
 
         if (_isTracking && !_isPaused) {
-          if (_lastRecordedPosition != null) {
-            double dist = Geolocator.distanceBetween(
-              _lastRecordedPosition!.latitude, _lastRecordedPosition!.longitude,
-              pos.latitude, pos.longitude,
-            );
-            if (dist > 5) {
-              _totalDistance += dist;
-              _steps = (_totalDistance / 0.75).round();
+          // GPS doğruluk filtresi: 25m üzeri hatalı/baz istasyonu konumlarını yoksay
+          final bool isAccurate = pos.accuracy <= 25.0;
 
-              double altDiff = pos.altitude - _lastRecordedPosition!.altitude;
-              if (altDiff > 0) _elevationGain += altDiff;
-              if (pos.altitude > _maxAltitude) _maxAltitude = pos.altitude;
+          if (isAccurate) {
+            if (_lastRecordedPosition != null) {
+              double dist = Geolocator.distanceBetween(
+                _lastRecordedPosition!.latitude, _lastRecordedPosition!.longitude,
+                pos.latitude, pos.longitude,
+              );
+              final double dtSeconds = pos.timestamp
+                      .difference(_lastRecordedPosition!.timestamp)
+                      .inMilliseconds /
+                  1000.0;
+              final double effectiveDt = dtSeconds > 0 ? dtSeconds : 1.0;
+              final double speedMps = dist / effectiveDt;
 
-              _routePoints.add(ll.LatLng(pos.latitude, pos.longitude));
-              _lastRecordedPosition = pos;
+              // Sıçrama (GPS spike) filtresi: 5m altı gürültüyü ve 12 m/s (~43 km/sa)
+              // üzeri veya kısa süredeki aşırı sıçramaları yoksay
+              final bool isRealisticMove =
+                  dist > 5 && speedMps <= 12.0 && !(dtSeconds < 30 && dist > 200);
 
-              // iOS bellek tasarrufu: liste sınırını aş arsa en eski noktaları at
-              if (_routePoints.length > _maxRoutePoints) {
-                _routePoints.removeRange(0, _routePoints.length - _maxRoutePoints);
+              if (isRealisticMove) {
+                _totalDistance += dist;
+                _steps = (_totalDistance / 0.75).round();
+
+                double altDiff = pos.altitude - _lastRecordedPosition!.altitude;
+                if (altDiff > 2.0 && altDiff < 50.0) {
+                  _elevationGain += altDiff;
+                }
+                if (pos.altitude > _maxAltitude) _maxAltitude = pos.altitude;
+
+                _routePoints.add(ll.LatLng(pos.latitude, pos.longitude));
+                _lastRecordedPosition = pos;
+
+                // iOS bellek tasarrufu: liste sınırını aşarsa en eski noktaları at
+                if (_routePoints.length > _maxRoutePoints) {
+                  _routePoints.removeRange(0, _routePoints.length - _maxRoutePoints);
+                }
               }
+            } else {
+              _lastRecordedPosition = pos;
+              _routePoints.add(ll.LatLng(pos.latitude, pos.longitude));
             }
-          } else {
-            _lastRecordedPosition = pos;
-            _routePoints.add(ll.LatLng(pos.latitude, pos.longitude));
           }
         }
       });

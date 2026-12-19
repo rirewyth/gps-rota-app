@@ -130,7 +130,9 @@ export function subscribeToFirebaseUsers(onUsersUpdate, onStatusChange, onIncomi
           const isFreshSos = rawSos && (
             transitionedToSos ||
             (sosSec > 0 && (nowSec - sosSec) < 86400) ||
-            (lastActiveSec > 0 && (nowSec - lastActiveSec) < 86400 && rawSos)
+            (locSec > 0 && (nowSec - locSec) < 86400) ||
+            (lastActiveSec > 0 && (nowSec - lastActiveSec) < 86400) ||
+            (sosSec === 0 && locSec === 0 && lastActiveSec === 0)
           );
 
           // If rawSos is true but it's an old test from months ago, it is an archive record
