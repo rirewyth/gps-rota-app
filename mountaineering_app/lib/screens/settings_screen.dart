@@ -1,4 +1,7 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/voice_sos_service.dart';
+import '../services/safety_service.dart';
 import 'package:mountaineering_app/storage_helper.dart';
 import '../database_helper.dart';
 import 'login_screen.dart';
@@ -34,6 +37,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _gpsMod = 'YuksekHassasiyet';
   bool _voiceSos = false;
   bool _geofencing = true;
+  bool _crashDetectorEnabled = false;
 
   // Kullanici bilgileri (DB'den)
   String _userName = '';
@@ -506,14 +510,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Sesle Yardım Aktivasyonu',
                     subtitle: '"YARDIM" veya "DESTEK" kelimelerini algılar',
                     value: _voiceSos,
-                    onChanged: (v) => setState(() => _voiceSos = v),
+                    onChanged: (v) async {
+                      setState(() => _voiceSos = v);
+                      await StorageHelper.setVoiceSos(v);
+                      if (v) {
+                        await VoiceSosService.start();
+                      } else {
+                        VoiceSosService.stop();
+                      }
+                    },
                   ),
                   _buildSwitchTile(
                     icon: Icons.groups_2,
                     title: 'Grup Mesafe Takibi',
                     subtitle: 'Ekip üyeleri uzaklaştığında uyar',
                     value: _geofencing,
-                    onChanged: (v) => setState(() => _geofencing = v),
+                    onChanged: (v) async {
+                      setState(() => _geofencing = v);
+                      await StorageHelper.setGeofencing(v);
+                      if (v) {
+                        SafetyService.startMonitoring();
+                      } else {
+                        SafetyService.stopMonitoring();
+                      }
+                    },
+                  ),
+                  _buildSwitchTile(
+                    icon: Icons.personal_injury,
+                    title: 'Düşme / Darbe Algılama',
+                    subtitle: 'Varsayılan kapalıdır; açıldığında sert darbeleri algılar',
+                    value: _crashDetectorEnabled,
+                    onChanged: (v) async {
+                      setState(() => _crashDetectorEnabled = v);
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.setBool('crash_detector_enabled', v);
+                    },
                   ),
                   const SizedBox(height: 30),
 

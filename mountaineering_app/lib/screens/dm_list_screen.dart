@@ -131,7 +131,16 @@ class _DmListScreenState extends State<DmListScreen> {
             );
           }
 
-          final chats = snapshot.data!.docs;
+          final chats = List<QueryDocumentSnapshot>.from(snapshot.data!.docs);
+          chats.sort((a, b) {
+            final aData = a.data() as Map<String, dynamic>;
+            final bData = b.data() as Map<String, dynamic>;
+            final aTs = aData['last_timestamp'] ?? aData['updated_at'] ?? aData['timestamp'];
+            final bTs = bData['last_timestamp'] ?? bData['updated_at'] ?? bData['timestamp'];
+            final aMs = aTs is Timestamp ? aTs.millisecondsSinceEpoch : (aTs is int ? aTs : 0);
+            final bMs = bTs is Timestamp ? bTs.millisecondsSinceEpoch : (bTs is int ? bTs : 0);
+            return bMs.compareTo(aMs);
+          });
 
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),

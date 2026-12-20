@@ -73,7 +73,7 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
   bool _voxEnabled = false;
   bool _voxSpeaking = false;
   bool _voxBusy = false;
-  double _voxThresholdDb = -24.0;
+  double _voxThresholdDb = -10.0;
   StreamSubscription<Amplitude>? _voxAmpSub;
   DateTime? _voxLastVoiceAt;
   DateTime? _voxSpeechStartAt;
@@ -1683,7 +1683,7 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
         if (amp.current > _voxThresholdDb) {
           _voxAboveCount++;
           _voxLastVoiceAt = now;
-          if (!_voxSpeaking && _voxAboveCount >= 2) {
+          if (!_voxSpeaking && _voxAboveCount >= 8) {
             _voxSpeaking = true;
             _voxSpeechStartAt = now;
             if (mounted) setState(() => _isRecordingVoice = true);

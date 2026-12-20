@@ -185,6 +185,28 @@ void main() async {
   };
 
   runZonedGuarded(() {
+    ErrorWidget.builder = (FlutterErrorDetails details) {
+      return Material(
+        color: const Color(0xFF0D1117),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.error_outline, color: Color(0xFFFF6D00), size: 48),
+                SizedBox(height: 12),
+                Text(
+                  'Ekran yüklenirken bir hata oluştu.\nLütfen tekrar deneyin.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    };
     runApp(const MountaineeringApp());
   }, (error, stackTrace) {
     debugPrint("runZonedGuarded Caught Error: $error");

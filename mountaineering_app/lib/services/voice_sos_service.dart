@@ -47,6 +47,7 @@ class VoiceSosService {
           final words = result.recognizedWords.toLowerCase();
           // Keyword detection
           if (words.contains('yardım') || 
+              words.contains('destek') ||
               words.contains('help') || 
               words.contains('sos') || 
               words.contains('imdat')) {

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -21,15 +22,25 @@ class _CrashDetectorScreenState extends State<CrashDetectorScreen> {
   StreamSubscription<AccelerometerEvent>? _accelSub;
 
   bool _armed = false;
-  double _thresholdG = 3.0;
+  double _thresholdG = 6.0;
   double _currentG = 1.0;
   double _peakG = 1.0;
+  int _consecutiveHighG = 0;
   bool _countdownOpen = false;
 
   @override
   void initState() {
     super.initState();
+    _loadArmedState();
     _startAccelStream();
+  }
+
+  Future<void> _loadArmedState() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _armed = prefs.getBool('crash_detector_enabled') ?? false;
+    });
   }
 
   void _startAccelStream() {
@@ -41,7 +52,13 @@ class _CrashDetectorScreenState extends State<CrashDetectorScreen> {
         if (g > _peakG) _peakG = g;
       });
       if (_armed && !_countdownOpen && g >= _thresholdG) {
-        _triggerImpactCountdown(g);
+        _consecutiveHighG++;
+        if (_consecutiveHighG >= 2) {
+          _consecutiveHighG = 0;
+          _triggerImpactCountdown(g);
+        }
+      } else {
+        _consecutiveHighG = 0;
       }
     });
   }
@@ -257,6 +274,7 @@ class _CrashDetectorScreenState extends State<CrashDetectorScreen> {
             onPressed: () {
               setState(() {
                 _armed = !_armed;
+                SharedPreferences.getInstance().then((p) => p.setBool('crash_detector_enabled', _armed));
                 _peakG = 1.0;
               });
             },

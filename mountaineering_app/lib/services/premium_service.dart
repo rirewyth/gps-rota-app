@@ -32,6 +32,12 @@ class PremiumService {
     }, onError: (error) {
       // Handle error
     });
+    // Uygulama açılışında mevcut/bekleyen Google Play & App Store aboneliklerini otomatik senkronize et
+    _iap.isAvailable().then((available) {
+      if (available) {
+        _iap.restorePurchases();
+      }
+    }).catchError((_) {});
   }
 
   static void dispose() {
@@ -66,8 +72,13 @@ class PremiumService {
     int months = (productId == id12Months) ? 12 : 6;
     try {
       await setPremium(true, months: months);
-      
-      // Update Firestore
+    } catch (e) {
+      debugPrint('Local premium save error: $e');
+      return false;
+    }
+
+    // Update Firestore (ağ/izin hatası satın almayı iptal etmemeli)
+    try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         final expiry = DateTime.now().add(Duration(days: months * 30));
@@ -77,10 +88,10 @@ class PremiumService {
           'last_purchase_id': productId,
         }, SetOptions(merge: true));
       }
-      return true;
     } catch (e) {
-      return false;
+      debugPrint('Firestore premium sync error: $e');
     }
+    return true;
   }
 
   static String lastError = '';

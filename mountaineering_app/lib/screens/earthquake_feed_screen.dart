@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -61,124 +62,309 @@ class _EarthquakeFeedScreenState extends State<EarthquakeFeedScreen> {
   }
 
   void _showEpicenterSheet(EarthquakeModel q, Color accentColor, double? distKm) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-        padding: const EdgeInsets.all(16),
-        decoration: TacticalStyles.glassCardDecoration(
-          radius: 22,
-          borderColor: accentColor.withOpacity(0.45),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.18),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: accentColor.withOpacity(0.45)),
-                  ),
-                  child: Center(
-                    child: Text(
-                      q.mag.toStringAsFixed(1),
-                      style: TacticalStyles.headline(color: accentColor, fontSize: 16, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        q.location,
-                        style: TacticalStyles.headline(color: TacticalStyles.kOnSurface, fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${q.date}  •  Derinlik: ${q.depth.toStringAsFixed(1)} km${distKm != null ? '  •  ${distKm.toStringAsFixed(0)} km uzakta' : ''}',
-                        style: TacticalStyles.body(color: TacticalStyles.kOnSurfaceVariant, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.share_rounded, color: TacticalStyles.kPrimaryContainer),
-                  tooltip: 'Deprem Bilgisini Paylaş',
-                  onPressed: () {
-                    Share.share(
-                      '🌍 DEPREM BİLGİSİ\n'
-                      '📍 Konum: ${q.location}\n'
-                      '📊 Şiddet: M ${q.mag.toStringAsFixed(1)}\n'
-                      '📏 Derinlik: ${q.depth.toStringAsFixed(1)} km\n'
-                      '🕒 Tarih: ${q.date}\n\n'
-                      '📲 Canlı Deprem & Acil Durum Takibi:\n'
-                      'https://acildurumapp.com',
-                    );
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded, color: TacticalStyles.kOutline),
-                  onPressed: () => Navigator.pop(ctx),
-                ),
-              ],
+    final parts = q.date.trim().split(RegExp(r'\s+'));
+    final datePart = parts.isNotEmpty ? parts[0] : q.date;
+    final timePart = parts.length > 1 ? parts[1] : '--:--';
+
+    // S ve P dalgası tahmini etki yarıçapları (metre) - büyüklük ve derinliğe göre
+    final double depthFactor = q.depth < 15 ? 1.25 : (q.depth > 40 ? 0.8 : 1.0);
+    final double pWaveKm = (math.pow(10, 0.42 * q.mag) * 1.8 * depthFactor).clamp(15.0, 450.0);
+    final double sWaveKm = (pWaveKm * 0.58).clamp(8.0, 260.0);
+    final double zoomLevel = q.mag >= 6.0 ? 7.2 : (q.mag >= 4.5 ? 8.2 : 9.2);
+
+    final String impactForecast;
+    final String buildingForecast;
+    if (q.mag < 3.5) {
+      impactForecast = 'Çok hafif sarsıntı. Genellikle hissedilmez; yalnızca merkez üssüne çok yakın kapalı alanlarda hafif titreşim olabilir.';
+      buildingForecast = 'Tahmini Etkilenen Yapı: Yok (0)';
+    } else if (q.mag < 4.5) {
+      impactForecast = 'Eşyaların belirgin şekilde sallanması ve hissedilmesi beklenir. Pencerelerde hafif tıkırtı oluşabilir.';
+      buildingForecast = 'Tahmini Etkilenen Yapı: Sadece çok eski/hasarlı yapılarda minimal risk';
+    } else if (q.mag < 5.5) {
+      impactForecast = 'Eşyaların devrilmesi, raflardan düşmesi ve sıvalarda hafif çatlaklar oluşması öngörülür.';
+      buildingForecast = q.depth < 15
+          ? 'Tahmini Etkilenen Yapı: ~50 - 300 hafif/orta riskli yapı'
+          : 'Tahmini Etkilenen Yapı: ~10 - 80 hafif çatlak riski';
+    } else if (q.mag < 6.5) {
+      impactForecast = 'Güçlü sarsıntı. Duvarlarda çatlaklar, bacalarda devrilme ve zayıf yapılarda orta/ağır hasar riski.';
+      buildingForecast = q.depth < 15
+          ? 'Tahmini Etkilenen Yapı: ~500 - 3.500+ yapı (yüksek risk)'
+          : 'Tahmini Etkilenen Yapı: ~150 - 1.000 yapı';
+    } else {
+      impactForecast = 'Yıkıcı sarsıntı. Geniş alanda ağır yapısal hasar, zemin sıvılaşması ve altyapı kesintisi riski.';
+      buildingForecast = 'Tahmini Etkilenen Yapı: 5.000+ yapı (kritik afet düzeyi)';
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (ctx) => Scaffold(
+          backgroundColor: TacticalStyles.kSurface,
+          appBar: AppBar(
+            backgroundColor: TacticalStyles.kSurfaceLowest,
+            elevation: 0,
+            iconTheme: const IconThemeData(color: TacticalStyles.kOnSurface),
+            title: Text(
+              'Rasathane & Etki Analizi',
+              style: TacticalStyles.headline(
+                color: TacticalStyles.kOnSurface,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: SizedBox(
-                height: 220,
-                width: double.infinity,
-                child: FlutterMap(
-                  options: MapOptions(
-                    initialCenter: LatLng(q.lat, q.lng),
-                    initialZoom: 8.5,
-                  ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.share_rounded, color: TacticalStyles.kPrimaryContainer),
+                tooltip: 'Deprem Bilgisini Paylaş',
+                onPressed: () {
+                  Share.share(
+                    '🌍 DEPREM BİLGİSİ\n'
+                    '📍 Konum: ${q.location}\n'
+                    '📊 Şiddet: M ${q.mag.toStringAsFixed(1)}\n'
+                    '📏 Derinlik: ${q.depth.toStringAsFixed(1)} km\n'
+                    '🕒 Tarih: ${q.date}\n'
+                    '🌊 P-Dalgası Etki: ~${pWaveKm.toStringAsFixed(0)} km | S-Dalgası: ~${sWaveKm.toStringAsFixed(0)} km\n\n'
+                    '📲 Canlı Deprem & Acil Durum Takibi:\n'
+                    'https://acildurumapp.com',
+                  );
+                },
+              ),
+            ],
+          ),
+          body: Column(
+            children: [
+              Expanded(
+                flex: 5,
+                child: Stack(
                   children: [
-                    TileLayer(
-                      urlTemplate: 'https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoic2VyY2Fub3JhbGwiLCJhIjoiY21vdGxneTR1MDZkNjJ1czl5OG4xZGRtNSJ9.aZd3CyiISCcxlcR0hXkhhQ',
-                      userAgentPackageName: 'com.rotaplus.mountaineering',
-                    ),
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: LatLng(q.lat, q.lng),
-                          width: 46,
-                          height: 46,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: accentColor.withOpacity(0.28),
-                              border: Border.all(color: accentColor, width: 2),
+                    FlutterMap(
+                      options: MapOptions(
+                        initialCenter: LatLng(q.lat, q.lng),
+                        initialZoom: zoomLevel,
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate: 'https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoic2VyY2Fub3JhbGwiLCJhIjoiY21vdGxneTR1MDZkNjJ1czl5OG4xZGRtNSJ9.aZd3CyiISCcxlcR0hXkhhQ',
+                          userAgentPackageName: 'com.rotaplus.mountaineering',
+                        ),
+                        CircleLayer(
+                          circles: [
+                            // P-Dalgası (Dış halka - hızlı birincil dalga)
+                            CircleMarker(
+                              point: LatLng(q.lat, q.lng),
+                              radius: pWaveKm * 1000,
+                              useRadiusInMeter: true,
+                              color: Colors.amber.withOpacity(0.10),
+                              borderColor: Colors.amber.withOpacity(0.65),
+                              borderStrokeWidth: 2,
                             ),
-                            child: Center(
-                              child: Container(
-                                width: 14,
-                                height: 14,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: accentColor,
-                                ),
+                            // S-Dalgası (İç halka - yıkıcı ikincil dalga)
+                            CircleMarker(
+                              point: LatLng(q.lat, q.lng),
+                              radius: sWaveKm * 1000,
+                              useRadiusInMeter: true,
+                              color: Colors.redAccent.withOpacity(0.18),
+                              borderColor: Colors.redAccent.withOpacity(0.85),
+                              borderStrokeWidth: 2,
+                            ),
+                          ],
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: LatLng(q.lat, q.lng),
+                              width: 44,
+                              height: 44,
+                              child: Icon(
+                                Icons.location_on,
+                                color: Colors.redAccent.shade200,
+                                size: 40,
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ],
+                    ),
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: TacticalStyles.kSurfaceLowest.withOpacity(0.9),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: TacticalStyles.kOutlineVariant),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(width: 10, height: 10, decoration: const BoxDecoration(color: Colors.amber, shape: BoxShape.circle)),
+                                const SizedBox(width: 6),
+                                Text('P-Dalgası (~${pWaveKm.toStringAsFixed(0)} km)', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(width: 10, height: 10, decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle)),
+                                const SizedBox(width: 6),
+                                Text('S-Dalgası (~${sWaveKm.toStringAsFixed(0)} km)', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                flex: 6,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: accentColor.withOpacity(0.18),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: accentColor, width: 1.5),
+                            ),
+                            child: Center(
+                              child: Text(
+                                q.mag.toStringAsFixed(1),
+                                style: TacticalStyles.headline(
+                                  color: accentColor,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              q.location,
+                              style: TacticalStyles.headline(
+                                color: TacticalStyles.kOnSurface,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: accentColor.withOpacity(0.10),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: accentColor.withOpacity(0.35)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.analytics_outlined, color: accentColor, size: 18),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'SİSMİK ETKİ & HASAR ÖNGÖRÜSÜ',
+                                  style: TacticalStyles.labelCaps(color: accentColor, fontSize: 11, fontWeight: FontWeight.w800),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(impactForecast, style: TacticalStyles.body(color: TacticalStyles.kOnSurface, fontSize: 12.5)),
+                            const SizedBox(height: 6),
+                            Text(buildingForecast, style: TacticalStyles.body(color: TacticalStyles.kOnSurfaceVariant, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(child: _detailTile(Icons.calendar_today_outlined, datePart, 'Tarih')),
+                          const SizedBox(width: 10),
+                          Expanded(child: _detailTile(Icons.access_time_rounded, timePart, 'Saat')),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: _detailTile(Icons.vertical_align_center_rounded, '${q.depth.toStringAsFixed(1)} km', 'Derinlik')),
+                          const SizedBox(width: 10),
+                          Expanded(child: _detailTile(Icons.near_me_outlined, distKm != null ? distKm.toStringAsFixed(2) : '-', 'Mesafe (km)')),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: _detailTile(Icons.public_rounded, q.lat.toStringAsFixed(4), 'Enlem')),
+                          const SizedBox(width: 10),
+                          Expanded(child: _detailTile(Icons.public_rounded, q.lng.toStringAsFixed(4), 'Boylam')),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _detailTile(IconData icon, String value, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: TacticalStyles.kSurfaceLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: TacticalStyles.kOutlineVariant.withOpacity(0.5)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: TacticalStyles.kOnSurfaceVariant, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TacticalStyles.headline(
+                    color: TacticalStyles.kOnSurface,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: TacticalStyles.body(
+                    color: TacticalStyles.kOnSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

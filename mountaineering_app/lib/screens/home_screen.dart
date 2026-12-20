@@ -1458,26 +1458,60 @@ class _HomeDashboardState extends State<HomeDashboard>
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _buildQuickActionPill(
-                      icon: Icons.mark_email_unread_rounded,
-                      label: 'MESAJLAR',
-                      accentColor: const Color(0xFF00E5FF),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const DmListScreen()),
-                      ),
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream: FirebaseAuth.instance.currentUser == null
+                          ? null
+                          : FirebaseFirestore.instance
+                              .collection('chats')
+                              .where('participants', arrayContains: FirebaseAuth.instance.currentUser!.uid)
+                              .snapshots(),
+                      builder: (context, chatSnap) {
+                        final myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+                        int unreadMsgs = 0;
+                        if (chatSnap.hasData) {
+                          for (final d in chatSnap.data!.docs) {
+                            final data = d.data() as Map<String, dynamic>;
+                            if (data['is_read'] == false && data['last_sender'] != myUid) {
+                              unreadMsgs++;
+                            }
+                          }
+                        }
+                        return _buildQuickActionPill(
+                          icon: Icons.mark_email_unread_rounded,
+                          label: 'MESAJLAR',
+                          accentColor: const Color(0xFF00E5FF),
+                          badgeCount: unreadMsgs,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const DmListScreen()),
+                          ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _buildQuickActionPill(
-                      icon: Icons.notifications_active_rounded,
-                      label: 'BİLDİRİM',
-                      accentColor: TacticalStyles.kPrimaryContainer,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const NotificationScreen()),
-                      ),
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream: FirebaseAuth.instance.currentUser == null
+                          ? null
+                          : FirebaseFirestore.instance
+                              .collection('notifications')
+                              .where('to_uid', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
+                              .where('is_read', isEqualTo: false)
+                              .snapshots(),
+                      builder: (context, notifSnap) {
+                        final int unreadNotifs = notifSnap.hasData ? notifSnap.data!.docs.length : 0;
+                        return _buildQuickActionPill(
+                          icon: Icons.notifications_active_rounded,
+                          label: 'BİLDİRİM',
+                          accentColor: TacticalStyles.kPrimaryContainer,
+                          badgeCount: unreadNotifs,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -2134,8 +2168,8 @@ class _HomeDashboardState extends State<HomeDashboard>
                           children: [
                             Text(
                               _isRescueBeaconActive
-                                  ? 'KURTARMA İŞARETÇİSİ AKTİF (DURDUR)'
-                                  : 'KURTARMA İŞARETÇİSİ (FLAŞ + DÜDÜK)',
+                                  ? 'ACİL DURUM SİRENİ AKTİF (DURDUR)'
+                                  : 'ACİL DURUM SİRENİ (SES)',
                               style: TacticalStyles.labelMicro(
                                 color: Colors.white,
                                 fontSize: 11,
@@ -2145,8 +2179,8 @@ class _HomeDashboardState extends State<HomeDashboard>
                             const SizedBox(height: 2),
                             Text(
                               _isRescueBeaconActive
-                                  ? 'SOS Mors flaşı ve düdük çalıyor...'
-                                  : 'Acil durumda flaş SOS + yüksek sesli düdük başlatır',
+                                  ? 'Acil durum sireni çalıyor...'
+                                  : 'Acil durumda yüksek sesli siren başlatır',
                               style: TacticalStyles.labelMicro(
                                 color: Colors.white70,
                                 fontSize: 9,
@@ -2171,8 +2205,10 @@ class _HomeDashboardState extends State<HomeDashboard>
             // ── OPERATIONAL FIELD QUICK CARDS: MESH & BATARYA TAHMİNİ ───────────
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                   Expanded(
                     child: TacticalPressable(
                       onTap: () => Navigator.push(
@@ -2283,6 +2319,7 @@ class _HomeDashboardState extends State<HomeDashboard>
                     ),
                   ),
                 ],
+              ),
               ),
             ),
 
@@ -3489,6 +3526,7 @@ class _HomeDashboardState extends State<HomeDashboard>
     required String label,
     required Color accentColor,
     required VoidCallback onTap,
+    int badgeCount = 0,
   }) {
     return TacticalPressable(
       onTap: onTap,
@@ -3516,6 +3554,24 @@ class _HomeDashboardState extends State<HomeDashboard>
                 ),
               ),
             ),
+            if (badgeCount > 0) ...[
+              const SizedBox(width: 5),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                decoration: BoxDecoration(
+                  color: Colors.redAccent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  badgeCount > 99 ? '99+' : '$badgeCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
