@@ -685,97 +685,60 @@ export default function TacticalMap({
   ]);
 
   return (
-    <div className="relative w-full h-full bg-[#02040A] overflow-hidden select-none font-tactical">
-      {/* 1. TACTICAL VIGNETTE & CORNER HUD RETICLES */}
-      <div className="absolute inset-0 tactical-vignette z-20 pointer-events-none" />
-
-      <div className="absolute top-2 left-2 z-20 pointer-events-none text-cyan-500/50 text-[10px] font-mono flex items-center gap-1">
-        <span>+</span><span>CESIUM_3D [38.5N]</span>
-      </div>
-      <div className="absolute top-2 right-2 z-20 pointer-events-none text-cyan-500/50 text-[10px] font-mono flex items-center gap-1">
-        <span>GLOBE_ENGINE [27.2E]</span><span>+</span>
-      </div>
-      <div className="absolute bottom-10 left-2 z-20 pointer-events-none text-cyan-500/40 text-[10px] font-mono">
-        + SECTOR_WEST_GRID
-      </div>
-      <div className="absolute bottom-10 right-2 z-20 pointer-events-none text-cyan-500/40 text-[10px] font-mono">
-        SECTOR_EAST_GRID +
-      </div>
-
-      {enableRadarEffect && (
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] z-10 pointer-events-none overflow-hidden">
-          <div className="radar-sweep-beam" />
-          <div className="absolute inset-0 border border-cyan-500/10 rounded-full" />
-          <div className="absolute inset-[15%] border border-cyan-500/10 rounded-full" />
-          <div className="absolute inset-[30%] border border-cyan-500/10 rounded-full" />
-        </div>
-      )}
-
-      {/* 2. TOP-CENTER FLOATING TACTICAL STATS & FEATURE TOGGLE BAR */}
-      <div className="absolute top-3 left-1/2 transform -translate-x-1/2 z-[400] flex flex-col items-center gap-2 pointer-events-none">
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <div className="tactical-box px-3 py-1 flex items-center gap-2">
-            <div className="text-[9px] text-cyan-400 font-bold tracking-widest uppercase">TOPLAM KADRO</div>
-            <span className="text-sm font-black text-white font-mono">{users.length}</span>
-          </div>
-          <div className="tactical-box px-3 py-1 flex items-center gap-2">
-            <div className="text-[9px] text-emerald-400 font-bold tracking-widest uppercase flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              GPS TELEMETRİ
-            </div>
-            <span className="text-sm font-black text-[#00E5FF] font-mono">{mappedUsers.length}</span>
-          </div>
-          <div className={`px-3 py-1 flex items-center gap-2 border ${
-            activeSosUser
-              ? 'bg-red-950/90 border-red-500 shadow-[0_0_12px_rgba(239,68,68,0.5)] animate-pulse'
-              : 'tactical-box'
-          }`}>
-            <div className="text-[9px] font-bold tracking-widest uppercase flex items-center gap-1">
-              {activeSosUser ? <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" /> : null}
-              <span className={activeSosUser ? 'text-red-200' : 'text-slate-400'}>CANLI ACİL SOS</span>
-            </div>
-            <span className={`text-sm font-black font-mono ${activeSosUser ? 'text-red-400' : 'text-slate-300'}`}>
-              {activeSosUser ? '🚨 AKTİF' : '0'}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-[#02050D]/90 backdrop-blur-md border border-cyan-500/30 px-3 py-1 flex items-center gap-2 pointer-events-auto text-[10px] font-mono flex-wrap justify-center">
+    <div className="relative w-full h-full bg-[#070B10] overflow-hidden select-none">
+      {/* TOP-LEFT COMPACT MAP TOOLBAR */}
+      <div className="absolute top-3 left-3 z-[400] flex items-center gap-1.5 flex-wrap pointer-events-auto">
+        <div className="nexus-glass rounded-xl px-2 py-1 flex items-center gap-1 text-xs">
           <button
             onClick={() => { setShowBreadcrumbs(!showBreadcrumbs); soundFx.playSelect(); }}
-            className={`px-2 py-0.5 border flex items-center gap-1 transition-colors cursor-pointer ${
-              showBreadcrumbs ? 'border-[#FF4D26] bg-[#FF4D26]/20 text-[#FF6E40] font-bold' : 'border-slate-800 text-slate-500 hover:text-slate-300'
+            className={`px-2.5 py-1 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+              showBreadcrumbs
+                ? 'bg-[#FF5500]/20 text-[#FF5500] border border-[#FF5500]/40'
+                : 'text-[#91A0AE] hover:text-[#EAF0F6] hover:bg-white/5'
             }`}
+            title="Katmanlar: Rota İzleri"
           >
-            <Route className="w-3 h-3" />
-            <span>ROTA: {showBreadcrumbs ? 'AÇIK' : 'KAPALI'}</span>
+            <Route className="w-3.5 h-3.5" />
+            <span>Katmanlar</span>
           </button>
+
           <button
             onClick={() => { setShowSarVectors(!showSarVectors); soundFx.playSelect(); }}
-            className={`px-2 py-0.5 border flex items-center gap-1 transition-colors cursor-pointer ${
-              showSarVectors ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF] font-bold' : 'border-slate-800 text-slate-500 hover:text-slate-300'
+            className={`px-2.5 py-1 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+              showSarVectors
+                ? 'bg-[#00D9E8]/15 text-[#00D9E8] border border-[#00D9E8]/40'
+                : 'text-[#91A0AE] hover:text-[#EAF0F6] hover:bg-white/5'
             }`}
+            title="Ekipler ve İntikal Vektörleri"
           >
-            <Navigation2 className="w-3 h-3" />
-            <span>İNTİKAL: {showSarVectors ? 'AÇIK' : 'KAPALI'}</span>
+            <Navigation2 className="w-3.5 h-3.5" />
+            <span>Ekipler</span>
           </button>
+
           <button
             onClick={() => { setShowSarGrid(!showSarGrid); soundFx.playSelect(); }}
-            className={`px-2 py-0.5 border flex items-center gap-1 transition-colors cursor-pointer ${
-              showSarGrid ? 'border-emerald-500 bg-emerald-500/20 text-emerald-400 font-bold' : 'border-slate-800 text-slate-500 hover:text-slate-300'
+            className={`px-2.5 py-1 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+              showSarGrid
+                ? 'bg-[#16C79A]/15 text-[#16C79A] border border-[#16C79A]/40'
+                : 'text-[#91A0AE] hover:text-[#EAF0F6] hover:bg-white/5'
             }`}
+            title="Olaylar ve Arama Izgarası"
           >
-            <Grid className="w-3 h-3" />
-            <span>SAR IZGARA: {showSarGrid ? 'AÇIK' : 'KAPALI'}</span>
+            <Grid className="w-3.5 h-3.5" />
+            <span>Olaylar</span>
           </button>
+
           <button
             onClick={() => { setShowHazards(!showHazards); soundFx.playSelect(); }}
-            className={`px-2 py-0.5 border flex items-center gap-1 transition-colors cursor-pointer ${
-              showHazards ? 'border-red-500 bg-red-950/40 text-red-300 font-bold' : 'border-slate-800 text-slate-500 hover:text-slate-300'
+            className={`px-2.5 py-1 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+              showHazards
+                ? 'bg-[#F04438]/15 text-[#F04438] border border-[#F04438]/40'
+                : 'text-[#91A0AE] hover:text-[#EAF0F6] hover:bg-white/5'
             }`}
+            title="Risk Bölgeleri"
           >
-            <ShieldAlert className="w-3 h-3 text-red-400" />
-            <span>TEHLİKE BÖLGELERİ: {showHazards ? 'AÇIK' : 'KAPALI'}</span>
+            <ShieldAlert className="w-3.5 h-3.5" />
+            <span>Risk Bölgeleri</span>
           </button>
         </div>
       </div>

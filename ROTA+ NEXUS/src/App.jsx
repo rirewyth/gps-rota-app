@@ -588,28 +588,28 @@ export default function App() {
 
         </div>
 
-        {/* 3. RIGHT DOCKED PANEL: KOKPİT | TASKBOARD */}
-        <div className="w-80 h-full bg-[#0F172A] border-l border-slate-800 flex flex-col shrink-0">
-          <div className="p-2 border-b border-slate-800 bg-[#0B1120] grid grid-cols-2 gap-1.5">
+        {/* 3. RIGHT DOCKED PANEL: OPERASYON DETAYLARI | TASKBOARD */}
+        <div className="w-80 xl:w-88 h-full bg-[#0D141C] border-l border-slate-400/15 flex flex-col shrink-0">
+          <div className="px-3 py-2 border-b border-slate-400/15 bg-[#0D141C] grid grid-cols-2 gap-1.5">
             <button
               onClick={() => setRightPanelTab('cockpit')}
               className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 rightPanelTab === 'cockpit'
-                  ? 'bg-slate-800 text-white border border-slate-700 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#FF5500] text-white shadow-sm'
+                  : 'bg-[#111B25] text-[#91A0AE] border border-slate-400/12 hover:text-[#EAF0F6]'
               }`}
             >
-              Kokpit
+              Operasyon Detayı
             </button>
             <button
               onClick={() => setRightPanelTab('taskboard')}
               className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 rightPanelTab === 'taskboard'
-                  ? 'bg-slate-800 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#00D9E8]/20 text-[#00D9E8] border border-[#00D9E8]/40 shadow-sm'
+                  : 'bg-[#111B25] text-[#91A0AE] border border-slate-400/12 hover:text-[#EAF0F6]'
               }`}
             >
-              Taskboard ({taskboardTasks.filter((t) => t.status !== 'done').length})
+              Görevler ({taskboardTasks.filter((t) => t.status !== 'done').length})
             </button>
           </div>
           <div className="flex-1 overflow-hidden">

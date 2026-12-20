@@ -52,47 +52,60 @@ html, body, #root {
   border-color: rgba(145, 160, 174, 0.16) !important;
 }
 
-/* Custom Tactical Scrollbars */
+/* Custom Command Center Scrollbars */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(2, 5, 13, 0.9);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 229, 255, 0.35);
-  border-radius: 0px;
+  background: rgba(145, 160, 174, 0.22);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 77, 38, 0.7);
+  background: rgba(145, 160, 174, 0.4);
 }
 
-/* Tactical Pulse animations */
+/* Functional Animations */
 @keyframes sosPulse {
-  0% { transform: scale(1); opacity: 0.95; }
-  50% { transform: scale(1.6); opacity: 0.25; }
-  100% { transform: scale(2.2); opacity: 0; }
+  0% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.45); opacity: 0.25; }
+  100% { transform: scale(1.8); opacity: 0; }
 }
 
-@keyframes tacticalScan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
+@keyframes panelFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-sos-pulse {
-  animation: sosPulse 1.4s ease-out infinite;
+  animation: sosPulse 1.6s ease-out infinite;
 }
 
-.tactical-scanline {
-  background: linear-gradient(
-    to bottom,
-    rgba(255,255,255,0),
-    rgba(0, 229, 255, 0.02) 50%,
-    rgba(255,255,255,0)
-  );
-  animation: tacticalScan 8s linear infinite;
-  pointer-events: none;
+.animate-panel-fade {
+  animation: panelFadeIn 0.18s ease-out;
+}
+
+/* Enterprise Command Center Surfaces */
+.nexus-surface {
+  background-color: #0D141C;
+  border: 1px solid rgba(145, 160, 174, 0.14);
+}
+
+.nexus-panel {
+  background-color: #111B25;
+  border: 1px solid rgba(145, 160, 174, 0.14);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+}
+
+.nexus-glass {
+  background: rgba(13, 20, 28, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(145, 160, 174, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 /* Sharp Tactical Box (Image 2 Style) */
