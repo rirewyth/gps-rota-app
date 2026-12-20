@@ -1001,7 +1001,7 @@ export default function DispatchMissionLog({
         {/* Footer */}
         <div className="h-11 bg-[#050D1A] border-t border-cyan-500/40 px-5 flex items-center justify-between shrink-0 text-xs font-mono text-slate-400">
           <div>
-            ROTA+ HAREKAT GÖREV GÜNLÜĞÜ // T.C. İÇİŞLERİ AFAD & TDF TELSİZ KOORDİNASYONU
+            ROTA+ HAREKAT GÖREV GÜNLÜĞÜ // SAHA OPERASYON & TELSİZ KOORDİNASYONU
           </div>
           <div className="flex items-center gap-3">
             <span className="text-emerald-400 font-bold">● TELSİZ VE GPS TELEMETRİ CANLI</span>
