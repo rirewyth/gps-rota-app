@@ -349,6 +349,12 @@ export default function App() {
   const handleAddTeam = (newTeam) => {
     setTeams((prev) => [...prev, newTeam]);
     addLog(`🛡️ YENİ TİM SEVK EDİLDİ: ${newTeam.name} (${newTeam.leader}) sahaya girdi.`);
+    addTaskboardNote({
+      title: `Sahaya sevk edildi (${newTeam.role || 'Operasyon'})`,
+      teamName: newTeam.name || newTeam.shortName,
+      missionTitle: 'Saha Operasyonu',
+      createdBy: authUser?.email || 'Nexus Komuta',
+    }).catch(() => {});
     soundFx.playSuccess();
   };
 
@@ -401,6 +407,15 @@ export default function App() {
     if (!focalCasualty || !focalCasualty.coords) {
       addLog(`UYARI: Haritada aktif kazazede konumu bulunamadı.`);
       return;
+    }
+    const t = teams.find((x) => x.id === teamId);
+    if (t) {
+      addTaskboardNote({
+        title: `İntikal emri verildi (${focalCasualty.name || 'Hedef Konum'})`,
+        teamName: t.name || t.shortName,
+        missionTitle: 'Saha Operasyonu',
+        createdBy: authUser?.email || 'Nexus Komuta',
+      }).catch(() => {});
     }
     handleDirectTeam(teamId, focalCasualty.coords);
   };
