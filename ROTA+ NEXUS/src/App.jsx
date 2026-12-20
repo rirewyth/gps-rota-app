@@ -626,6 +626,7 @@ export default function App() {
         onClose={() => setIsDispatchLogOpen(false)}
         selectedUser={selectedUser || activeSosUsers[0]}
         teams={teams}
+        firebaseTeams={firebaseTeams}
         onUpdateTeams={setTeams}
         onAddTeam={handleAddTeam}
         onRemoveTeam={handleRemoveTeam}

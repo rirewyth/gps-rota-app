@@ -152,6 +152,7 @@ export default function DispatchMissionLog({
   onClose = () => {},
   selectedUser = null,
   teams = INITIAL_TEAMS,
+  firebaseTeams = [],
   onUpdateTeams = () => {},
   onAddTeam = () => {},
   onRemoveTeam = () => {},
@@ -551,24 +552,32 @@ export default function DispatchMissionLog({
                     <span className="text-[10px] text-slate-400 font-mono">HAREKAT BİRLİĞİ PROTOKOLÜ</span>
                   </div>
 
-                  {/* Fast Templates */}
+                  {/* Gerçek Uygulama Ekiplerinden Seç */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] text-slate-400 font-mono">HIZLI ŞABLON:</span>
-                    {[
-                      { name: 'Jandarma Arama Kurtarma (JAK)', shortName: 'JAK TİM-4', leader: 'Kd. Bçvş. Murat Kaya', personnel: 5, radio: 'CH-10 (446.118 MHz)', role: 'Sarp Arazi & Dağ', color: '#3B82F6', equipment: ['ÇIĞ SONDASI', 'ARVA DEDEKTÖR', 'STATİK HALAT'] },
-                      { name: 'K9 Köpekli İz Takip Timi', shortName: 'K9 TİM-5', leader: 'Uzm. Çvş. Emre Kurt', personnel: 3, radio: 'CH-07 (446.081 MHz)', role: 'K9 Canlı Arama', color: '#10B981', equipment: ['ARVA DEDEKTÖR', 'TRAVMA ÇANTASI'] },
-                      { name: 'İzmir İtfaiyesi Arama Timi', shortName: 'İTFAİYE TİM-6', leader: 'Çvş. Barış Doğan', personnel: 6, radio: 'CH-14 (446.168 MHz)', role: 'Kanyon Tabanı', color: '#EF4444', equipment: ['KAR KÜREĞİ', 'VAKUM SEDYE', 'JENERATÖR'] },
-                      { name: 'Özel İHA & Keşif Mangası', shortName: 'İHA TİM-7', leader: 'Müh. Kpt. Zafer Eren', personnel: 3, radio: 'CH-03 (446.031 MHz)', role: 'Hava Keşif', color: '#F59E0B', equipment: ['TERMAL DRONE', 'JENERATÖR'] },
-                    ].map((tpl, i) => (
-                      <button
-                        type="button"
-                        key={i}
-                        onClick={() => handleApplyTemplate(tpl)}
-                        className="px-2 py-1 bg-black/60 border border-cyan-500/40 text-[10px] text-cyan-200 hover:bg-cyan-950 font-mono cursor-pointer"
-                      >
-                        + {tpl.shortName}
-                      </button>
-                    ))}
+                    <span className="text-[10px] text-slate-400 font-mono">UYGULAMADAKİ EKİPLER:</span>
+                    {firebaseTeams.length === 0 ? (
+                      <span className="text-[10px] text-slate-500 font-mono">Uygulamada kayıtlı ekip bulunamadı.</span>
+                    ) : (
+                      firebaseTeams.map((ft) => {
+                        const tName = ft.name || ft.teamName || 'İsimsiz Ekip';
+                        return (
+                          <button
+                            type="button"
+                            key={ft.id}
+                            onClick={() => {
+                              setFormName(tName);
+                              setFormShortName(tName.substring(0, 14).toUpperCase());
+                              setFormLeader(ft.leaderName || ft.leader || 'Ekip Amiri');
+                              setFormPersonnel(ft.memberCount || ft.members?.length || 4);
+                              soundFx.playSelect();
+                            }}
+                            className="px-2 py-1 bg-cyan-950/70 border border-cyan-500/40 text-[10px] text-cyan-200 hover:bg-cyan-900 font-mono font-bold cursor-pointer"
+                          >
+                            + {tName}
+                          </button>
+                        );
+                      })
+                    )}
                   </div>
 
                   <div className="grid grid-cols-3 gap-3 text-xs font-mono">
