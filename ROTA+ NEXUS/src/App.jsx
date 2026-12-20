@@ -555,6 +555,13 @@ export default function App() {
             {/* HARİTA SAĞINDA COMPACT TASKBOARD */}
             <TaskboardPanel
               tasks={taskboardTasks}
+              availableTeams={Array.from(new Set([
+                ...teams.map((t) => t.name || t.shortName).filter(Boolean),
+                ...firebaseTeams.map((t) => t.name || t.teamName).filter(Boolean),
+                ...users.map((u) => u.team).filter(Boolean),
+                'A Timi',
+                'B Timi',
+              ]))}
               onAddTask={addTaskboardNote}
               onToggleTask={(id, completed) => toggleTaskboardNote(id, completed, authUser?.email || 'Nexus Komuta')}
               onDeleteTask={deleteTaskboardNote}

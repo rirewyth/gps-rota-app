@@ -4,6 +4,7 @@ import { soundFx } from '../audio';
 
 export default function TaskboardPanel({
   tasks = [],
+  availableTeams = [],
   onAddTask,
   onToggleTask,
   onDeleteTask,
@@ -124,11 +125,17 @@ export default function TaskboardPanel({
           />
           <input
             type="text"
+            list="nexus-taskboard-teams"
             value={teamName}
             onChange={(e) => setTeamName(e.target.value)}
-            placeholder="Tim (ör. A Timi)"
+            placeholder="Tim / Ekip Seç..."
             className="bg-[#040A18] border border-cyan-500/30 text-[10px] px-2 py-1 text-amber-300 font-mono focus:outline-none focus:border-[#00E5FF]"
           />
+          <datalist id="nexus-taskboard-teams">
+            {availableTeams.map((t) => (
+              <option key={t} value={t} />
+            ))}
+          </datalist>
         </div>
         <div className="flex gap-1">
           <input
