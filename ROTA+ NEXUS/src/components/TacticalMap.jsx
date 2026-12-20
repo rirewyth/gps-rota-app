@@ -227,7 +227,7 @@ export default function TacticalMap({
     const Cesium = window.Cesium;
     if (!Cesium || !containerRef.current || viewerRef.current) return;
 
-    const initCfg = MAP_LAYERS[activeLayer] || MAP_LAYERS.TOPO_ESRI;
+    const initCfg = MAP_LAYERS[activeLayer] || MAP_LAYERS.MAPTILER_OUTDOOR;
     const baseProvider = new Cesium.UrlTemplateImageryProvider({
       url: initCfg.url,
       maximumLevel: initCfg.maxZoom || 19
@@ -310,7 +310,7 @@ export default function TacticalMap({
     const viewer = viewerRef.current;
     if (!Cesium || !viewer || viewer.isDestroyed()) return;
 
-    const cfg = MAP_LAYERS[activeLayer] || MAP_LAYERS.TOPO_ESRI;
+    const cfg = MAP_LAYERS[activeLayer] || MAP_LAYERS.MAPTILER_OUTDOOR;
     viewer.imageryLayers.removeAll(true);
     viewer.imageryLayers.addImageryProvider(
       new Cesium.UrlTemplateImageryProvider({ url: cfg.url, maximumLevel: cfg.maxZoom || 19 })

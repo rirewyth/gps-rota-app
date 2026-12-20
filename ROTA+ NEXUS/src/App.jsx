@@ -9,6 +9,7 @@ import UavThermalOverlay from './components/UavThermalOverlay';
 import MissionBriefingModal from './components/MissionBriefingModal';
 import TimelineReplayBar from './components/TimelineReplayBar';
 import DispatchMissionLog, { INITIAL_TEAMS, INITIAL_STORYLINE } from './components/DispatchMissionLog';
+import TaskboardPanel from './components/TaskboardPanel';
 import TeamMessageModal from './components/TeamMessageModal';
 import ReportsModal from './components/ReportsModal';
 import PinModal from './components/PinModal';
@@ -19,7 +20,11 @@ import {
   subscribeToFirebaseReports,
   subscribeToNexusPins,
   subscribeToTeams,
-  subscribeToAuthState
+  subscribeToAuthState,
+  subscribeToTaskboard,
+  addTaskboardNote,
+  toggleTaskboardNote,
+  deleteTaskboardNote
 } from './firebase';
 import { soundFx } from './audio';
 import { 
@@ -37,7 +42,7 @@ export default function App() {
   const [dismissedSosIds, setDismissedSosIds] = useState(new Set());
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [targetCoords, setTargetCoords] = useState([38.43, 27.18]); // İzmir Default Center
-  const [activeLayer, setActiveLayer] = useState('TOPO_ESRI');
+  const [activeLayer, setActiveLayer] = useState('MAPTILER_OUTDOOR');
   const [isTeamMsgModalOpen, setIsTeamMsgModalOpen] = useState(false);
   const [isReportsModalOpen, setIsReportsModalOpen] = useState(false);
   const [reports, setReports] = useState([]);
@@ -71,6 +76,7 @@ export default function App() {
   const [teams, setTeams] = useState(INITIAL_TEAMS);
   const [storyline, setStoryline] = useState(INITIAL_STORYLINE);
   const [directingTeamId, setDirectingTeamId] = useState(null);
+  const [taskboardTasks, setTaskboardTasks] = useState([]);
   const [smartConeParams, setSmartConeParams] = useState({
     avgSpeedKmh: 3.8,
     headingDeg: 65,
@@ -93,6 +99,13 @@ export default function App() {
   const addLog = useCallback((msg) => {
     const timeStr = new Date().toLocaleTimeString('tr-TR');
     setLogs((prev) => [...prev.slice(-45), `[${timeStr}] ${msg}`]);
+  }, []);
+
+  useEffect(() => {
+    const unsubTaskboard = subscribeToTaskboard((items) => {
+      setTaskboardTasks(items);
+    });
+    return () => unsubTaskboard();
   }, []);
 
   useEffect(() => {
@@ -489,8 +502,9 @@ export default function App() {
         {/* 2. CENTER AREA: MAP + TIMELINE REPLAY + LOG CONSOLE */}
         <div className="relative flex-1 h-full flex flex-col overflow-hidden">
           
-          {/* Map Container */}
-          <div className="relative flex-1 w-full h-full overflow-hidden">
+          {/* Map Container + Right Taskboard */}
+          <div className="relative flex-1 w-full h-full overflow-hidden flex flex-row">
+            <div className="relative flex-1 h-full overflow-hidden">
             <TacticalMap
               users={users}
               selectedUser={selectedUser}
@@ -536,6 +550,15 @@ export default function App() {
                 onClose={() => setUavTargetUser(null)}
               />
             )}
+            </div>
+
+            {/* HARİTA SAĞINDA COMPACT TASKBOARD */}
+            <TaskboardPanel
+              tasks={taskboardTasks}
+              onAddTask={addTaskboardNote}
+              onToggleTask={(id, completed) => toggleTaskboardNote(id, completed, authUser?.email || 'Nexus Komuta')}
+              onDeleteTask={deleteTaskboardNote}
+            />
           </div>
 
           {/* FEATURE 7: 24-HOUR TIMELINE SCRUBBER & PLAYBACK CONTROLLER */}

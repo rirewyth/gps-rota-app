@@ -675,3 +675,54 @@ export async function dispatchUsersToReport({ report, selectedUsers = [], note =
 
   return entries.length;
 }
+
+/**
+ * Subscribe to `nexus_taskboard` collection for operational notes & team leader tracking.
+ */
+export function subscribeToTaskboard(onUpdate) {
+  const colRef = collection(db, 'nexus_taskboard');
+  return onSnapshot(
+    colRef,
+    (snapshot) => {
+      const items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+      onUpdate(items);
+    },
+    (err) => {
+      console.error('Taskboard dinleme hatası:', err);
+    }
+  );
+}
+
+export async function addTaskboardNote({ title, teamName, missionTitle, createdBy }) {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+  return addDoc(collection(db, 'nexus_taskboard'), {
+    title: title.trim(),
+    teamName: (teamName || 'A TİMİ').trim(),
+    missionTitle: (missionTitle || 'Operasyon Görevi').trim(),
+    createdBy: createdBy || 'Nexus Komuta',
+    status: 'pending',
+    createdAtMs: now.getTime(),
+    createdAtStr: timeStr,
+    completedAtMs: null,
+    completedAtStr: null,
+    completedBy: null,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function toggleTaskboardNote(id, completed, completedBy = 'Nexus Komuta') {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+  return updateDoc(doc(db, 'nexus_taskboard', id), {
+    status: completed ? 'done' : 'pending',
+    completedAtMs: completed ? now.getTime() : null,
+    completedAtStr: completed ? timeStr : null,
+    completedBy: completed ? completedBy : null,
+  });
+}
+
+export async function deleteTaskboardNote(id) {
+  return deleteDoc(doc(db, 'nexus_taskboard', id));
+}

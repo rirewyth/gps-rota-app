@@ -726,11 +726,30 @@ export default function DispatchMissionLog({
 
                       {/* Equipment Badges */}
                       <div className="border-t border-slate-800 pt-2">
-                        <div className="text-[10px] text-slate-400 font-mono mb-1.5">ZİMMETLİ EKİPMANLAR ({team.equipment?.length || 0}):</div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-[10px] text-slate-400 font-mono">ZİMMETLİ EKİPMANLAR ({team.equipment?.length || 0}):</span>
+                          <button
+                            onClick={() => {
+                              setSelectedTeamForEquipment(team.id);
+                              setActiveTab('equipment');
+                              soundFx.playSelect();
+                            }}
+                            className="text-[9px] font-mono font-bold text-[#00E5FF] hover:text-white bg-cyan-950/70 border border-cyan-500/40 px-1.5 py-0.5 cursor-pointer"
+                          >
+                            + EKİPMAN EKLE / DÜZENLE
+                          </button>
+                        </div>
                         <div className="flex flex-wrap gap-1">
                           {team.equipment?.map((eq, i) => (
-                            <span key={i} className="text-[9px] font-mono bg-cyan-950/60 border border-cyan-500/50 text-cyan-300 px-1.5 py-0.5">
+                            <span key={i} className="text-[9px] font-mono bg-cyan-950/60 border border-cyan-500/50 text-cyan-300 px-1.5 py-0.5 flex items-center gap-1">
                               {eq}
+                              <button
+                                onClick={() => toggleEquipmentForTeam(team.id, eq)}
+                                className="text-red-400 hover:text-red-200 font-bold ml-0.5 cursor-pointer"
+                                title="Ekipmanı çıkar"
+                              >
+                                ×
+                              </button>
                             </span>
                           ))}
                         </div>
@@ -810,6 +829,29 @@ export default function DispatchMissionLog({
           {/* TAB 3: EKİPMAN SEVKİ (EQUIPMENT DISPATCH CHECKLIST) */}
           {activeTab === 'equipment' && (
             <div className="space-y-4">
+              {/* MEVCUT GÖNDERİLEN TÜM ARAÇLAR VE EKİPMANLAR LİSTESİ */}
+              <div className="bg-[#040A18] border border-cyan-500/30 p-3">
+                <div className="text-[11px] font-black text-[#00E5FF] font-mono uppercase tracking-wider mb-2">
+                  MEVCUT GÖNDERİLEN TÜM ARAÇLAR & EKİPMANLAR ({teams.reduce((acc, t) => acc + (t.equipment?.length || 0), 0)} PARÇA)
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(
+                    teams.reduce((acc, t) => {
+                      (t.equipment || []).forEach((eq) => {
+                        if (!acc[eq]) acc[eq] = [];
+                        acc[eq].push(t.shortName || t.name);
+                      });
+                      return acc;
+                    }, {})
+                  ).map(([eqName, teamNames]) => (
+                    <div key={eqName} className="text-[10px] font-mono bg-[#051026] border border-cyan-500/40 px-2 py-1 text-slate-200">
+                      <span className="font-bold text-cyan-300">{eqName}</span>
+                      <span className="text-slate-400 ml-1.5">({teamNames.join(', ')})</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex items-center gap-3 bg-[#050D1D] p-3 border border-cyan-500/30">
                 <span className="text-xs text-slate-300 font-mono">EKİPMAN SEVK EDİLECEK TİMİ SEÇİN:</span>
                 <select

@@ -73,10 +73,11 @@ export default function OperationsPanel({
         </div>
 
         {/* Sharp Tabs */}
-        <div className="grid grid-cols-4 gap-1 text-[10px]">
+        <div className="grid grid-cols-5 gap-1 text-[9px]">
           {[
             { id: 'MAPPED', label: `HARİTA (${mappedCount})` },
             { id: 'ALL', label: `TÜMÜ (${users.length})` },
+            { id: 'CLUBS', label: `KULÜP` },
             { 
               id: 'LIVE_SOS', 
               label: `SOS (${freshSosCount})`,
@@ -113,6 +114,63 @@ export default function OperationsPanel({
               ? 'AKTİF BİR CANLI ACİL ÇAĞRI BULUNMUYOR.'
               : 'EŞLEŞEN KAYIT BULUNAMADI.'}
           </div>
+        ) : activeTab === 'CLUBS' ? (
+          Object.entries(
+            filteredUsers.reduce((acc, u) => {
+              const clubName = (u.team || u.club || 'BAĞIMSIZ / KULÜPSÜZ').trim() || 'BAĞIMSIZ / KULÜPSÜZ';
+              if (!acc[clubName]) acc[clubName] = [];
+              acc[clubName].push(u);
+              return acc;
+            }, {})
+          )
+            .sort((a, b) => b[1].length - a[1].length)
+            .map(([clubName, clubMembers]) => (
+              <div key={clubName} className="mb-2.5 border border-cyan-500/20 bg-[#030816]/80">
+                <div className="px-2 py-1 bg-[#051026] border-b border-cyan-500/25 flex items-center justify-between">
+                  <span className="text-[10px] font-black text-[#00E5FF] tracking-wider uppercase truncate">
+                    {clubName}
+                  </span>
+                  <span className="text-[10px] font-mono font-bold text-slate-300 bg-cyan-950/60 px-1.5 py-0.5 border border-cyan-500/30">
+                    {clubMembers.length} ÜYE
+                  </span>
+                </div>
+                <div className="p-1.5 space-y-1">
+                  {clubMembers.map((user) => {
+                    const isSelected = selectedUser?.id === user.id;
+                    const isLiveSos = Boolean(user.isFreshSos || user.isTestSos);
+                    return (
+                      <div
+                        key={user.id}
+                        onClick={() => {
+                          onSelectUser(user);
+                          if (user.hasCoords && user.coords) {
+                            onCenterUser(user.coords);
+                          }
+                          soundFx.playSelect();
+                        }}
+                        className={`p-1.5 transition-all cursor-pointer border flex items-center justify-between gap-2 ${
+                          isLiveSos
+                            ? 'bg-red-950/80 border-red-500 animate-pulse'
+                            : isSelected
+                            ? 'bg-[#00E5FF]/15 border-[#00E5FF]'
+                            : 'bg-[#040A18] border-slate-800/80 hover:border-cyan-500/40'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-bold text-white truncate">{user.name || user.username || 'İsimsiz'}</div>
+                          <div className="text-[9px] text-slate-400 font-mono truncate">
+                            {user.role || 'EKİP ÜYESİ'} {user.hasCoords ? '• KONUM AKTİF' : '• KONUM YOK'}
+                          </div>
+                        </div>
+                        {isLiveSos && (
+                          <span className="text-[9px] font-black bg-red-600 text-white px-1.5 py-0.5">SOS</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))
         ) : (
           filteredUsers.map((user) => {
             const isSelected = selectedUser?.id === user.id;
