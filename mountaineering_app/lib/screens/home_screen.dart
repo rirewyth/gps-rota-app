@@ -47,6 +47,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../services/night_ops_service.dart';
 import '../services/premium_service.dart';
+import '../services/safety_beacons_service.dart';
 import '../services/safety_service.dart';
 import '../services/voice_sos_service.dart';
 import '../services/ai_advisor_service.dart';
@@ -164,10 +165,17 @@ class _HomeDashboardState extends State<HomeDashboard>
     }
   }
 
+  final FallDetectionService _fallDetector = FallDetectionService();
+  final LowBatterySealService _lowBatterySeal = LowBatterySealService();
+  final RescueBeaconService _rescueBeacon = RescueBeaconService();
+  bool _isRescueBeaconActive = false;
+
   @override
   void initState() {
     super.initState();
     _checkAndRequestPermissions();
+    _fallDetector.start(onFallDetected: _onFallDetected);
+    _lowBatterySeal.start(onLowBatterySeal: _onLowBatterySeal);
     _loadSettings();
     _startGps();
     _startCompass();
@@ -422,6 +430,9 @@ class _HomeDashboardState extends State<HomeDashboard>
 
   @override
   void dispose() {
+    _fallDetector.stop();
+    _lowBatterySeal.stop();
+    _rescueBeacon.dispose();
     _positionStream?.cancel();
     _compassStream?.cancel();
     _batteryTimer?.cancel();
@@ -441,6 +452,90 @@ class _HomeDashboardState extends State<HomeDashboard>
     VoiceSosService.stop();
     DatabaseHelper.rotaUpdateNotifier.removeListener(_aktifRotayiYukle);
     super.dispose();
+  }
+
+  void _onFallDetected() {
+    if (!mounted || _isSosActive) return;
+    int secondsLeft = 15;
+    Timer? timer;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            timer ??= Timer.periodic(const Duration(seconds: 1), (t) {
+              if (!ctx.mounted) {
+                t.cancel();
+                return;
+              }
+              if (secondsLeft <= 1) {
+                t.cancel();
+                Navigator.of(ctx).pop();
+                if (mounted && !_isSosActive) {
+                  _toggleRescueBeacon(forceOn: true);
+                }
+              } else {
+                setDialogState(() => secondsLeft--);
+              }
+            });
+            return AlertDialog(
+              backgroundColor: kCardBg,
+              title: const Text(
+                '⚠️ DÜŞME / ÇARPMA ALGILANDI',
+                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
+              ),
+              content: Text(
+                'Ani çarpma tespit edildi. İyiyseniz iptal edin.\n\n'
+                '$secondsLeft saniye içinde Kurtarma İşaretçisi (Flaş + Düdük) otomatik başlatılacak.',
+                style: const TextStyle(color: Colors.white70),
+              ),
+              actions: [
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: kGreen),
+                  onPressed: () {
+                    timer?.cancel();
+                    Navigator.of(ctx).pop();
+                  },
+                  child: const Text('İYİYİM (İPTAL ET)', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    ).then((_) => timer?.cancel());
+  }
+
+  void _onLowBatterySeal(int level) {
+    if (!mounted) return;
+    if (_currentPosition != null) {
+      CloudSyncService.syncLocation(
+        _currentPosition!.latitude,
+        _currentPosition!.longitude,
+        _currentPosition!.altitude,
+        DateTime.now().toIso8601String(),
+      );
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: Colors.red.shade900,
+        duration: const Duration(seconds: 6),
+        content: Text('🔋 DÜŞÜK PİL (%$level): Son Konum Mührü sunucuya kaydedildi!'),
+      ),
+    );
+  }
+
+  Future<void> _toggleRescueBeacon({bool? forceOn}) async {
+    final bool target = forceOn ?? !_isRescueBeaconActive;
+    if (target) {
+      await _rescueBeacon.start();
+    } else {
+      await _rescueBeacon.stop();
+    }
+    if (mounted) {
+      setState(() => _isRescueBeaconActive = target);
+    }
   }
 
   void _startRadar() {
@@ -464,6 +559,8 @@ class _HomeDashboardState extends State<HomeDashboard>
       }
 
       if (smsGranted && locGranted) return;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('permission_disclosure_shown') == true) return;
       if (!mounted) return;
 
       final bool isEn = AppState.localeNotifier.value.languageCode == 'en';
@@ -519,6 +616,7 @@ class _HomeDashboardState extends State<HomeDashboard>
         ),
       );
 
+      await prefs.setBool('permission_disclosure_shown', true);
       if (agreed != true || !mounted) return;
 
       final List<Permission> permsToRequest = [
@@ -1999,6 +2097,74 @@ class _HomeDashboardState extends State<HomeDashboard>
                   child: AdWidget(ad: _bannerAd!),
                 ),
               ),
+
+            const SizedBox(height: 8),
+
+            // ── MANUEL KURTARMA İŞARETÇİSİ (FLAŞ + DÜDÜK) ───────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: TacticalPressable(
+                onTap: () => _toggleRescueBeacon(),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: _isRescueBeaconActive
+                        ? Colors.red.shade900.withValues(alpha: 0.85)
+                        : TacticalStyles.kSurfaceLow,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _isRescueBeaconActive
+                          ? Colors.redAccent
+                          : TacticalStyles.kPrimaryContainer.withValues(alpha: 0.45),
+                      width: 1.2,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _isRescueBeaconActive ? Icons.campaign_rounded : Icons.flashlight_on_rounded,
+                        color: _isRescueBeaconActive ? Colors.white : TacticalStyles.kPrimaryContainer,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _isRescueBeaconActive
+                                  ? 'KURTARMA İŞARETÇİSİ AKTİF (DURDUR)'
+                                  : 'KURTARMA İŞARETÇİSİ (FLAŞ + DÜDÜK)',
+                              style: TacticalStyles.labelMicro(
+                                color: Colors.white,
+                                fontSize: 11,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _isRescueBeaconActive
+                                  ? 'SOS Mors flaşı ve düdük çalıyor...'
+                                  : 'Acil durumda flaş SOS + yüksek sesli düdük başlatır',
+                              style: TacticalStyles.labelMicro(
+                                color: Colors.white70,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        _isRescueBeaconActive ? Icons.stop_circle_outlined : Icons.play_circle_outline,
+                        color: _isRescueBeaconActive ? Colors.white : TacticalStyles.kPrimaryContainer,
+                        size: 22,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
 
             const SizedBox(height: 8),
 

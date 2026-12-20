@@ -46,6 +46,7 @@ class BackgroundMonitorService {
       FlutterLocalNotificationsPlugin();
 
   static bool _isInitialized = false;
+  static _TaskManagerStopObserver? _lifecycleObserver;
 
   // iOS-only timer
   static Timer? _iosTimer;
@@ -63,6 +64,11 @@ class BackgroundMonitorService {
       await _initAndroid();
     } else {
       await _initIOS();
+    }
+
+    if (_lifecycleObserver == null) {
+      _lifecycleObserver = _TaskManagerStopObserver();
+      WidgetsBinding.instance.addObserver(_lifecycleObserver!);
     }
 
     _isInitialized = true;
@@ -451,5 +457,14 @@ class BackgroundMonitorService {
       details,
       payload: 'critical_alert|$mag|$seconds|$location|$lat|$lng',
     );
+  }
+}
+
+class _TaskManagerStopObserver with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.detached) {
+      BackgroundMonitorService.stopService();
+    }
   }
 }

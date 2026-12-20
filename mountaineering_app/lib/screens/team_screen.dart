@@ -2743,6 +2743,66 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
                           ),
                         ],
                       ),
+                      // Küçük Eğim & Ortalama Hız (km/s) Göstergesi
+                      Positioned(
+                        bottom: 58,
+                        left: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.78),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.45)),
+                          ),
+                          child: Builder(
+                            builder: (context) {
+                              double avgSpeedKmh = 0.0;
+                              double slopePct = 0.0;
+                              final myDoc = userDocs.where((d) => d.id == _myUid).firstOrNull;
+                              if (myDoc != null) {
+                                final md = myDoc.data() as Map<String, dynamic>;
+                                final spd = (md['speed'] as num?)?.toDouble() ?? 0.0;
+                                avgSpeedKmh = spd > 0 ? spd * 3.6 : 0.0;
+                                slopePct = (md['slope_percent'] as num?)?.toDouble() ?? 0.0;
+                              }
+                              return Text(
+                                'Eğim: %${slopePct.toStringAsFixed(1)}  •  Ort. Hız: ${avgSpeedKmh.toStringAsFixed(1)} km/s',
+                                style: const TextStyle(
+                                  color: Colors.cyanAccent,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      // Nexus Taskboard Butonu (Ekip Amiri Operasyon Takibi)
+                      Positioned(
+                        top: 48,
+                        right: 10,
+                        child: StreamBuilder<QuerySnapshot>(
+                          stream: FirebaseFirestore.instance.collection('nexus_taskboard').snapshots(),
+                          builder: (context, tbSnap) {
+                            final docs = tbSnap.data?.docs ?? [];
+                            final pendingCount = docs.where((d) => (d.data() as Map<String, dynamic>)['status'] != 'done').length;
+                            return ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0A1428).withValues(alpha: 0.92),
+                                foregroundColor: Colors.cyanAccent,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                side: BorderSide(color: pendingCount > 0 ? Colors.amberAccent : Colors.cyanAccent.withValues(alpha: 0.5)),
+                              ),
+                              onPressed: () => _showNexusTaskboardSheet(context),
+                              icon: const Icon(Icons.assignment_turned_in, size: 16),
+                              label: Text(
+                                'TASKBOARD ($pendingCount)',
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                       // Hızlı Taktiksel Durum Kodları (1-Tap Team Signals)
                       Positioned(
                         bottom: 10,
@@ -4260,6 +4320,118 @@ class _TeamScreenState extends State<TeamScreen> with TickerProviderStateMixin {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showNexusTaskboardSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF0A1220),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.65,
+        minChildSize: 0.4,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (_, scrollCtrl) => Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: Colors.cyanAccent, width: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.assignment_turned_in, color: Colors.cyanAccent),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'NEXUS OPERASYON TASKBOARD',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white70),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance.collection('nexus_taskboard').snapshots(),
+                builder: (context, snap) {
+                  final docs = (snap.data?.docs ?? []).toList();
+                  docs.sort((a, b) {
+                    final ma = (a.data() as Map<String, dynamic>)['createdAtMs'] as num? ?? 0;
+                    final mb = (b.data() as Map<String, dynamic>)['createdAtMs'] as num? ?? 0;
+                    return ma.compareTo(mb);
+                  });
+                  if (docs.isEmpty) {
+                    return const Center(
+                      child: Text(
+                        'Nexus komuta merkezinden henüz operasyonel not girilmedi.',
+                        style: TextStyle(color: Colors.white54, fontSize: 13),
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    controller: scrollCtrl,
+                    padding: const EdgeInsets.all(12),
+                    itemCount: docs.length,
+                    itemBuilder: (_, idx) {
+                      final doc = docs[idx];
+                      final d = doc.data() as Map<String, dynamic>;
+                      final isDone = d['status'] == 'done';
+                      final title = d['title']?.toString() ?? '';
+                      final teamName = d['teamName']?.toString() ?? 'A Timi';
+                      final timeStr = isDone ? (d['completedAtStr']?.toString() ?? '') : (d['createdAtStr']?.toString() ?? '');
+                      return Card(
+                        color: isDone ? const Color(0xFF0E241C) : const Color(0xFF101C30),
+                        margin: const EdgeInsets.only(bottom: 8),
+                        child: CheckboxListTile(
+                          value: isDone,
+                          activeColor: Colors.greenAccent,
+                          checkColor: Colors.black,
+                          onChanged: (val) async {
+                            final now = DateTime.now();
+                            final tStr = '${now.hour.toString().padLeft(2, '0')}.${now.minute.toString().padLeft(2, '0')}';
+                            await FirebaseFirestore.instance.collection('nexus_taskboard').doc(doc.id).update({
+                              'status': (val ?? false) ? 'done' : 'pending',
+                              'completedAtMs': (val ?? false) ? now.millisecondsSinceEpoch : null,
+                              'completedAtStr': (val ?? false) ? tStr : null,
+                              'completedBy': (val ?? false) ? (FirebaseAuth.instance.currentUser?.displayName ?? 'Ekip Amiri') : null,
+                            });
+                          },
+                          title: Text(
+                            title,
+                            style: TextStyle(
+                              color: isDone ? Colors.white54 : Colors.white,
+                              decoration: isDone ? TextDecoration.lineThrough : null,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '$teamName  •  ${isDone ? "✓ $timeStr" : timeStr}',
+                            style: TextStyle(
+                              color: isDone ? Colors.greenAccent : Colors.amberAccent,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

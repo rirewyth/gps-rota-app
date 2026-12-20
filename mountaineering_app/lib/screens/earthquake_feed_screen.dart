@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:mountaineering_app/services/earthquake_service.dart';
 import '../services/tactical_styles.dart';
 
@@ -110,6 +111,21 @@ class _EarthquakeFeedScreenState extends State<EarthquakeFeedScreen> {
                   ),
                 ),
                 IconButton(
+                  icon: const Icon(Icons.share_rounded, color: TacticalStyles.kPrimaryContainer),
+                  tooltip: 'Deprem Bilgisini Paylaş',
+                  onPressed: () {
+                    Share.share(
+                      '🌍 DEPREM BİLGİSİ\n'
+                      '📍 Konum: ${q.location}\n'
+                      '📊 Şiddet: M ${q.mag.toStringAsFixed(1)}\n'
+                      '📏 Derinlik: ${q.depth.toStringAsFixed(1)} km\n'
+                      '🕒 Tarih: ${q.date}\n\n'
+                      '📲 Canlı Deprem & Acil Durum Takibi:\n'
+                      'https://acildurumapp.com',
+                    );
+                  },
+                ),
+                IconButton(
                   icon: const Icon(Icons.close_rounded, color: TacticalStyles.kOutline),
                   onPressed: () => Navigator.pop(ctx),
                 ),
@@ -128,7 +144,7 @@ class _EarthquakeFeedScreenState extends State<EarthquakeFeedScreen> {
                   ),
                   children: [
                     TileLayer(
-                      urlTemplate: 'https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoic2VyY2Fub3JhbGwiLCJhIjoiY21vdGxneTR1MDZkNjJ1czl5OG4xZGRtNSJ9.aZd3CyiISCcxlcR0hXkhhQ',
+                      urlTemplate: 'https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoic2VyY2Fub3JhbGwiLCJhIjoiY21vdGxneTR1MDZkNjJ1czl5OG4xZGRtNSJ9.aZd3CyiISCcxlcR0hXkhhQ',
                       userAgentPackageName: 'com.rotaplus.mountaineering',
                     ),
                     MarkerLayer(
@@ -287,6 +303,14 @@ class _EarthquakeFeedScreenState extends State<EarthquakeFeedScreen> {
           ],
         ),
         actions: [
+          TextButton.icon(
+            onPressed: () => _show24HourMapModal(context),
+            icon: const Icon(Icons.map_rounded, color: TacticalStyles.kPrimaryContainer, size: 18),
+            label: const Text(
+              '24S HARİTA',
+              style: TextStyle(color: TacticalStyles.kPrimaryContainer, fontSize: 11, fontWeight: FontWeight.bold),
+            ),
+          ),
           IconButton(
             onPressed: _fetch,
             icon: const Icon(Icons.refresh_rounded, color: TacticalStyles.kOnSurfaceVariant),
@@ -558,6 +582,100 @@ class _EarthquakeFeedScreenState extends State<EarthquakeFeedScreen> {
             fontSize: 10.5,
             fontWeight: FontWeight.w700,
           ),
+        ),
+      ),
+    );
+  }
+
+  void _show24HourMapModal(BuildContext context) {
+    final quakes = _filteredQuakes;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: TacticalStyles.kSurfaceLowest,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.of(ctx).size.height * 0.82,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.public_rounded, color: TacticalStyles.kPrimaryContainer),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'SON 24 SAAT DEPREM HARİTASI (${quakes.length})',
+                      style: TacticalStyles.headline(fontSize: 14, color: TacticalStyles.kOnSurface),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: TacticalStyles.kOutline),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: FlutterMap(
+                options: const MapOptions(
+                  initialCenter: LatLng(39.0, 35.2),
+                  initialZoom: 5.5,
+                ),
+                children: [
+                  TileLayer(
+                    urlTemplate: 'https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoic2VyY2Fub3JhbGwiLCJhIjoiY21vdGxneTR1MDZkNjJ1czl5OG4xZGRtNSJ9.aZd3CyiISCcxlcR0hXkhhQ',
+                    userAgentPackageName: 'com.rotaplus.mountaineering',
+                  ),
+                  MarkerLayer(
+                    markers: quakes.map((q) {
+                      final color = q.mag >= 5.0
+                          ? TacticalStyles.kError
+                          : (q.mag >= 4.0 ? TacticalStyles.kPrimaryContainer : Colors.amber);
+                      final size = q.mag >= 5.0 ? 38.0 : (q.mag >= 4.0 ? 32.0 : 26.0);
+                      return Marker(
+                        point: LatLng(q.lat, q.lng),
+                        width: size,
+                        height: size,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            _showEpicenterSheet(q, color, null);
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: color.withValues(alpha: 0.88),
+                              border: Border.all(color: Colors.white, width: 1.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: color.withValues(alpha: 0.45),
+                                  blurRadius: 6,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                q.mag.toStringAsFixed(1),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

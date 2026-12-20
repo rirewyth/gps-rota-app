@@ -555,10 +555,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               final double effectiveDt = dtSeconds > 0 ? dtSeconds : 1.0;
               final double speedMps = dist / effectiveDt;
 
-              // Sıçrama (GPS spike) filtresi: 5m altı gürültüyü ve 12 m/s (~43 km/sa)
-              // üzeri veya kısa süredeki aşırı sıçramaları yoksay
+              // Sıçrama (GPS spike) filtresi: 5m altı gürültüyü yoksay;
+              // GPS kesintisi sonrası (dtSeconds >= 15) geri geldiğinde mevcut noktadan düz çizgi at
+              final bool isGpsReturn = dtSeconds >= 15 && dist > 5;
               final bool isRealisticMove =
-                  dist > 5 && speedMps <= 12.0 && !(dtSeconds < 30 && dist > 200);
+                  dist > 5 && (isGpsReturn || (speedMps <= 12.0 && !(dtSeconds < 30 && dist > 200)));
 
               if (isRealisticMove) {
                 _totalDistance += dist;
@@ -573,9 +574,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 _routePoints.add(ll.LatLng(pos.latitude, pos.longitude));
                 _lastRecordedPosition = pos;
 
-                // iOS bellek tasarrufu: liste sınırını aşarsa en eski noktaları at
+                // iOS bellek tasarrufu: başlangıç noktasını (index 0) koruyarak eski ara noktaları at
                 if (_routePoints.length > _maxRoutePoints) {
-                  _routePoints.removeRange(0, _routePoints.length - _maxRoutePoints);
+                  _routePoints.removeRange(1, _routePoints.length - _maxRoutePoints + 1);
                 }
               }
             } else {
@@ -978,37 +979,38 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kayıt için yeterli veri yok.')));
                 return;
               }
-              
+
               final noktalarMap = _routePoints.map((p) => {
                 'lat': p.latitude,
                 'lng': p.longitude,
               }).toList();
-              
-              await DatabaseHelper.instance.rotaKaydet(
-                nameCtrl.text,
-                noktalarMap,
-                baslangicAdi: 'Canlı Takip Başlangıcı',
-                bitisAdi: 'Canlı Takip Bitişi',
-                distance: _totalDistance,
-                durationSeconds: _secondsElapsed,
-                elevationGain: _elevationGain,
-                maxAltitude: _maxAltitude,
-                steps: _steps,
-                source: 'live_tracking',
-              );
-              
+
+              try {
+                await DatabaseHelper.instance.rotaKaydet(
+                  nameCtrl.text.trim().isEmpty ? 'Canlı Takip Rotası' : nameCtrl.text.trim(),
+                  noktalarMap,
+                  baslangicAdi: 'Canlı Takip Başlangıcı',
+                  bitisAdi: 'Canlı Takip Bitişi',
+                  distance: _totalDistance,
+                  durationSeconds: _secondsElapsed,
+                  elevationGain: _elevationGain,
+                  maxAltitude: _maxAltitude,
+                  steps: _steps,
+                  source: 'live_tracking',
+                );
+              } catch (e) {
+                debugPrint('Rota yerel kayıt hatası: $e');
+              }
+
               final user = FirebaseAuth.instance.currentUser;
               if (user != null) {
                 try {
-                  // Toplam mesafeyi güncelle (rozet sistemi)
                   await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
                     'total_distance': FieldValue.increment(_totalDistance),
-                  }, SetOptions(merge: true));
-
-                  // Profil Rotalar sekmesi için Firestore'a CloudSyncService üzerinden zaten eklendi.
+                  }, SetOptions(merge: true)).timeout(const Duration(seconds: 4));
                 } catch (_) {}
               }
-              
+
               if (!ctx.mounted) return;
               Navigator.pop(ctx);
               

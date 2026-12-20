@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/services.dart';
 
 class IBeaconDevice {
@@ -18,7 +19,25 @@ class IBeaconDevice {
   });
 
   String get id => '$uuid:$major:$minor';
-  String get displayName => 'ROTA+ iBeacon #$minor (${rssi} dBm)';
+
+  /// RSSI bazlı tahmini mesafe (metre) - Sıcak/Soğuk Radarı
+  double get estimatedMeters {
+    if (rssi >= 0 || rssi <= -100) return 99.0;
+    const int txPower = -59;
+    final double ratio = (txPower - rssi) / (10.0 * 2.4);
+    return double.parse(pow(10, ratio).toStringAsFixed(1));
+  }
+
+  /// Sıcak / Soğuk Radar Durumu
+  String get radarZoneLabel {
+    final m = estimatedMeters;
+    if (m <= 2.5) return '🔥 ÇOK SICAK (~${m}m)';
+    if (m <= 8.0) return '🟠 SICAK (~${m}m)';
+    if (m <= 20.0) return '🟡 ILIK (~${m}m)';
+    return '🔵 SOĞUK (~${m}m)';
+  }
+
+  String get displayName => 'ROTA+ iBeacon #$minor • $radarZoneLabel';
 
   factory IBeaconDevice.fromMap(Map<dynamic, dynamic> map) {
     return IBeaconDevice(
