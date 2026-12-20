@@ -670,6 +670,7 @@ export default function App() {
         selectedUser={selectedUser || activeSosUsers[0]}
         teams={teams}
         firebaseTeams={firebaseTeams}
+        users={users}
         onUpdateTeams={setTeams}
         onAddTeam={handleAddTeam}
         onRemoveTeam={handleRemoveTeam}

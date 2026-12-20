@@ -153,6 +153,7 @@ export default function DispatchMissionLog({
   selectedUser = null,
   teams = INITIAL_TEAMS,
   firebaseTeams = [],
+  users = [],
   onUpdateTeams = () => {},
   onAddTeam = () => {},
   onRemoveTeam = () => {},
@@ -178,6 +179,7 @@ export default function DispatchMissionLog({
   const [formRadio, setFormRadio] = useState('CH-09 (446.105 MHz)');
   const [formColor, setFormColor] = useState('#00E5FF');
   const [formEquipment, setFormEquipment] = useState(['ÇIĞ SONDASI', 'ARVA DEDEKTÖR']);
+  const [formSelectedMembers, setFormSelectedMembers] = useState([]);
 
   if (!isOpen) return null;
 
@@ -568,7 +570,11 @@ export default function DispatchMissionLog({
                               setFormName(tName);
                               setFormShortName(tName.substring(0, 14).toUpperCase());
                               setFormLeader(ft.leaderName || ft.leader || 'Ekip Amiri');
-                              setFormPersonnel(ft.memberCount || ft.members?.length || 4);
+                              const matchingMembers = users
+                                .filter((u) => (u.team || '').toLowerCase() === tName.toLowerCase())
+                                .map((u) => u.name || u.username || 'Üye');
+                              setFormSelectedMembers(matchingMembers);
+                              setFormPersonnel(matchingMembers.length || ft.memberCount || ft.members?.length || 4);
                               soundFx.playSelect();
                             }}
                             className="px-2 py-1 bg-cyan-950/70 border border-cyan-500/40 text-[10px] text-cyan-200 hover:bg-cyan-900 font-mono font-bold cursor-pointer"
@@ -654,6 +660,48 @@ export default function DispatchMissionLog({
                       </select>
                     </div>
                   </div>
+
+                  {/* Ekipteki Üyeler: Kim Gidecek Seçimi */}
+                  {(() => {
+                    const teamMembers = users.filter(
+                      (u) => formName && (u.team || '').toLowerCase() === formName.trim().toLowerCase()
+                    );
+                    if (teamMembers.length === 0) return null;
+                    return (
+                      <div className="bg-black/40 border border-slate-800 p-2.5">
+                        <div className="text-[10px] text-slate-400 font-mono mb-1.5">
+                          GİDECEK EKİP ÜYELERİNİ SEÇİN ({formSelectedMembers.length}/{teamMembers.length}):
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {teamMembers.map((m) => {
+                            const mName = m.name || m.username || 'Üye';
+                            const isChecked = formSelectedMembers.includes(mName);
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => {
+                                  const next = isChecked
+                                    ? formSelectedMembers.filter((x) => x !== mName)
+                                    : [...formSelectedMembers, mName];
+                                  setFormSelectedMembers(next);
+                                  setFormPersonnel(next.length || 1);
+                                }}
+                                className={`px-2 py-1 text-[10px] font-mono border cursor-pointer ${
+                                  isChecked
+                                    ? 'bg-emerald-950/70 border-emerald-400 text-emerald-200 font-bold'
+                                    : 'bg-slate-900/60 border-slate-700 text-slate-400'
+                                }`}
+                              >
+                                {isChecked ? '✓ ' : '+ '}
+                                {mName}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Initial Equipment Checklist */}
                   <div>
