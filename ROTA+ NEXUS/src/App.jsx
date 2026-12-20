@@ -3,7 +3,7 @@ import Header from './components/Header';
 import TacticalMap from './components/TacticalMap';
 import OperationsPanel from './components/OperationsPanel';
 import TacticalCockpit from './components/TacticalCockpit';
-import TacticalLogConsole from './components/TacticalLogConsole';
+import BottomOperationsStrip from './components/BottomOperationsStrip';
 import SosAlertBanner from './components/SosAlertBanner';
 import UavThermalOverlay from './components/UavThermalOverlay';
 import MissionBriefingModal from './components/MissionBriefingModal';
@@ -586,9 +586,6 @@ export default function App() {
             }}
           />
 
-          {/* DOCKED BOTTOM LOG CONSOLE */}
-          <TacticalLogConsole logs={logs} />
-
         </div>
 
         {/* 3. RIGHT DOCKED PANEL: KOKPİT | TASKBOARD */}
@@ -653,6 +650,15 @@ export default function App() {
         </div>
 
       </div>
+
+      {/* ALT OPERASYON ŞERİDİ (4 DENGELİ KART) */}
+      <BottomOperationsStrip
+        logs={logs}
+        selectedUser={selectedUser}
+        activeSosCount={activeSosUsers.length}
+        mappedCount={mappedCount}
+        teamsCount={teams.length}
+      />
 
       {/* FEATURE 2: OFFICIAL PRINTABLE A4 INCIDENT BRIEFING MODAL */}
       {briefingUser && (

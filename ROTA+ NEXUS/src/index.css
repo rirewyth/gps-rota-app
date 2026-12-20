@@ -1,12 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --brand-orange: #F97316;
-  --brand-orange-light: #FB923C;
-  --brand-cyan: #38BDF8;
-  --brand-cyan-dim: #0284C7;
-  --tactical-dark: #0B1120;
-  --tactical-panel: rgba(15, 23, 42, 0.96);
+  --brand-orange: #FF5500;
+  --brand-orange-light: #FF7733;
+  --brand-cyan: #00D9E8;
+  --brand-cyan-dim: #0891B2;
+  --tactical-dark: #070B10;
+  --tactical-secondary: #0D141C;
+  --tactical-panel: #111B25;
+  --status-success: #16C79A;
+  --status-warning: #F5A623;
+  --status-critical: #F04438;
+  --text-primary: #EAF0F6;
+  --text-secondary: #91A0AE;
 }
 
 html, body, #root {
@@ -17,7 +23,8 @@ html, body, #root {
   overflow: hidden;
   position: fixed;
   inset: 0;
-  background-color: #0B1120;
+  background-color: #070B10;
+  color: #EAF0F6;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   user-select: none;
   -webkit-user-select: none;
@@ -33,16 +40,16 @@ html, body, #root {
   }
 }
 
-/* Modern Slate-Navy Tactical Theme Overrides */
+/* ROTA+ NEXUS Command Center Surfaces */
 .bg-\[\#02050D\], .bg-\[\#02040A\] {
-  background-color: #0F172A !important;
+  background-color: #0D141C !important;
 }
 .bg-\[\#040A18\], .bg-\[\#030713\], .bg-\[\#030816\], .bg-\[\#050D1D\] {
-  background-color: #131C31 !important;
+  background-color: #111B25 !important;
   border-radius: 0.75rem;
 }
 .border-\[\#00E5FF\]\/25, .border-\[\#00E5FF\]\/30, .border-cyan-500\/30 {
-  border-color: rgba(51, 65, 85, 0.75) !important;
+  border-color: rgba(145, 160, 174, 0.16) !important;
 }
 
 /* Custom Tactical Scrollbars */
