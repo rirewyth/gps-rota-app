@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --brand-orange: #FF4D26;
-  --brand-orange-light: #FF6E40;
-  --brand-cyan: #00E5FF;
-  --brand-cyan-dim: #0891B2;
-  --tactical-dark: #02050D;
-  --tactical-panel: rgba(4, 9, 20, 0.96);
+  --brand-orange: #F97316;
+  --brand-orange-light: #FB923C;
+  --brand-cyan: #38BDF8;
+  --brand-cyan-dim: #0284C7;
+  --tactical-dark: #0B1120;
+  --tactical-panel: rgba(15, 23, 42, 0.96);
 }
 
 html, body, #root {
@@ -17,20 +17,32 @@ html, body, #root {
   overflow: hidden;
   position: fixed;
   inset: 0;
-  background-color: #02040A;
-  font-family: 'Share Tech Mono', monospace, -apple-system, sans-serif;
+  background-color: #0B1120;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   user-select: none;
   -webkit-user-select: none;
 }
 
 @layer base {
   .font-tactical {
-    font-family: 'Share Tech Mono', monospace;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
   .font-condensed {
-    font-family: 'Barlow Condensed', sans-serif;
+    font-family: 'Inter', 'Barlow Condensed', sans-serif;
   }
+}
+
+/* Modern Slate-Navy Tactical Theme Overrides */
+.bg-\[\#02050D\], .bg-\[\#02040A\] {
+  background-color: #0F172A !important;
+}
+.bg-\[\#040A18\], .bg-\[\#030713\], .bg-\[\#030816\], .bg-\[\#050D1D\] {
+  background-color: #131C31 !important;
+  border-radius: 0.75rem;
+}
+.border-\[\#00E5FF\]\/25, .border-\[\#00E5FF\]\/30, .border-cyan-500\/30 {
+  border-color: rgba(51, 65, 85, 0.75) !important;
 }
 
 /* Custom Tactical Scrollbars */
