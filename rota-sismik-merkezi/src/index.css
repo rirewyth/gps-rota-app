@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@layer base {
+  :root {
+    --bg-primary: #0B0D10;
+    --bg-secondary: #15191F;
+    --accent-orange: #FF5500;
+    --accent-teal: #00FFCC;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background-color: #0B0D10;
+    color: #F3F4F6;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0D10;
+}
+::-webkit-scrollbar-thumb {
+  background: #272D38;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF5500;
+}
+
+/* Pulse animation for live indicator */
+@keyframes seismicPulse {
+  0% { transform: scale(0.95); opacity: 0.9; }
+  50% { transform: scale(1.15); opacity: 0.4; }
+  100% { transform: scale(0.95); opacity: 0.9; }
+}
+.animate-seismic-pulse {
+  animation: seismicPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(11, 13, 16, 0.75) !important;
+  color: #9CA3AF !important;
+  font-size: 10px !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #00FFCC !important;
+}
