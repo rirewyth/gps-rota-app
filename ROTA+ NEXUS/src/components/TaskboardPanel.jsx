@@ -78,7 +78,7 @@ export default function TaskboardPanel({
   }
 
   return (
-    <div className="w-72 h-full bg-[#02050D]/95 border-l border-[#00E5FF]/30 flex flex-col font-tactical z-30 shrink-0">
+    <div className="w-full h-full bg-[#0F172A] flex flex-col font-tactical z-30">
       {/* Header */}
       <div className="h-9 px-2.5 bg-[#040A18] border-b border-cyan-500/30 flex items-center justify-between">
         <div className="flex items-center gap-1.5">

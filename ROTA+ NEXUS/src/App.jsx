@@ -77,6 +77,7 @@ export default function App() {
   const [storyline, setStoryline] = useState(INITIAL_STORYLINE);
   const [directingTeamId, setDirectingTeamId] = useState(null);
   const [taskboardTasks, setTaskboardTasks] = useState([]);
+  const [rightPanelTab, setRightPanelTab] = useState('cockpit'); // 'cockpit' | 'taskboard'
   const [smartConeParams, setSmartConeParams] = useState({
     avgSpeedKmh: 3.8,
     headingDeg: 65,
@@ -517,9 +518,9 @@ export default function App() {
         {/* 2. CENTER AREA: MAP + TIMELINE REPLAY + LOG CONSOLE */}
         <div className="relative flex-1 h-full flex flex-col overflow-hidden">
           
-          {/* Map Container + Right Taskboard */}
-          <div className="relative flex-1 w-full h-full overflow-hidden flex flex-row">
-            <div className="relative flex-1 h-full overflow-hidden">
+          {/* Map Container */}
+          <div className="relative flex-1 w-full h-full overflow-hidden rounded-xl border border-slate-800/80">
+            <div className="relative w-full h-full overflow-hidden">
             <TacticalMap
               users={users}
               selectedUser={selectedUser}
@@ -566,21 +567,6 @@ export default function App() {
               />
             )}
             </div>
-
-            {/* HARİTA SAĞINDA COMPACT TASKBOARD */}
-            <TaskboardPanel
-              tasks={taskboardTasks}
-              availableTeams={Array.from(new Set([
-                ...teams.map((t) => t.name || t.shortName).filter(Boolean),
-                ...firebaseTeams.map((t) => t.name || t.teamName).filter(Boolean),
-                ...users.map((u) => u.team).filter(Boolean),
-                'A Timi',
-                'B Timi',
-              ]))}
-              onAddTask={addTaskboardNote}
-              onToggleTask={(id, completed) => toggleTaskboardNote(id, completed, authUser?.email || 'Nexus Komuta')}
-              onDeleteTask={deleteTaskboardNote}
-            />
           </div>
 
           {/* FEATURE 7: 24-HOUR TIMELINE SCRUBBER & PLAYBACK CONTROLLER */}
@@ -605,24 +591,66 @@ export default function App() {
 
         </div>
 
-        {/* 3. RIGHT DOCKED PANEL: KOKPİT, MEVKİİ, METEOROLOJİ, HAYATTA KALMA SAYACI */}
-        <TacticalCockpit
-          user={selectedUser}
-          allUsers={users}
-          onClose={() => setSelectedUserId(null)}
-          onCenterTarget={(coords, zoom = 15) => setTargetCoords({ coords, zoom, timestamp: Date.now() })}
-          onSelectUser={handleSelectUser}
-          onToggleUserTestSos={handleToggleUserTestSos}
-          onLaunchUav={handleLaunchUav}
-          onOpenBriefing={handleOpenBriefing}
-          onOpenDispatchLog={() => setIsDispatchLogOpen(true)}
-          smartSearchCone={smartSearchCone}
-          coneParams={smartConeParams}
-          onUpdateConeParams={setSmartConeParams}
-          allUsersCount={users.length}
-          mappedCount={mappedCount}
-          freshSosCount={activeSosUsers.length}
-        />
+        {/* 3. RIGHT DOCKED PANEL: KOKPİT | TASKBOARD */}
+        <div className="w-80 h-full bg-[#0F172A] border-l border-slate-800 flex flex-col shrink-0">
+          <div className="p-2 border-b border-slate-800 bg-[#0B1120] grid grid-cols-2 gap-1.5">
+            <button
+              onClick={() => setRightPanelTab('cockpit')}
+              className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                rightPanelTab === 'cockpit'
+                  ? 'bg-slate-800 text-white border border-slate-700 shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Kokpit
+            </button>
+            <button
+              onClick={() => setRightPanelTab('taskboard')}
+              className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                rightPanelTab === 'taskboard'
+                  ? 'bg-slate-800 text-cyan-300 border border-cyan-500/40 shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Taskboard ({taskboardTasks.filter((t) => t.status !== 'done').length})
+            </button>
+          </div>
+          <div className="flex-1 overflow-hidden">
+            {rightPanelTab === 'cockpit' ? (
+              <TacticalCockpit
+                user={selectedUser}
+                allUsers={users}
+                onClose={() => setSelectedUserId(null)}
+                onCenterTarget={(coords, zoom = 15) => setTargetCoords({ coords, zoom, timestamp: Date.now() })}
+                onSelectUser={handleSelectUser}
+                onToggleUserTestSos={handleToggleUserTestSos}
+                onLaunchUav={handleLaunchUav}
+                onOpenBriefing={handleOpenBriefing}
+                onOpenDispatchLog={() => setIsDispatchLogOpen(true)}
+                smartSearchCone={smartSearchCone}
+                coneParams={smartConeParams}
+                onUpdateConeParams={setSmartConeParams}
+                allUsersCount={users.length}
+                mappedCount={mappedCount}
+                freshSosCount={activeSosUsers.length}
+              />
+            ) : (
+              <TaskboardPanel
+                tasks={taskboardTasks}
+                availableTeams={Array.from(new Set([
+                  ...teams.map((t) => t.name || t.shortName).filter(Boolean),
+                  ...firebaseTeams.map((t) => t.name || t.teamName).filter(Boolean),
+                  ...users.map((u) => u.team).filter(Boolean),
+                  'A Timi',
+                  'B Timi',
+                ]))}
+                onAddTask={addTaskboardNote}
+                onToggleTask={(id, completed) => toggleTaskboardNote(id, completed, authUser?.email || 'Nexus Komuta')}
+                onDeleteTask={deleteTaskboardNote}
+              />
+            )}
+          </div>
+        </div>
 
       </div>
 
