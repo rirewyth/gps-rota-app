@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FATİH KARAMIK — Canlı Sismik İzleme Sistemi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- MAP CANVAS -->
+    <div id="map"></div>
+
+    <!-- TOP FLOATING TOOLBAR -->
+    <div class="top-toolbar" id="topToolbar">
+      <button class="tb-btn tb-accent-blue" id="btnNotify" title="Bildirim Al">
+        <i class="las la-bell"></i>
+        <span>Bildirim Al</span>
+      </button>
+      <button class="tb-btn tb-accent-red" id="btnFeltReport" title="Deprem Oldu!">
+        <i class="las la-exclamation-triangle"></i>
+        <span>Deprem Oldu!</span>
+      </button>
+      <div class="tb-divider"></div>
+      <button class="tb-icon-btn" id="btnMeasure" title="Mesafe Ölçüm">
+        <i class="las la-ruler"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnChartBox" title="Grafik Oluştur">
+        <i class="las la-chart-area"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnHowOften" title="Ne sıklıkla?">
+        <i class="las la-hourglass-half"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnCoordRead" title="Koordinat Oku">
+        <i class="las la-crosshairs"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnClearTools" title="Ölçümleri Temizle">
+        <i class="las la-eraser"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnScreenshot" title="Ekran Görüntüsü Al">
+        <i class="las la-camera"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnReplay" title="Zaman Oynatıcı">
+        <i class="las la-play"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnCompare" title="Deprem Karşılaştır">
+        <i class="las la-balance-scale"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnLocateMe" title="Konumumu Bul">
+        <i class="las la-location-arrow"></i>
+      </button>
+      <button class="tb-icon-btn active" id="btnFollowLatest" title="Yeni Depremi Takip Et">
+        <i class="las la-satellite-dish"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnThemeToggle" title="Tema Değiştir (Koyu/Açık)">
+        <i class="las la-sun"></i>
+      </button>
+      <button class="tb-icon-btn" id="btnAudioAlert" title="Sesli Uyarı (M4+)">
+        <i class="las la-volume-up"></i>
+      </button>
+    </div>
+
+    <!-- BEACHBALL HINT BANNER -->
+    <div class="beachball-hint" id="beachballHint">
+      <i class="las la-info-circle"></i>
+      <span>Beachball işaretçisi: M4 ve üzeri, çözümü olan depremler, yakınlaştırma 7+</span>
+    </div>
+
+    <!-- LEFT PANEL TOGGLE (MOBILE / COLLAPSED) -->
+    <button class="panel-collapse-btn left-collapse" id="btnToggleLeft" title="Sol Paneli Aç/Kapat">
+      <i class="las la-angle-left"></i>
+    </button>
+
+    <!-- LEFT PANEL -->
+    <aside class="side-panel left-panel" id="leftPanel">
+      <!-- Header Logo -->
+      <div class="panel-header">
+        <div class="brand-logo">
+          <span class="brand-sismik">FATİH</span>
+          <span class="brand-bars">||||</span>
+          <span class="brand-harita">KARAMIK</span>
+        </div>
+        <span class="brand-sub">sismik izleme</span>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- Sismik Aktivite Card -->
+        <div class="activity-card" id="activityCard">
+          <div class="activity-top">
+            <div class="activity-title-row">
+              <span class="activity-title">Sismik Aktivite</span>
+              <span class="status-badge status-high" id="activityBadge">Yüksek</span>
+            </div>
+            <button class="icon-help" id="btnActivityHelp" title="Metodoloji">?</button>
+          </div>
+          <p class="activity-subtitle" id="activitySubtitle">Artçı dizisi · Son 7 günde <strong id="act7dCount">0</strong> deprem</p>
+          <div class="activity-spikes" id="activitySpikes">
+            <div class="spike-item"><i class="las la-map-marker"></i> <span>Ege Denizi · Yoğun sismik aktivite</span></div>
+            <div class="spike-item"><i class="las la-map-marker"></i> <span>Doğu Anadolu · Artçı sarsıntılar</span></div>
+          </div>
+        </div>
+
+        <!-- Erken Uyarı Ağı Card -->
+        <div class="early-warning-card" id="earlyWarningCard">
+          <button class="card-close" id="btnCloseEarlyWarning" title="Kapat">&times;</button>
+          <div class="ew-content">
+            <div class="ew-title">Telefonunuz bir sensör olsun.</div>
+            <div class="ew-meta">Aktif sensör: <strong>12.480</strong></div>
+          </div>
+          <button class="ew-cta" id="btnJoinNetwork">Ağa Katıl</button>
+        </div>
+
+        <!-- Location Search -->
+        <div class="search-box">
+          <i class="las la-search"></i>
+          <input type="text" id="locationSearch" placeholder="Konum ara... (örn: İstanbul, İzmir, Van)" autocomplete="off" />
+          <button class="search-clear" id="btnClearSearch" style="display:none">&times;</button>
+        </div>
+
+        <!-- ACCORDION 1: Deprem Filtreleri -->
+        <div class="accordion open" id="accFilters">
+          <button class="accordion-header">
+            <span><i class="las la-filter"></i> Deprem Filtreleri</span>
+            <i class="las la-angle-down acc-arrow"></i>
+          </button>
+          <div class="accordion-body">
+            <!-- Time Range -->
+            <div class="filter-group">
+              <label class="filter-label">Zaman Aralığı</label>
+              <div class="pill-group" id="timeRangePills">
+                <button class="pill" data-range="today">Bugün</button>
+                <button class="pill" data-range="yesterday">Dün</button>
+                <button class="pill" data-range="3d">3 Gün</button>
+                <button class="pill active" data-range="7d">7 Gün</button>
+                <button class="pill" data-range="30d">30 Gün</button>
+              </div>
+            </div>
+
+            <!-- Magnitude Slider -->
+            <div class="filter-group">
+              <div class="filter-label-row">
+                <label class="filter-label">Büyüklük</label>
+                <span class="filter-val mono" id="magRangeVal">0.0 – 9.0+</span>
+              </div>
+              <div class="dual-range">
+                <input type="range" id="magMin" min="0" max="8" step="0.5" value="0" />
+                <input type="range" id="magMax" min="1" max="9" step="0.5" value="9" />
+              </div>
+            </div>
+
+            <!-- Depth Slider -->
+            <div class="filter-group">
+              <div class="filter-label-row">
+                <label class="filter-label">Derinlik</label>
+                <span class="filter-val mono" id="depthRangeVal">0 km – Tümü</span>
+              </div>
+              <div class="dual-range">
+                <input type="range" id="depthMin" min="0" max="100" step="5" value="0" />
+                <input type="range" id="depthMax" min="10" max="300" step="10" value="300" />
+              </div>
+            </div>
+
+            <!-- Data Sources -->
+            <div class="filter-group">
+              <div class="filter-label-row">
+                <label class="filter-label">Veri Kaynakları</label>
+                <button class="text-btn" id="btnToggleAllSources">Tümü</button>
+              </div>
+              <div class="source-pills" id="sourcePills">
+                <button class="src-pill active" data-src="Kandilli">Kandilli</button>
+                <button class="src-pill active" data-src="AFAD">AFAD</button>
+                <button class="src-pill active" data-src="USGS">USGS</button>
+                <button class="src-pill active" data-src="EMSC">EMSC</button>
+                <button class="src-pill active" data-src="GFZ">GFZ</button>
+              </div>
+            </div>
+
+            <!-- Geography -->
+            <div class="filter-group">
+              <label class="filter-label">Coğrafya</label>
+              <div class="radio-row">
+                <label class="radio-label">
+                  <input type="radio" name="geoScope" value="region" checked />
+                  <span>Türkiye &amp; Çevresi</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="geoScope" value="world" />
+                  <span>Tüm Dünya (M4+)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCORDION 2: Harita & Katmanlar -->
+        <div class="accordion" id="accLayers">
+          <button class="accordion-header">
+            <span><i class="las la-layer-group"></i> Harita &amp; Katmanlar</span>
+            <i class="las la-angle-down acc-arrow"></i>
+          </button>
+          <div class="accordion-body">
+            <label class="filter-label">Harita Stili</label>
+            <div class="style-grid" id="mapStyleGrid">
+              <button class="style-card active" data-style="dark">
+                <div class="style-preview style-dark"></div>
+                <span>Rasathane Koyu</span>
+              </button>
+              <button class="style-card" data-style="light">
+                <div class="style-preview style-light"></div>
+                <span>Rasathane Açık</span>
+              </button>
+              <button class="style-card" data-style="topo">
+                <div class="style-preview style-topo"></div>
+                <span>Topografik</span>
+              </button>
+              <button class="style-card" data-style="satellite">
+                <div class="style-preview style-sat"></div>
+                <span>Uydu</span>
+              </button>
+            </div>
+
+            <label class="filter-label" style="margin-top:12px;">Harita Katmanları</label>
+            <div class="layer-toggles">
+              <label class="toggle-row">
+                <span>Fay Hatları (KAF / DAF)</span>
+                <input type="checkbox" id="layerFaults" checked />
+              </label>
+              <label class="toggle-row">
+                <span>Tektonik Levhalar</span>
+                <input type="checkbox" id="layerPlates" />
+              </label>
+              <label class="toggle-row">
+                <span>Sismik İstasyonlar</span>
+                <input type="checkbox" id="layerStations" />
+              </label>
+              <label class="toggle-row">
+                <span>Koordinat Ağı</span>
+                <input type="checkbox" id="layerGrid" />
+              </label>
+              <label class="toggle-row">
+                <span>Yoğunluk Isı Haritası</span>
+                <input type="checkbox" id="layerHeatmap" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCORDION 3: Eğitim & Tarihi Olaylar -->
+        <div class="accordion" id="accHistorical">
+          <button class="accordion-header">
+            <span><i class="las la-history"></i> Eğitim &amp; Tarihi Olaylar</span>
+            <i class="las la-angle-down acc-arrow"></i>
+          </button>
+          <div class="accordion-body">
+            <div class="historical-list">
+              <button class="hist-item" data-lat="40.85" data-lng="28.20" data-zoom="8" data-title="Marmara Sismik Boşluğu">
+                <div class="hist-title">Büyük İstanbul / Marmara</div>
+                <div class="hist-sub">Kuzey Anadolu Fayı batı sekansı</div>
+              </button>
+              <button class="hist-item" data-lat="37.22" data-lng="37.01" data-zoom="8" data-title="6 Şubat 2023 — Kahramanmaraş">
+                <div class="hist-title">6 Şubat 2023 — Kahramanmaraş</div>
+                <div class="hist-sub">Mw 7.8 + Mw 7.5 · Doğu Anadolu Fayı</div>
+              </button>
+              <button class="hist-item" data-lat="40.74" data-lng="29.86" data-zoom="9" data-title="17 Ağustos 1999 — Gölcük">
+                <div class="hist-title">17 Ağustos 1999 — Gölcük</div>
+                <div class="hist-sub">Mw 7.6 · İzmit Körfezi</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCORDION 4: Gelişmiş Araçlar -->
+        <div class="accordion" id="accTools">
+          <button class="accordion-header">
+            <span><i class="las la-tools"></i> Gelişmiş Araçlar</span>
+            <i class="las la-angle-down acc-arrow"></i>
+          </button>
+          <div class="accordion-body">
+            <button class="btn-secondary-full" id="btnResetFilters">
+              <i class="las la-undo"></i> Filtreleri Sıfırla
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Results Summary -->
+        <div class="stats-summary">
+          <div class="stats-inline" id="statsInline">
+            <span id="statTotalInline">0</span> deprem · Bugün: <span id="statTodayInline">0</span> · Max: <span id="statMaxInline">0.0</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-val mono" id="statTotal">0</div>
+              <div class="stat-lbl">Toplam Deprem</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val mono" id="statToday">0</div>
+              <div class="stat-lbl">Bugün</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val mono" id="statAvg">0.0</div>
+              <div class="stat-lbl">Ort. Büyüklük</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val mono" id="statMax">0.0</div>
+              <div class="stat-lbl">Max Büyüklük</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 2x5 Navigation Grid -->
+        <div class="bottom-nav-grid">
+          <button class="nav-tile" onclick="UI.openInfoTab('istatistik')"><i class="las la-chart-bar"></i><span>İstatistik</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('sensor')"><i class="las la-broadcast-tower"></i><span>Sensör Ağı</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('uyarilar')"><i class="las la-bell"></i><span>Uyarılar</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('ozellikler')"><i class="las la-star"></i><span>Özellikler</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('yenilikler')"><i class="las la-bolt"></i><span>Yenilikler</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('uygulama')"><i class="las la-mobile"></i><span>Uygulama</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('api')"><i class="las la-code"></i><span>API</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('rss')"><i class="las la-rss"></i><span>RSS</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('kaynaklar')"><i class="las la-database"></i><span>Kaynaklar</span></button>
+          <button class="nav-tile" onclick="UI.openInfoTab('gizlilik')"><i class="las la-shield-alt"></i><span>Gizlilik</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL TOGGLE -->
+    <button class="panel-collapse-btn right-collapse" id="btnToggleRight" title="Sağ Paneli Aç/Kapat">
+      <i class="las la-angle-right"></i>
+    </button>
+
+    <!-- RIGHT PANEL -->
+    <aside class="side-panel right-panel" id="rightPanel">
+      <!-- Default View: Son Depremler -->
+      <div id="rightListView" class="right-view active">
+        <div class="right-header">
+          <h2>Son Depremler</h2>
+          <div class="live-pill">
+            <span class="pulse-dot"></span>
+            <span id="lastUpdateText">Canlı</span>
+          </div>
+        </div>
+        <div class="right-subbar">
+          <span id="filteredCountText">0 deprem listeleniyor</span>
+          <select id="sortSelect" class="sort-select">
+            <option value="time">En Yeni</option>
+            <option value="mag">En Büyük</option>
+            <option value="depth">En Sığ</option>
+          </select>
+        </div>
+        <div class="eq-list" id="eqList">
+          <div class="loading-state">Deprem verileri yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- "Ne sıklıkla?" View -->
+      <div id="rightHowOftenView" class="right-view">
+        <div class="right-header">
+          <h2>Ne sıklıkla?</h2>
+          <button class="icon-close-btn" id="btnCloseHowOften">&times;</button>
+        </div>
+        <div class="how-often-body">
+          <p class="ho-desc">Haritada bir nokta seçin veya yarıçap belirleyerek bölgedeki tarihsel tekrarlanma sıklığını görün.</p>
+          <div class="filter-group">
+            <label class="filter-label">Yarıçap</label>
+            <div class="pill-group" id="hoRadiusPills">
+              <button class="pill" data-radius="25">25 km</button>
+              <button class="pill active" data-radius="50">50 km</button>
+              <button class="pill" data-radius="100">100 km</button>
+            </div>
+          </div>
+          <div class="ho-coords mono" id="hoCoordsText">Haritaya tıklayın...</div>
+          <div class="ho-results" id="hoResults">
+            <div class="ho-stat-box">
+              <span class="ho-num mono" id="hoCountVal">-</span>
+              <span class="ho-lbl">Seçili alandaki deprem</span>
+            </div>
+            <div class="ho-stat-box">
+              <span class="ho-num mono" id="hoMaxVal">-</span>
+              <span class="ho-lbl">En büyük büyüklük</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- BOTTOM LEFT: LEGEND -->
+    <div class="legend-container" id="legendContainer">
+      <button class="legend-toggle" id="btnLegendToggle">
+        <i class="las la-palette"></i> Lejant
+      </button>
+      <div class="legend-panel" id="legendPanel">
+        <div class="legend-section">
+          <div class="legend-title">Derinlik (km)</div>
+          <div class="depth-scale">
+            <div class="depth-item"><span style="background:#ef4444"></span>0-5</div>
+            <div class="depth-item"><span style="background:#f97316"></span>5-10</div>
+            <div class="depth-item"><span style="background:#eab308"></span>10-15</div>
+            <div class="depth-item"><span style="background:#22d3ee"></span>15-25</div>
+            <div class="depth-item"><span style="background:#3b82f6"></span>25-50</div>
+            <div class="depth-item"><span style="background:#a855f7"></span>50+</div>
+          </div>
+        </div>
+        <div class="legend-section">
+          <div class="legend-title">Büyüklük</div>
+          <div class="mag-scale">
+            <span class="mag-dot" style="width:8px;height:8px"></span>M2
+            <span class="mag-dot" style="width:14px;height:14px"></span>M4
+            <span class="mag-dot" style="width:22px;height:22px"></span>M6+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CENTER: LIVE STATUS BAR -->
+    <div class="bottom-status-bar">
+      <span class="pulse-dot"></span>
+      <span>Canlı veri • 30 saniyede bir güncellenir</span>
+      <div class="status-chips">
+        <span class="chip">USGS</span>
+        <span class="chip">EMSC</span>
+        <span class="chip">KANDİLLİ</span>
+        <span class="chip">AFAD</span>
+      </div>
+    </div>
+
+    <!-- BOTTOM RIGHT: 3D COMPASS -->
+    <div class="compass-widget" id="compassWidget" title="Kuzeye Sıfırla">
+      <div class="compass-ring">
+        <span class="c-dir c-n">K</span>
+        <span class="c-dir c-e">D</span>
+        <span class="c-dir c-s">G</span>
+        <span class="c-dir c-w">B</span>
+        <div class="compass-needle" id="compassNeedle"></div>
+      </div>
+      <div class="compass-meta mono" id="compassMeta">P 0° · Z5</div>
+    </div>
+
+    <!-- TIME REPLAY BAR -->
+    <div class="replay-bar" id="replayBar" style="display:none;">
+      <button class="replay-play" id="btnReplayPlay"><i class="las la-play"></i></button>
+      <input type="range" id="replaySlider" min="0" max="100" value="0" />
+      <span class="replay-time mono" id="replayTimeLabel">--:--</span>
+      <div class="replay-speeds">
+        <button class="speed-btn active" data-speed="1">1x</button>
+        <button class="speed-btn" data-speed="2">2x</button>
+        <button class="speed-btn" data-speed="5">5x</button>
+      </div>
+      <button class="icon-close-btn" id="btnCloseReplay">&times;</button>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Felt Report Modal -->
+    <div class="modal-backdrop" id="feltModal" style="display:none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3><i class="las la-exclamation-triangle" style="color:var(--danger)"></i> Deprem Oldu!</h3>
+          <button class="modal-close" data-close="feltModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Hissettiğiniz sarsıntının şiddetini seçin:</p>
+          <div class="intensity-grid" id="intensityGrid">
+            <button class="int-btn" data-val="1"><span>😌</span>Hafif</button>
+            <button class="int-btn" data-val="2"><span>😐</span>Orta</button>
+            <button class="int-btn" data-val="3"><span>😟</span>Güçlü</button>
+            <button class="int-btn" data-val="4"><span>😨</span>Çok Güçlü</button>
+            <button class="int-btn" data-val="5"><span>😱</span>Şiddetli</button>
+          </div>
+          <textarea id="feltNote" placeholder="Açıklama (isteğe bağlı) — ne hissettiniz, ne gördünüz?"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-ghost" data-close="feltModal">İptal</button>
+          <button class="btn-danger" id="btnSubmitFelt">Bildir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compare Modal -->
+    <div class="modal-backdrop" id="compareModal" style="display:none;">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <h3><i class="las la-balance-scale"></i> Deprem Karşılaştır</h3>
+          <button class="modal-close" data-close="compareModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="compare-grid">
+            <div class="compare-col">
+              <label class="filter-label">DEPREM #1</label>
+              <select id="compareSelect1" class="compare-select"></select>
+              <div id="compareBox1" class="compare-box"></div>
+            </div>
+            <div class="compare-vs">VS</div>
+            <div class="compare-col">
+              <label class="filter-label">DEPREM #2</label>
+              <select id="compareSelect2" class="compare-select"></select>
+              <div id="compareBox2" class="compare-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Modal (Full Analytical Report) -->
+    <div class="modal-backdrop" id="detailModal" style="display:none;">
+      <div class="modal-card modal-xl">
+        <div class="modal-header">
+          <h3 id="detailTitle">Deprem Analiz Raporu</h3>
+          <button class="modal-close" data-close="detailModal">&times;</button>
+        </div>
+        <div class="modal-body detail-report-layout" id="detailBody"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
