@@ -14,24 +14,32 @@ class FallDetectionService {
   StreamSubscription<AccelerometerEvent>? _sub;
   DateTime? _lastTrigger;
   bool _isRunning = false;
+  int _consecutiveHighG = 0;
 
   bool get isRunning => _isRunning;
 
   void start({required void Function() onFallDetected}) {
     if (_isRunning) return;
     _isRunning = true;
+    _consecutiveHighG = 0;
     _sub = accelerometerEventStream().listen((event) {
       final double magnitude = sqrt(
         event.x * event.x + event.y * event.y + event.z * event.z,
       );
-      // ~2.7G+ ani çarpma eşiği (normal yerçekimi ~9.81 m/s^2)
-      if (magnitude > 26.5) {
-        final now = DateTime.now();
-        if (_lastTrigger == null ||
-            now.difference(_lastTrigger!).inSeconds > 20) {
-          _lastTrigger = now;
-          onFallDetected();
+      // ~20.0G+ (196.1 m/s^2) ardışık ani darbe eşiği (tekil hafif sarsıntıları filtreler)
+      if (magnitude > 196.1) {
+        _consecutiveHighG++;
+        if (_consecutiveHighG >= 2) {
+          _consecutiveHighG = 0;
+          final now = DateTime.now();
+          if (_lastTrigger == null ||
+              now.difference(_lastTrigger!).inSeconds > 20) {
+            _lastTrigger = now;
+            onFallDetected();
+          }
         }
+      } else {
+        _consecutiveHighG = 0;
       }
     }, onError: (_) {});
   }
@@ -39,6 +47,7 @@ class FallDetectionService {
   void stop() {
     _sub?.cancel();
     _sub = null;
+    _consecutiveHighG = 0;
     _isRunning = false;
   }
 }

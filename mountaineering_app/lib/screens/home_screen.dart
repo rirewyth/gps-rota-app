@@ -174,7 +174,7 @@ class _HomeDashboardState extends State<HomeDashboard>
   void initState() {
     super.initState();
     _checkAndRequestPermissions();
-    _fallDetector.start(onFallDetected: _onFallDetected);
+    _syncFallDetector();
     _lowBatterySeal.start(onLowBatterySeal: _onLowBatterySeal);
     _loadSettings();
     _startGps();
@@ -454,8 +454,23 @@ class _HomeDashboardState extends State<HomeDashboard>
     super.dispose();
   }
 
-  void _onFallDetected() {
+  Future<void> _syncFallDetector() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool('crash_detector_enabled') ?? false;
+    if (enabled) {
+      _fallDetector.start(onFallDetected: _onFallDetected);
+    } else {
+      _fallDetector.stop();
+    }
+  }
+
+  Future<void> _onFallDetected() async {
     if (!mounted || _isSosActive) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool('crash_detector_enabled') ?? false)) {
+      _fallDetector.stop();
+      return;
+    }
     int secondsLeft = 15;
     Timer? timer;
     showDialog(

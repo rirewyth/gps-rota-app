@@ -87,6 +87,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
       final snap = await FirebaseFirestore.instance
           .collection('users')
           .orderBy('kayit_tarihi', descending: true)
+          .limit(100)
           .get();
       if (!mounted) return;
       setState(() {
@@ -97,7 +98,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
     } catch (e) {
       // Try without ordering if index missing
       try {
-        final snap = await FirebaseFirestore.instance.collection('users').get();
+        final snap = await FirebaseFirestore.instance.collection('users').limit(100).get();
         if (!mounted) return;
         setState(() {
           _users = snap.docs;
@@ -113,6 +114,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
       final snap = await FirebaseFirestore.instance
           .collection('posts')
           .orderBy('timestamp', descending: true)
+          .limit(100)
           .get();
       if (!mounted) return;
       setState(() {
@@ -982,6 +984,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
             stream: FirebaseFirestore.instance
                 .collection('announcements')
                 .orderBy('timestamp', descending: true)
+                .limit(50)
                 .snapshots(),
             builder: (ctx, snap) {
               if (snap.connectionState == ConnectionState.waiting) {
@@ -1229,7 +1232,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
   }
   Widget _buildReportsTab() {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('reports').snapshots(),
+      stream: FirebaseFirestore.instance.collection('reports').limit(50).snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator(color: kOrange));
@@ -1612,7 +1615,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
           Text('MEVCUT YANGINLAR', style: TextStyle(fontFamily: 'Helvetica', fontFamilyFallback: ['Helvetica Neue', 'Arial', 'sans-serif'], fontFeatures: [FontFeature.tabularFigures()], color: kOrange, fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
           StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance.collection('fires').snapshots(),
+            stream: FirebaseFirestore.instance.collection('fires').limit(50).snapshots(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator(color: kOrange));
@@ -1730,6 +1733,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('disaster_reports')
+          .limit(50)
           .snapshots(),
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
